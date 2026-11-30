@@ -316,13 +316,18 @@
     <h3 style="margin-bottom:12px" id="pHistTitle">Užsakymų istorija</h3>
     <div class="list" id="pHistory"></div>
 
-    <form class="panel" id="delForm" novalidate style="max-width:none;margin-top:32px;border-color:#F1C9C9">
-      <h3 style="color:var(--err)">Ištrinti paskyrą</h3>
-      <p class="muted" style="margin:0">Paskyra bus ištrinta visam laikui: profilis, nuotrauka, užsakymų istorija, atsiliepimai, o pardavėjo ir jo pasiūlymai. Neatsiimtos rezervacijos bus atšauktos. Atkurti paskyros nebus galima.</p>
-      <div class="field"><label for="delConfirm">Patvirtinimui įrašyk žodį ISTRINTI</label><input id="delConfirm" autocomplete="off"></div>
-      <button class="btn danger" type="submit" style="align-self:flex-start">Ištrinti paskyrą visam laikui</button>
-      <div class="msg" id="delMsg" role="status"></div>
-    </form>
+    <div style="margin-top:32px">
+      <button class="btn danger" type="button" id="delOpen">Ištrinti paskyrą</button>
+      <form class="panel hidden" id="delForm" novalidate style="max-width:520px;margin-top:12px;border-color:#F1C9C9">
+        <p style="margin:0">Paskyra ir visi jos duomenys bus ištrinti visam laikui.</p>
+        <div class="field"><label for="delPass">Įrašyk slaptažodį</label><input id="delPass" type="password" autocomplete="current-password"></div>
+        <div class="row-btns">
+          <button class="btn danger" type="submit">Ištrinti</button>
+          <button class="btn ghost" type="button" id="delCancel">Atšaukti</button>
+        </div>
+        <div class="msg" id="delMsg" role="status"></div>
+      </form>
+    </div>
   </div>
 
   <footer>
@@ -801,10 +806,16 @@
   });
 
   // ---------- Paskyros ištrinimas ----------
+  $('delOpen').onclick = () => { $('delForm').classList.remove('hidden'); $('delPass').focus(); };
+  $('delCancel').onclick = () => { $('delForm').classList.add('hidden'); $('delPass').value = ''; say($('delMsg'), ''); };
   $('delForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const msg = $('delMsg');
-    if ($('delConfirm').value.trim().toUpperCase() !== 'ISTRINTI') return say(msg, 'Įrašyk žodį ISTRINTI.');
+    const pass = $('delPass').value;
+    if (!pass) return say(msg, 'Įrašyk slaptažodį.');
+    say(msg, 'Tikrinama…', true);
+    const { error: pe } = await db.auth.signInWithPassword({ email: user.email, password: pass });
+    if (pe) return say(msg, 'Neteisingas slaptažodis.');
     say(msg, 'Trinama…', true);
     try {
       const { data: files } = await db.storage.from('avatars').list(user.id, { limit: 100 });
@@ -813,7 +824,7 @@
     const { error } = await db.rpc('delete_my_account');
     if (error) return say(msg, 'Nepavyko ištrinti paskyros. Pabandyk dar kartą.');
     await db.auth.signOut();
-    $('delConfirm').value = '';
+    $('delPass').value = ''; $('delForm').classList.add('hidden');
     location.hash = '#';
     toast('Paskyra ištrinta. Ačiū, kad buvai su Dropis!');
   });
