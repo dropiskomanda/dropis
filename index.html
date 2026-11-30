@@ -308,7 +308,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <h2 style="margin:0">Įmonės rekvizitai</h2><span class="badge" id="compStatus"></span>
       </div>
-      <p class="muted" style="margin:0">Kad apsaugotume pirkėjus nuo sukčių, kiekvieną pardavėją patikriname pagal Registrų centro duomenis. Pasiūlymus skelbti galėsi, kai rekvizitai bus patvirtinti. Šie duomenys viešai nerodomi.</p>
+      <p class="muted" style="margin:0">Pagal ES ir Lietuvos teisės aktus pardavėjus privalome identifikuoti, o maisto tvarkytojai turi būti registruoti VMVT. Kiekvieną pardavėją patikriname pagal Registrų centro ir VMVT duomenis. Pasiūlymus skelbti galėsi, kai rekvizitai bus patvirtinti. Pirkėjams prie pasiūlymų rodomas tik juridinis pavadinimas ir įmonės kodas.</p>
       <div class="field" id="compNoteBox" style="display:none"><div class="card" style="border-color:#F1C9C9;background:#FFF5F5" id="compNote"></div></div>
       <div class="cols2">
         <div class="field"><label for="cForm">Veiklos forma</label>
@@ -319,7 +319,13 @@
         <div class="field"><label for="cCode" id="cCodeLbl">Įmonės kodas</label><input id="cCode" inputmode="numeric" maxlength="12" placeholder="9 skaitmenys"></div>
         <div class="field"><label for="cVat">PVM mokėtojo kodas (jei yra)</label><input id="cVat" maxlength="16" placeholder="LT123456789"></div>
       </div>
-      <label class="consent"><input type="checkbox" id="cTrue"> <span>Patvirtinu, kad pateikti duomenys teisingi, turiu teisę parduoti šiuos produktus ir laikausi maisto saugos reikalavimų. Žinau, kad už melagingus duomenis paskyra bus užblokuota.</span></label>
+      <div class="cols2">
+        <div class="field"><label for="cRegAddr">Registracijos (buveinės) adresas</label><input id="cRegAddr" maxlength="200" placeholder="Gatvė, nr., miestas"></div>
+        <div class="field"><label for="cPhone">Kontaktinis telefonas</label><input id="cPhone" maxlength="20" inputmode="tel" placeholder="+370…"></div>
+      </div>
+      <label class="consent"><input type="checkbox" id="cFood" checked> <span>Prekiausiu maistu (kepiniais, patiekalais, produktais)</span></label>
+      <div class="field" id="cVmvtBox"><label for="cVmvt">VMVT maisto tvarkymo subjekto registracijos arba patvirtinimo nr.</label><input id="cVmvt" maxlength="40" placeholder="pvz., LT 12-34-56 arba registracijos Nr."></div>
+      <label class="consent"><input type="checkbox" id="cTrue"> <span>Patvirtinu, kad pateikti duomenys teisingi, sutinku su Dropis pardavėjų taisyklėmis, siūlysiu tik saugius ir ES bei Lietuvos teisės aktus atitinkančius produktus ir laikysiuosi maisto saugos reikalavimų. Žinau, kad už melagingus duomenis paskyra bus užblokuota.</span></label>
       <button class="btn" type="submit" style="align-self:flex-start">Pateikti patikrinimui</button>
       <div class="msg" id="compMsg" role="status"></div>
     </form>
@@ -592,6 +598,7 @@
         ${o.description ? `<div class="muted" style="font-size:14px">${esc(o.description)}</div>` : ''}
         <div class="kv"><span>Atsiėmimas</span><span>${esc(when(o.pickup_start, o.pickup_end))}</span></div>
         ${o.address ? `<div class="kv"><span>Adresas</span><span>${esc(o.address)}</span></div>` : ''}
+        ${o.seller_legal_name ? `<div class="muted" style="font-size:12px">Pardavėjas: ${esc(o.seller_legal_name)}${o.seller_company_code ? ', įm. k. ' + esc(o.seller_company_code) : ''}</div>` : ''}
         <div><span class="price">${eur(o.price)}</span>${o.value ? `<span class="old">${eur(o.value)}</span>` : ''} <span class="badge gray">${catName[o.category] || ''}</span></div>
         ${btn}<div class="msg" id="rm-${o.id}"></div></div>`;
     }).join('');
@@ -690,6 +697,9 @@
       : profile.seller_status === 'atmesta' ? 'Rekvizitai atmesti. Patikrink juos <a href="#verslas">verslo duomenyse</a> ir pateik iš naujo.'
       : 'Prieš skelbdamas pasiūlymus, pateik <a href="#verslas">įmonės rekvizitus</a> patikrinimui.';
     $('offerForm').querySelector('button[type="submit"]').disabled = !(okBiz && okComp);
+    const foodOpt = $('oCat').querySelector('option[value="maistas"]');
+    foodOpt.disabled = profile && profile.sells_food === false;
+    if (foodOpt.disabled && $('oCat').value === 'maistas') $('oCat').value = 'geles';
     if (!$('oDate').value) $('oDate').value = todayStr();
     const box = $('sellerOffers');
     const { data, error } = await db.from('offers').select('*').eq('seller_id', user.id).order('pickup_start', { ascending: false }).limit(50);
@@ -730,7 +740,7 @@
     const { error } = await db.from('offers').insert({
       seller_id: user.id, title, description: $('oDesc').value.trim() || null, category: $('oCat').value,
       price, value, quantity_total: qty, pickup_start: start.toISOString(), pickup_end: end.toISOString() });
-    if (error) return say(msg, 'Nepavyko paskelbti. Patikrink duomenis.');
+    if (error) return say(msg, /[ąčęėįšųūž]/i.test(error.message || '') ? error.message : 'Nepavyko paskelbti. Patikrink duomenis.');
     say(msg, 'Pasiūlymas paskelbtas!', true);
     $('oTitle').value = ''; $('oDesc').value = ''; $('oPrice').value = ''; $('oValue').value = '';
     loadSellerOffers();
@@ -810,6 +820,11 @@
     $('cName').value = profile.company_name || '';
     $('cCode').value = profile.company_code || '';
     $('cVat').value = profile.vat_code || '';
+    $('cRegAddr').value = profile.registered_address || '';
+    $('cPhone').value = profile.phone || '';
+    $('cFood').checked = profile.sells_food !== false;
+    $('cVmvt').value = profile.vmvt_number || '';
+    $('cVmvtBox').classList.toggle('hidden', !$('cFood').checked);
     $('compNoteBox').style.display = profile.seller_status === 'atmesta' && profile.seller_note ? '' : 'none';
     $('compNote').textContent = profile.seller_note ? 'Atmetimo priežastis: ' + profile.seller_note : '';
     codeLabel();
@@ -820,6 +835,7 @@
     $('cCode').placeholder = iv ? 'pvz., 1234567' : '9 skaitmenys';
   }
   $('cForm').onchange = codeLabel;
+  $('cFood').onchange = () => $('cVmvtBox').classList.toggle('hidden', !$('cFood').checked);
   $('compForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const msg = $('compMsg');
@@ -828,8 +844,13 @@
     if (name.length < 2) return say(msg, 'Įrašyk juridinį pavadinimą.');
     if (form === 'iv' ? !/^\d{5,12}$/.test(code) : !/^\d{9}$/.test(code)) return say(msg, form === 'iv' ? 'Įrašyk pažymos numerį (tik skaičiai).' : 'Įmonės kodas turi būti iš 9 skaitmenų.');
     if (vat && !/^LT\d{9}(\d{3})?$/.test(vat)) return say(msg, 'PVM kodas turi būti formato LT123456789.');
+    const regAddr = $('cRegAddr').value.trim(), phone = $('cPhone').value.replace(/[\s()-]/g, ''), food = $('cFood').checked, vmvt = $('cVmvt').value.trim();
+    if (regAddr.length < 5) return say(msg, 'Įrašyk registracijos (buveinės) adresą.');
+    if (!/^\+?\d{8,15}$/.test(phone)) return say(msg, 'Įrašyk teisingą telefono numerį.');
+    if (food && !vmvt) return say(msg, 'Prekiaujant maistu būtinas VMVT registracijos arba patvirtinimo numeris.');
     if (!$('cTrue').checked) return say(msg, 'Pažymėk, kad duomenys teisingi.');
-    const { data, error } = await db.rpc('submit_seller_details', { p_legal_form: form, p_company_name: name, p_company_code: code, p_vat_code: vat || null });
+    const { data, error } = await db.rpc('submit_seller_details', { p_legal_form: form, p_company_name: name, p_company_code: code, p_vat_code: vat || null,
+      p_registered_address: regAddr, p_phone: phone, p_sells_food: food, p_vmvt_number: food ? vmvt : null });
     if (error) return say(msg, translate(error));
     Object.assign(profile, data);
     fillComp();
