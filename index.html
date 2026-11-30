@@ -96,6 +96,8 @@
   .filebtn { position:relative; overflow:hidden; }
   .filebtn input { position:absolute; inset:0; opacity:0; cursor:pointer; }
   @media (max-width: 820px) { .stats { grid-template-columns:1fr 1fr; } }
+  .toast { position:fixed; left:50%; top:84px; transform:translateX(-50%); background:var(--green); color:#04210F; font-weight:800; padding:16px 22px; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.18); z-index:60; max-width:92vw; text-align:center; }
+  .stars { color:#F5B301; letter-spacing:2px; font-size:18px; }
   footer { padding:30px 0 40px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-top:40px; }
   .view { padding:36px 0; }
   .hidden { display:none !important; }
@@ -185,7 +187,12 @@
           <label><input type="radio" name="role" value="pirkejas" checked><span><b>Pirkėjas</b><small>Rezervuoju ir atsiimu</small></span></label>
           <label><input type="radio" name="role" value="pardavejas"><span><b>Pardavėjas</b><small>Parduodu savo likučius</small></span></label>
         </div>
-        <div class="field"><label for="suEmail">El. paštas</label><input id="suEmail" type="email" autocomplete="email" placeholder="tavo@pastas.lt"></div>
+        <div class="cols2">
+          <div class="field"><label for="suFirst">Vardas</label><input id="suFirst" maxlength="60" autocomplete="given-name"></div>
+          <div class="field"><label for="suLast">Pavardė</label><input id="suLast" maxlength="60" autocomplete="family-name"></div>
+        </div>
+        <div class="field"><label for="suNick">Slapyvardis (rodomas kitiems vietoj vardo)</label><input id="suNick" maxlength="20" placeholder="pvz., taupuole_vilte"></div>
+        <div class="field"><label for="suEmail">El. paštas (niekam nerodomas)</label><input id="suEmail" type="email" autocomplete="email" placeholder="tavo@pastas.lt"></div>
         <div class="field"><label for="suPass">Slaptažodis (bent 8 simboliai)</label><input id="suPass" type="password" autocomplete="new-password"></div>
         <div class="field"><label for="suCity">Miestas</label>
           <select id="suCity"><option>Vilnius</option><option>Kaunas</option><option>Klaipėda</option><option>Šiauliai</option><option>Panevėžys</option><option>Kitas</option></select>
@@ -280,6 +287,7 @@
       <div style="flex:1;min-width:200px">
         <h2 style="margin:0" id="pName"></h2>
         <div class="muted" id="pNick"></div>
+        <div id="pRating" style="margin-top:4px"></div>
         <span class="badge" id="pRole" style="display:inline-block;margin-top:6px"></span>
       </div>
       <label class="btn ghost small filebtn">Keisti nuotrauką<input type="file" id="pFile" accept="image/jpeg,image/png,image/webp"></label>
@@ -295,11 +303,16 @@
         <div class="field"><label for="pLast">Pavardė</label><input id="pLast" maxlength="60" autocomplete="family-name"></div>
         <div class="field"><label for="pNickIn">Slapyvardis</label><input id="pNickIn" maxlength="20" placeholder="pvz., taupuole_vilte"></div>
       </div>
-      <p class="muted" style="margin:0;font-size:13px">Slapyvardis: 3–20 simbolių, raidės, skaičiai, _ . -</p>
+      <p class="muted" style="margin:0;font-size:13px">Slapyvardis: 3–20 simbolių, raidės, skaičiai, _ . -. Kitiems rodomas tik slapyvardis.</p>
+      <div class="kv"><span>El. paštas (matomas tik tau)</span><span id="pEmail"></span></div>
       <button class="btn" type="submit" style="align-self:flex-start">Išsaugoti</button>
       <div class="msg" id="pMsg" role="status"></div>
     </form>
 
+    <div id="pReviewsBox" style="margin-bottom:24px">
+      <h3 style="margin-bottom:12px">Atsiliepimai</h3>
+      <div class="list" id="pReviews"></div>
+    </div>
     <h3 style="margin-bottom:12px" id="pHistTitle">Užsakymų istorija</h3>
     <div class="list" id="pHistory"></div>
   </div>
@@ -418,15 +431,20 @@
     const role = document.querySelector('input[name="role"]:checked').value;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say(msg, 'Įrašyk teisingą el. paštą.');
     if (password.length < 8) return say(msg, 'Slaptažodis turi būti bent 8 simbolių.');
+    const first = $('suFirst').value.trim(), last = $('suLast').value.trim(), nick = $('suNick').value.trim();
+    if (!first || !last) return say(msg, 'Įrašyk vardą ir pavardę.');
+    if (!/^[A-Za-z0-9_.ĄČĘĖĮŠŲŪŽąčęėįšųūž-]{3,20}$/.test(nick)) return say(msg, 'Slapyvardis: 3–20 simbolių, be tarpų (raidės, skaičiai, _ . -).');
     if (role === 'pardavejas' && !$('suBiz').value.trim()) return say(msg, 'Įrašyk verslo pavadinimą.');
     if (!$('suConsent').checked) return say(msg, 'Pažymėk sutikimą.');
     say(msg, 'Kuriama paskyra…', true);
+    const { data: free } = await db.rpc('nickname_available', { p_nick: nick });
+    if (free === false) return say(msg, 'Toks slapyvardis jau užimtas. Sugalvok kitą.');
     const { data, error } = await db.auth.signUp({ email, password, options: {
-      emailRedirectTo: window.location.origin,
-      data: { role, city: $('suCity').value, business: role === 'pardavejas' ? $('suBiz').value.trim() : null } } });
+      emailRedirectTo: window.location.origin + '/?patvirtinta=1',
+      data: { role, first_name: first, last_name: last, nickname: nick, city: $('suCity').value, business: role === 'pardavejas' ? $('suBiz').value.trim() : null } } });
     if (error) return say(msg, translate(error));
     if (data.session) say(msg, 'Paskyra sukurta!', true);
-    else { say(msg, 'Beveik baigta! Patikrink el. paštą ir paspausk patvirtinimo nuorodą.', true); $('signupForm').reset(); $('bizField').classList.add('hidden'); }
+    else { say(msg, 'Beveik baigta! Patikrink el. paštą (ir Spam / Reklamos skiltis) ir paspausk patvirtinimo nuorodą.', true); $('signupForm').reset(); $('bizField').classList.add('hidden'); }
   });
 
   $('loginForm').addEventListener('submit', async (e) => {
@@ -624,6 +642,11 @@
     loadSellerOffers();
   });
 
+  function ratingTxt(rt) {
+    if (!rt || !rt.reviews_count) return '<span class="muted">· naujas pirkėjas</span>';
+    return `<span class="stars">★</span> <b>${Number(rt.avg_stars).toFixed(1).replace('.', ',')}</b> <span class="muted">(${rt.reviews_count})</span>`;
+  }
+
   // ---------- Pardavėjo užsakymai ----------
   async function loadSellerRes() {
     const list = $('sellerResList'), msg = $('sellerResMsg');
@@ -632,10 +655,15 @@
     if (error) return say(msg, 'Nepavyko užkrauti užsakymų.');
     say(msg, '');
     if (!data.length) { list.innerHTML = '<div class="empty">Užsakymų dar nėra.</div>'; return; }
+    const ratings = {};
+    await Promise.all([...new Set(data.map(r => r.buyer_id))].map(async id => {
+      const { data: rt } = await db.rpc('user_rating', { p_user: id });
+      ratings[id] = rt && rt[0];
+    }));
     list.innerHTML = data.map(r => {
       const o = r.offers || {};
       return `<div class="res">
-        <div style="display:flex;justify-content:space-between;gap:10px"><div><span class="code">${esc(r.code)}</span><div class="muted">${esc(o.title)} · ${o.pickup_start ? esc(when(o.pickup_start, o.pickup_end)) : ''}</div><div class="muted" style="font-size:14px">${esc(r.buyer_email)}</div></div>
+        <div style="display:flex;justify-content:space-between;gap:10px"><div><span class="code">${esc(r.code)}</span><div class="muted">${esc(o.title)} · ${o.pickup_start ? esc(when(o.pickup_start, o.pickup_end)) : ''}</div><div style="font-size:14px">Pirkėjas: <b>${esc(r.buyer_nickname || 'Pirkėjas')}</b> ${ratingTxt(ratings[r.buyer_id])}</div></div>
         <span class="badge ${r.status === 'atsaukta' ? 'red' : r.status === 'atsiimta' ? 'gray' : ''}">${statusName[r.status]}</span></div>
         ${r.status === 'rezervuota' ? `<button class="btn small" data-give="${r.id}" style="align-self:flex-start">Pažymėti, kad atiduota</button>` : ''}
         <div class="msg" id="sr-${r.id}"></div></div>`;
@@ -675,7 +703,8 @@
   function renderHead() {
     const full = [profile.first_name, profile.last_name].filter(Boolean).join(' ');
     $('pName').textContent = full || (profile.role === 'pardavejas' && profile.business) || 'Mano profilis';
-    $('pNick').textContent = profile.nickname ? '@' + profile.nickname : user.email;
+    $('pNick').textContent = profile.nickname ? '@' + profile.nickname : 'Slapyvardis nenustatytas';
+    $('pEmail').textContent = user.email;
     $('pRole').textContent = profile.role === 'pardavejas' ? 'Pardavėjas' : 'Pirkėjas';
     $('pAvatar').innerHTML = profile.avatar_url ? `<img src="${esc(profile.avatar_url)}" alt="Profilio nuotrauka">` : esc(initials());
   }
@@ -688,6 +717,15 @@
     $('pLast').value = profile.last_name || '';
     $('pNickIn').value = profile.nickname || '';
     const hist = $('pHistory');
+    const { data: rt } = await db.rpc('user_rating', { p_user: user.id });
+    const r0 = rt && rt[0];
+    $('pRating').innerHTML = r0 && r0.reviews_count ? `<span class="stars">★★★★★</span> <b>${Number(r0.avg_stars).toFixed(1).replace('.', ',')}</b> <span class="muted">· ${r0.reviews_count} atsiliepim${r0.reviews_count === 1 ? 'as' : 'ai'}</span>` : '<span class="muted">Atsiliepimų dar nėra</span>';
+    $('pReviewsBox').classList.toggle('hidden', profile.role === 'pardavejas');
+    if (profile.role !== 'pardavejas') {
+      const { data: rv } = await db.from('reviews').select('*').eq('subject_id', user.id).order('created_at', { ascending: false }).limit(50);
+      $('pReviews').innerHTML = (rv && rv.length) ? rv.map(x => `<div class="res" style="gap:4px"><div class="kv"><span class="stars">${'★'.repeat(x.stars)}${'☆'.repeat(5 - x.stars)}</span><span class="muted">${new Date(x.created_at).toLocaleDateString('lt-LT')}</span></div><div>${esc(x.text || '')}</div>${x.author_name ? `<div class="muted" style="font-size:14px">— ${esc(x.author_name)}</div>` : ''}</div>`).join('')
+        : '<div class="empty">Atsiimk pirmą užsakymą ir gausi pirmą 5 žvaigždučių atsiliepimą!</div>';
+    }
     if (profile.role === 'pardavejas') {
       $('pHistTitle').textContent = 'Parduoti užsakymai';
       const { data } = await db.from('reservations').select('*, offers(title, price, value, pickup_start, pickup_end)').eq('seller_id', user.id).order('created_at', { ascending: false }).limit(200);
@@ -753,6 +791,18 @@
     say(msg, 'Nuotrauka atnaujinta!', true);
     $('pFile').value = '';
   });
+
+  // ---------- Patvirtinimo pranešimas ----------
+  function toast(text, ms) {
+    const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = text;
+    document.body.appendChild(t); setTimeout(() => t.remove(), ms || 6000);
+  }
+  const qs = new URLSearchParams(location.search);
+  if (qs.has('patvirtinta')) {
+    qs.delete('patvirtinta');
+    history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '') + location.hash);
+    setTimeout(() => toast('✅ Profilis patvirtintas! Sveiki atvykę į Dropis.'), 400);
+  }
 
   // ---------- Prisijungimo būsena ----------
   db.auth.onAuthStateChange((event, session) => {
