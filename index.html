@@ -820,7 +820,7 @@
       seller_id: user.id, title, description: $('oDesc').value.trim() || null, category: $('oCat').value,
       price, value, quantity_total: qty, pickup_start: start.toISOString(), pickup_end: end.toISOString(), photos: urls,
       cover: (document.querySelector('input[name="oCover"]:checked') || {}).value || 'kita' });
-    if (error) return say(msg, /[ąčęėįšųūž]/i.test(error.message || '') ? error.message : 'Nepavyko paskelbti. Patikrink duomenis.');
+    if (error) { console.error('offer insert', error); return say(msg, /[ąčęėįšųūž]/i.test(error.message || '') ? error.message : 'Nepavyko paskelbti (' + (error.code || '') + ': ' + (error.message || 'nežinoma klaida') + ')'); }
     say(msg, 'Pasiūlymas paskelbtas!', true);
     $('oTitle').value = ''; $('oDesc').value = ''; $('oPrice').value = ''; $('oValue').value = '';
     pending.forEach(p => URL.revokeObjectURL(p.url)); pending = []; renderPending();
