@@ -188,10 +188,10 @@
           <label><input type="radio" name="role" value="pardavejas"><span><b>Pardavėjas</b><small>Parduodu savo likučius</small></span></label>
         </div>
         <div class="cols2">
-          <div class="field"><label for="suFirst">Vardas</label><input id="suFirst" maxlength="60" autocomplete="given-name"></div>
-          <div class="field"><label for="suLast">Pavardė</label><input id="suLast" maxlength="60" autocomplete="family-name"></div>
+          <div class="field"><label for="suFirst">Vardas (niekam nerodomas)</label><input id="suFirst" maxlength="60" autocomplete="given-name"></div>
+          <div class="field"><label for="suLast">Pavardė (niekam nerodoma)</label><input id="suLast" maxlength="60" autocomplete="family-name"></div>
         </div>
-        <div class="field"><label for="suNick">Slapyvardis (rodomas kitiems vietoj vardo)</label><input id="suNick" maxlength="20" placeholder="pvz., taupuole_vilte"></div>
+        <div class="field"><label for="suNick">Slapyvardis (rodomas viešai)</label><input id="suNick" maxlength="20" placeholder="pvz., taupuole_vilte"></div>
         <div class="field"><label for="suEmail">El. paštas (niekam nerodomas)</label><input id="suEmail" type="email" autocomplete="email" placeholder="tavo@pastas.lt"></div>
         <div class="field"><label for="suPass">Slaptažodis (bent 8 simboliai)</label><input id="suPass" type="password" autocomplete="new-password"></div>
         <div class="field"><label for="suCity">Miestas</label>
@@ -299,9 +299,9 @@
     <form class="panel" id="pForm" novalidate style="max-width:none;margin-bottom:24px">
       <h3>Mano duomenys</h3>
       <div class="cols3">
-        <div class="field"><label for="pFirst">Vardas</label><input id="pFirst" maxlength="60" autocomplete="given-name"></div>
-        <div class="field"><label for="pLast">Pavardė</label><input id="pLast" maxlength="60" autocomplete="family-name"></div>
-        <div class="field"><label for="pNickIn">Slapyvardis</label><input id="pNickIn" maxlength="20" placeholder="pvz., taupuole_vilte"></div>
+        <div class="field"><label for="pFirst">Vardas (matomas tik tau)</label><input id="pFirst" maxlength="60" autocomplete="given-name"></div>
+        <div class="field"><label for="pLast">Pavardė (matoma tik tau)</label><input id="pLast" maxlength="60" autocomplete="family-name"></div>
+        <div class="field"><label for="pNickIn">Slapyvardis (rodomas viešai)</label><input id="pNickIn" maxlength="20" placeholder="pvz., taupuole_vilte"></div>
       </div>
       <p class="muted" style="margin:0;font-size:13px">Slapyvardis: 3–20 simbolių, raidės, skaičiai, _ . -. Kitiems rodomas tik slapyvardis.</p>
       <div class="kv"><span>El. paštas (matomas tik tau)</span><span id="pEmail"></span></div>
@@ -715,8 +715,8 @@
   }
   function renderHead() {
     const full = [profile.first_name, profile.last_name].filter(Boolean).join(' ');
-    $('pName').textContent = full || (profile.role === 'pardavejas' && profile.business) || 'Mano profilis';
-    $('pNick').textContent = profile.nickname ? '@' + profile.nickname : 'Slapyvardis nenustatytas';
+    $('pName').textContent = profile.nickname ? '@' + profile.nickname : 'Nusistatyk slapyvardį';
+    $('pNick').textContent = full ? full + ' · matoma tik tau' : 'Įrašyk vardą ir pavardę žemiau';
     $('pEmail').textContent = user.email;
     $('pRole').textContent = profile.role === 'pardavejas' ? 'Pardavėjas' : 'Pirkėjas';
     $('pAvatar').innerHTML = profile.avatar_url ? `<img src="${esc(profile.avatar_url)}" alt="Profilio nuotrauka">` : esc(initials());
@@ -777,8 +777,10 @@
     e.preventDefault();
     const msg = $('pMsg');
     const nick = $('pNickIn').value.trim();
-    if (nick && !/^[A-Za-z0-9_.ĄČĘĖĮŠŲŪŽąčęėįšųūž-]{3,20}$/.test(nick)) return say(msg, 'Slapyvardis: 3–20 simbolių, be tarpų.');
-    const upd = { first_name: $('pFirst').value.trim() || null, last_name: $('pLast').value.trim() || null, nickname: nick || null };
+    const fn = $('pFirst').value.trim(), ln = $('pLast').value.trim();
+    if (!fn || !ln) return say(msg, 'Vardas ir pavardė privalomi.');
+    if (!/^[A-Za-z0-9_.ĄČĘĖĮŠŲŪŽąčęėįšųūž-]{3,20}$/.test(nick)) return say(msg, 'Slapyvardis privalomas: 3–20 simbolių, be tarpų.');
+    const upd = { first_name: fn, last_name: ln, nickname: nick };
     const { error } = await db.from('profiles').update(upd).eq('id', user.id);
     if (error) return say(msg, error.code === '23505' ? 'Toks slapyvardis jau užimtas.' : 'Nepavyko išsaugoti.');
     Object.assign(profile, upd);
