@@ -283,7 +283,7 @@
         <div class="field"><label for="oCat">Kategorija</label><select id="oCat"><option value="maistas">Maistas</option><option value="geles">Gėlės</option><option value="kita">Kita</option></select></div>
       </div>
       <div class="field"><label for="oDesc">Kas gali būti viduje? (nebūtina)</label><textarea id="oDesc" maxlength="500" placeholder="pvz., dienos duona, bandelės, pyragėliai"></textarea></div>
-      <div class="field"><span>Pasirink paveikslėlį</span><div class="covers" role="radiogroup" aria-label="Paveikslėlis"><label><input type="radio" name="oCover" value="kepiniai" checked><img src="/img/covers/kepiniai.svg" alt="Kepiniai"></label><label><input type="radio" name="oCover" value="pietus"><img src="/img/covers/pietus.svg" alt="Pietūs"></label><label><input type="radio" name="oCover" value="desertai"><img src="/img/covers/desertai.svg" alt="Desertai"></label><label><input type="radio" name="oCover" value="kava"><img src="/img/covers/kava.svg" alt="Kava ir užkandžiai"></label><label><input type="radio" name="oCover" value="vaisiai"><img src="/img/covers/vaisiai.svg" alt="Vaisiai ir daržovės"></label><label><input type="radio" name="oCover" value="bakaleja"><img src="/img/covers/bakaleja.svg" alt="Bakalėja"></label><label><input type="radio" name="oCover" value="geles"><img src="/img/covers/geles.svg" alt="Gėlės"></label><label><input type="radio" name="oCover" value="kita"><img src="/img/covers/kita.svg" alt="Staigmena"></label></div></div>
+      <div class="field"><span>Pasirink paveikslėlį</span><div class="covers" role="radiogroup" aria-label="Paveikslėlis"><label><input type="radio" name="oCover" value="kepiniai" checked><img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&h=600&q=70" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/kepiniai.svg'" alt="Kepiniai"></label><label><input type="radio" name="oCover" value="pietus"><img src="https://images.unsplash.com/photo-1543353071-087092ec393a?auto=format&fit=crop&w=800&h=600&q=70" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/pietus.svg'" alt="Pietūs"></label><label><input type="radio" name="oCover" value="desertai"><img src="https://images.unsplash.com/photo-1534432182912-63863115e106?auto=format&fit=crop&w=800&h=600&q=70" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/desertai.svg'" alt="Desertai"></label><label><input type="radio" name="oCover" value="kava"><img src="https://images.unsplash.com/photo-1565252556328-92ee4a9a0983?auto=format&fit=crop&w=800&h=600&q=70" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/kava.svg'" alt="Kava ir užkandžiai"></label><label><input type="radio" name="oCover" value="vaisiai"><img src="https://images.unsplash.com/photo-1610348725531-843dff563e2c?auto=format&fit=crop&w=800&h=600&q=70" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/vaisiai.svg'" alt="Vaisiai ir daržovės"></label><label><input type="radio" name="oCover" value="bakaleja"><img src="https://images.unsplash.com/photo-1584473457406-6240486418e9?auto=format&fit=crop&w=800&h=600&q=70" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/bakaleja.svg'" alt="Bakalėja"></label><label><input type="radio" name="oCover" value="geles"><img src="https://images.unsplash.com/photo-1572454591674-2739f30d8c40?auto=format&fit=crop&w=800&h=600&q=70" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/geles.svg'" alt="Gėlės"></label><label><input type="radio" name="oCover" value="kita"><img src="https://images.unsplash.com/photo-1616429368325-d5d7542b0ec3?auto=format&fit=crop&w=800&h=600&q=70" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/kita.svg'" alt="Staigmena"></label></div></div>
       <details><summary class="linkbtn" style="cursor:pointer">Arba įkelk savo nuotraukas (nebūtina, iki 4)</summary>
         <div class="field" style="margin-top:10px"><div class="ph-grid" id="oPhotos"></div><span style="font-size:13px">Jei įkelsi savų nuotraukų, jos bus rodomos vietoj pasirinkto paveikslėlio.</span></div>
       </details>
@@ -407,6 +407,7 @@
   <footer>
     <span>© Dropis, dropis.lt</span>
     <span>Kontaktai: [EL. PAŠTAS]</span>
+    <span>Nuotraukos: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></span>
   </footer>
 </main>
 
@@ -615,7 +616,7 @@
       else if (sold) btn = `<button class="btn" disabled>Visi rezervuoti</button>`;
       else if (user && profile && profile.role === 'pardavejas') btn = `<button class="btn" disabled>Rezervuoja tik pirkėjai</button>`;
       else btn = `<button class="btn" data-reserve="${o.id}">Rezervuoti</button>`;
-      const ph = (o.photos && o.photos.length) ? o.photos : ['/img/covers/' + (o.cover || 'kita') + '.svg'];
+      const ph = (o.photos && o.photos.length) ? o.photos : [coverUrl(o.cover)];
       const gallery = ph.length ? `<div class="cover"><img src="${esc(ph[0])}" alt="${esc(o.title)}" id="cv-${o.id}" loading="lazy"></div>${ph.length > 1 ? `<div class="thumbs">${ph.map((u, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-cv="${o.id}" data-src="${esc(u)}" aria-label="Nuotrauka ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}` : '';
       return `<div class="offer">${gallery}
         <div class="top"><div><h3>${esc(o.title)}</h3><div class="muted">${esc(o.business_name)}${o.city ? ' · ' + esc(o.city) : ''}</div>${o.km != null ? `<div class="dist">${fmtKm(o.km)} nuo tavęs</div>` : ''}</div>
@@ -715,6 +716,8 @@
   }
   $('doneClose').onclick = () => { $('doneScreen').classList.add('hidden'); clearInterval(clockTimer); loadMyRes(); };
 
+  const COVER_IMG = {kepiniai: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&h=600&q=70', pietus: 'https://images.unsplash.com/photo-1543353071-087092ec393a?auto=format&fit=crop&w=800&h=600&q=70', desertai: 'https://images.unsplash.com/photo-1534432182912-63863115e106?auto=format&fit=crop&w=800&h=600&q=70', kava: 'https://images.unsplash.com/photo-1565252556328-92ee4a9a0983?auto=format&fit=crop&w=800&h=600&q=70', vaisiai: 'https://images.unsplash.com/photo-1610348725531-843dff563e2c?auto=format&fit=crop&w=800&h=600&q=70', bakaleja: 'https://images.unsplash.com/photo-1584473457406-6240486418e9?auto=format&fit=crop&w=800&h=600&q=70', geles: 'https://images.unsplash.com/photo-1572454591674-2739f30d8c40?auto=format&fit=crop&w=800&h=600&q=70', kita: 'https://images.unsplash.com/photo-1616429368325-d5d7542b0ec3?auto=format&fit=crop&w=800&h=600&q=70'};
+  const coverUrl = (k) => COVER_IMG[k] || COVER_IMG.kita;
   // ---------- Pardavėjo pasiūlymai ----------
   let requireComp = true;
   let pending = [];
@@ -778,7 +781,7 @@
       const over = new Date(o.pickup_end) < now;
       const state = !o.active ? ['Sustabdytas', 'gray'] : over ? ['Baigėsi', 'gray'] : ['Aktyvus', ''];
       return `<div class="res">
-        <div style="display:flex;justify-content:space-between;gap:10px"><div style="display:flex;gap:12px;align-items:center"><img src="${esc((o.photos && o.photos[0]) || '/img/covers/' + (o.cover || 'kita') + '.svg')}" alt="" style="width:56px;height:56px;border-radius:10px;object-fit:cover"><div><h3>${esc(o.title)}</h3><div class="muted">${esc(when(o.pickup_start, o.pickup_end))} · ${eur(o.price)}</div></div></div>
+        <div style="display:flex;justify-content:space-between;gap:10px"><div style="display:flex;gap:12px;align-items:center"><img src="${esc((o.photos && o.photos[0]) || coverUrl(o.cover))}" alt="" style="width:56px;height:56px;border-radius:10px;object-fit:cover"><div><h3>${esc(o.title)}</h3><div class="muted">${esc(when(o.pickup_start, o.pickup_end))} · ${eur(o.price)}</div></div></div>
         <span class="badge ${state[1]}">${state[0]}</span></div>
         <div class="kv"><span>Rezervuota</span><span style="font-weight:700">${o.quantity_total - o.quantity_left} iš ${o.quantity_total}</span></div>
         ${o.active && !over ? `<button class="btn ghost small" data-stop="${o.id}" style="align-self:flex-start">Sustabdyti pasiūlymą</button>` : ''}
