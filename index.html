@@ -138,6 +138,20 @@
   .covers input { position:absolute; opacity:0; }
   .covers img { width:100%; height:100%; object-fit:cover; display:block; }
   @media (max-width: 820px) { .covers, .ph-grid { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  .offer > a.olink { color:inherit; text-decoration:none; display:flex; flex-direction:column; gap:10px; }
+  .offer > a.olink:hover h3 { color:var(--green-d); text-decoration:underline; }
+  .cover { position:relative; }
+  .phcount { position:absolute; right:8px; bottom:8px; background:rgba(15,26,18,.8); color:#fff; font-size:12px; font-weight:700; padding:3px 8px; border-radius:8px; }
+  .detail { display:grid; grid-template-columns:1.15fr 1fr; gap:28px; align-items:start; }
+  .detail .cover { aspect-ratio:4/3; border-radius:20px; }
+  .detail .thumbs button { width:72px; height:72px; }
+  .bigprice { font-size:36px; font-weight:800; letter-spacing:-1px; }
+  .off { background:var(--green); color:#04210F; font-weight:800; border-radius:8px; padding:3px 9px; font-size:15px; margin-left:8px; }
+  #offerMap { height:220px; border-radius:16px; border:1px solid var(--line); margin-top:6px; }
+  .ownerbar { background:#FFF8E8; border:1px solid #F3D9A4; border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+  .home-hero { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; margin-bottom:22px; }
+  .home-hero h1 { font-size:clamp(30px, 4.5vw, 48px); margin:10px 0 6px; }
+  @media (max-width: 820px) { .detail { grid-template-columns:1fr; } }
   footer { padding:30px 0 40px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-top:40px; }
   .view { padding:36px 0; }
   .hidden { display:none !important; }
@@ -163,24 +177,21 @@
 
   <!-- PRADŽIA -->
   <div id="v-home" class="view">
-    <div class="hero" style="padding-top:20px">
+    <div class="home-hero">
       <div>
         <span class="pill">Kepyklos · Kavinės · Gėlės · Parduotuvės</span>
         <h1>Neparduoti produktai <em>iki 50 % pigiau</em></h1>
-        <p class="lead">Vietiniai verslai vakare parduoda tai, kas liko. Rezervuok staigmenos maišelį internetu, atsiimk nurodytu laiku ir sutaupyk. O geri produktai neišmetami.</p>
-        <div class="row-btns">
-          <a class="btn" href="#pasiulymai">Žiūrėti pasiūlymus</a>
-          <a class="btn ghost" href="#registracija" data-role="pardavejas">Esu pardavėjas</a>
-        </div>
+        <p class="muted" style="margin:0;max-width:560px">Rezervuok internetu, atsiimk nurodytu laiku ir sutaupyk. O geri produktai neišmetami.</p>
       </div>
-      <div class="hero-card" aria-hidden="true">
-        <div class="hero-top">Staigmenos<br>maišelis</div>
-        <div class="kv"><span>Pardavėjas</span><span>Kepykla netoli tavęs</span></div>
-        <div class="kv"><span>Atsiėmimas</span><span>Šiandien 19:00–20:30</span></div>
-        <div class="kv"><span>Kaina</span><span style="color:var(--green-d);font-weight:800">iki 50 % pigiau</span></div>
+      <div class="filters" style="margin:0">
+        <select id="fDist" aria-label="Atstumas"><option value="2">Iki 2 km</option><option value="5">Iki 5 km</option><option value="10" selected>Iki 10 km</option><option value="25">Iki 25 km</option><option value="">Visa Lietuva</option></select>
+        <select id="fCat" aria-label="Kategorija"><option value="">Visos kategorijos</option><option value="maistas">Maistas</option><option value="geles">Gėlės</option><option value="kita">Kita</option></select>
       </div>
     </div>
+    <div class="msg" id="offersMsg" role="status"></div>
+    <div class="offers" id="offersList"></div>
 
+    <div id="guestInfo">
     <section class="block">
       <h2>Kaip tai veikia</h2>
       <div class="grid3">
@@ -204,17 +215,13 @@
         </div>
       </div>
     </section>
+    </div>
   </div>
 
-  <!-- PASIŪLYMAI -->
-  <div id="v-pasiulymai" class="view hidden">
-    <h2>Pasiūlymai</h2>
-    <div class="filters">
-      <select id="fDist" aria-label="Atstumas"><option value="2">Iki 2 km</option><option value="5">Iki 5 km</option><option value="10" selected>Iki 10 km</option><option value="25">Iki 25 km</option><option value="">Visa Lietuva</option></select>
-      <select id="fCat" aria-label="Kategorija"><option value="">Visos kategorijos</option><option value="maistas">Maistas</option><option value="geles">Gėlės</option><option value="kita">Kita</option></select>
-    </div>
-    <div class="msg" id="offersMsg" role="status"></div>
-    <div class="offers" id="offersList"></div>
+  <!-- PASIŪLYMO PUSLAPIS -->
+  <div id="v-pasiulymas" class="view hidden">
+    <a href="#" class="linkbtn" style="display:inline-block;margin-bottom:16px">← Visi pasiūlymai</a>
+    <div id="offerPage"></div>
   </div>
 
   <!-- REGISTRACIJA / PRISIJUNGIMAS -->
@@ -492,27 +499,29 @@
   function renderNav() {
     const r = profile && profile.role;
     let links;
-    if (!user) links = [['#pasiulymai', 'Pasiūlymai'], ['#registracija?prisijungti', 'Prisijungti'], ['#registracija?nauja', 'Registruotis']];
-    else if (r === 'pardavejas') links = [['#pardavimas', 'Mano pasiūlymai'], ['#uzsakymai', 'Gauti užsakymai'], ['#verslas', 'Verslo duomenys'], ['#profilis', 'Profilis']];
-    else links = [['#pasiulymai', 'Pasiūlymai'], ['#rezervacijos', 'Mano rezervacijos'], ['#profilis', 'Profilis']];
-    const cur = location.hash || '#';
+    if (!user) links = [['#', 'Visi pasiūlymai'], ['#registracija?prisijungti', 'Prisijungti'], ['#registracija?nauja', 'Registruotis']];
+    else if (r === 'pardavejas') links = [['#', 'Visi pasiūlymai'], ['#pardavimas', 'Mano pasiūlymai'], ['#uzsakymai', 'Gauti užsakymai'], ['#verslas', 'Verslo duomenys'], ['#profilis', 'Profilis']];
+    else links = [['#', 'Visi pasiūlymai'], ['#rezervacijos', 'Mano rezervacijos'], ['#profilis', 'Profilis']];
+    const cur = (location.hash === '#pasiulymai' || !location.hash) ? '#' : location.hash;
     $('nav').innerHTML = links.map(([h, t]) => `<a href="${h}" class="${h === cur ? 'on' : ''}">${t}</a>`).join('') +
       (user ? `<button type="button" id="logoutBtn">Atsijungti</button>` : '');
     if (user) $('logoutBtn').onclick = async () => { await db.auth.signOut(); location.hash = '#'; };
   }
 
-  const views = ['home', 'pasiulymai', 'registracija', 'rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis'];
+  const views = ['home', 'pasiulymas', 'registracija', 'rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis'];
   function route() {
     const [h, q] = location.hash.replace('#', '').split('?');
-    let v = h || (user ? (profile && profile.role === 'pardavejas' ? 'pardavimas' : 'pasiulymai') : 'home');
+    let v = h || 'home';
+    if (v === 'pasiulymai') v = 'home';
     if (!views.includes(v)) v = 'home';
     if (['rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis'].includes(v) && !user) v = 'registracija';
-    if (v === 'registracija' && user) v = profile && profile.role === 'pardavejas' ? 'pardavimas' : 'pasiulymai';
+    if (v === 'registracija' && user) v = profile && profile.role === 'pardavejas' ? 'pardavimas' : 'home';
     views.forEach(x => $('v-' + x).classList.toggle('hidden', x !== v));
     renderNav();
     window.scrollTo(0, 0);
     if (v === 'registracija') showTab(q === 'prisijungti');
-    if (v === 'pasiulymai') loadOffers();
+    if (v === 'home') { $('guestInfo').classList.toggle('hidden', !!user); loadOffers(); }
+    if (v === 'pasiulymas') loadOfferPage(Number(new URLSearchParams(q || '').get('id')));
     if (v === 'rezervacijos') loadMyRes();
     if (v === 'pardavimas') loadSellerOffers();
     if (v === 'uzsakymai') loadSellerRes();
@@ -617,22 +626,76 @@
       else if (user && profile && profile.role === 'pardavejas') btn = `<button class="btn" disabled>Rezervuoja tik pirkėjai</button>`;
       else btn = `<button class="btn" data-reserve="${o.id}">Rezervuoti</button>`;
       const ph = (o.photos && o.photos.length) ? o.photos : [coverUrl(o.cover)];
-      const gallery = ph.length ? `<div class="cover"><img src="${esc(ph[0])}" alt="${esc(o.title)}" id="cv-${o.id}" loading="lazy"></div>${ph.length > 1 ? `<div class="thumbs">${ph.map((u, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-cv="${o.id}" data-src="${esc(u)}" aria-label="Nuotrauka ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}` : '';
-      return `<div class="offer">${gallery}
+      return `<div class="offer"><a class="olink" href="#pasiulymas?id=${o.id}">
+        <div class="cover"><img src="${esc(ph[0])}" alt="${esc(o.title)}" loading="lazy">${ph.length > 1 ? `<span class="phcount">${ph.length} nuotr.</span>` : ''}</div>
         <div class="top"><div><h3>${esc(o.title)}</h3><div class="muted">${esc(o.business_name)}${o.city ? ' · ' + esc(o.city) : ''}</div>${o.km != null ? `<div class="dist">${fmtKm(o.km)} nuo tavęs</div>` : ''}</div>
         <span class="badge ${sold ? 'gray' : ''}">${sold ? 'Neliko' : 'Liko ' + left}</span></div>
-        ${o.description ? `<div class="muted" style="font-size:14px">${esc(o.description)}</div>` : ''}
         <div class="kv"><span>Atsiėmimas</span><span>${esc(when(o.pickup_start, o.pickup_end))}</span></div>
-        ${o.address ? `<div class="kv"><span>Adresas</span><span>${esc(o.address)}</span></div>` : ''}
-        ${o.seller_legal_name ? `<div class="muted" style="font-size:12px">Pardavėjas: ${esc(o.seller_legal_name)}${o.seller_company_code ? ', įm. k. ' + esc(o.seller_company_code) : ''}</div>` : ''}
         <div><span class="price">${eur(o.price)}</span>${o.value ? `<span class="old">${eur(o.value)}</span>` : ''} <span class="badge gray">${catName[o.category] || ''}</span></div>
-        ${btn}<div class="msg" id="rm-${o.id}"></div></div>`;
+        </a>${btn}<div class="msg" id="rm-${o.id}"></div></div>`;
     }).join('');
     list.querySelectorAll('[data-reserve]').forEach(b => b.onclick = () => reserve(Number(b.dataset.reserve), b));
-    list.querySelectorAll('[data-cv]').forEach(b => b.onclick = () => {
-      $('cv-' + b.dataset.cv).src = b.dataset.src;
-      b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  }
+
+  let offerMap = null;
+  async function loadOfferPage(id) {
+    const box = $('offerPage');
+    if (offerMap) { offerMap.remove(); offerMap = null; }
+    if (!id) { box.innerHTML = '<div class="empty">Pasiūlymas nerastas.</div>'; return; }
+    box.innerHTML = '<div class="msg ok">Kraunama…</div>';
+    const { data: o } = await db.from('offers').select('*').eq('id', id).maybeSingle();
+    if (!o) { box.innerHTML = '<div class="empty">Šis pasiūlymas nebegalioja arba buvo ištrintas. <a href="#">Žiūrėti kitus</a></div>'; return; }
+    const own = user && o.seller_id === user.id;
+    const ph = (o.photos && o.photos.length) ? o.photos : [coverUrl(o.cover)];
+    const left = o.quantity_left, sold = left < 1, over = new Date(o.pickup_end) < new Date();
+    const km = (curLoc && o.lat != null) ? kmBetween(curLoc.lat, curLoc.lng, o.lat, o.lng) : null;
+    const off = o.value ? Math.round((o.value - o.price) / o.value * 100) : null;
+    let has = false;
+    if (user && profile && profile.role === 'pirkejas') {
+      const { data: r } = await db.from('reservations').select('id').eq('buyer_id', user.id).eq('offer_id', id).neq('status', 'atsaukta');
+      has = !!(r && r.length);
+    }
+    let action;
+    if (own) action = `<div class="ownerbar"><b>Tai tavo pasiūlymas. Taip jį mato pirkėjai.</b>
+        <div class="kv"><span>Rezervuota</span><span style="font-weight:700">${o.quantity_total - o.quantity_left} iš ${o.quantity_total}</span></div>
+        <div class="row-btns">${o.active && !over ? '<button class="btn ghost small" id="dStop">Sustabdyti</button>' : `<span class="badge gray">${!o.active ? 'Sustabdytas' : 'Baigėsi'}</span>`}
+        <button class="btn danger small" id="dDel">Ištrinti</button></div></div>`;
+    else if (!o.active || over) action = '<button class="btn" disabled>Pasiūlymas nebegalioja</button>';
+    else if (has) action = '<a class="btn ghost" href="#rezervacijos">Jau rezervuota ✓ Žiūrėti rezervaciją</a>';
+    else if (sold) action = '<button class="btn" disabled>Visi rezervuoti</button>';
+    else if (user && profile && profile.role === 'pardavejas') action = '<button class="btn" disabled>Rezervuoja tik pirkėjai</button>';
+    else action = '<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti</button>';
+    box.innerHTML = `<div class="detail">
+      <div>
+        <div class="cover"><img src="${esc(ph[0])}" alt="${esc(o.title)}" id="dCover"></div>
+        ${ph.length > 1 ? `<div class="thumbs" style="margin-top:10px">${ph.map((u, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-src="${esc(u)}" aria-label="Nuotrauka ${i + 1}"><img src="${esc(u)}" alt=""></button>`).join('')}</div>` : ''}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge gray">${catName[o.category] || ''}</span><span class="badge ${sold ? 'gray' : ''}">${sold ? 'Neliko' : 'Liko ' + left}</span></div>
+        <h1 style="font-size:clamp(28px,4vw,40px);margin:0">${esc(o.title)}</h1>
+        <div class="muted">${esc(o.business_name)}${o.city ? ' · ' + esc(o.city) : ''}${km != null ? ` · <span class="dist">${fmtKm(km)} nuo tavęs</span>` : ''}</div>
+        <div><span class="bigprice">${eur(o.price)}</span>${o.value ? `<span class="old" style="font-size:18px">${eur(o.value)}</span>` : ''}${off ? `<span class="off">−${off} %</span>` : ''}</div>
+        ${action}
+        <div class="msg" id="rm-${o.id}"></div>
+        ${o.description ? `<div><h3 style="font-size:17px">Kas gali būti viduje?</h3><p class="muted" style="margin:6px 0 0;white-space:pre-line">${esc(o.description)}</p></div>` : '<p class="muted" style="margin:0">Staigmena: tikslus turinys priklauso nuo to, kas liko dienos pabaigoje.</p>'}
+        <div class="card" style="display:flex;flex-direction:column;gap:8px">
+          <div class="kv"><span>Atsiėmimas</span><span style="font-weight:700">${esc(when(o.pickup_start, o.pickup_end))}</span></div>
+          ${o.address ? `<div class="kv"><span>Adresas</span><span>${esc(o.address)}${o.city ? ', ' + esc(o.city) : ''}</span></div>` : ''}
+          ${o.seller_legal_name ? `<div class="muted" style="font-size:13px">Pardavėjas: ${esc(o.seller_legal_name)}${o.seller_company_code ? ', įm. k. ' + esc(o.seller_company_code) : ''}</div>` : ''}
+          ${o.lat != null ? '<div id="offerMap" aria-label="Atsiėmimo vieta žemėlapyje"></div>' : ''}
+        </div>
+      </div></div>`;
+    box.querySelectorAll('.thumbs button').forEach(b => b.onclick = () => {
+      $('dCover').src = b.dataset.src; box.querySelectorAll('.thumbs button').forEach(x => x.classList.toggle('on', x === b));
     });
+    if ($('dReserve')) $('dReserve').onclick = () => reserve(o.id, $('dReserve'));
+    if ($('dStop')) $('dStop').onclick = async () => { await db.from('offers').update({ active: false }).eq('id', o.id); loadOfferPage(o.id); };
+    if ($('dDel')) $('dDel').onclick = () => deleteOffer(o.id, $('dDel'), $('rm-' + o.id), () => { location.hash = '#pardavimas'; });
+    if (o.lat != null && typeof L !== 'undefined') {
+      offerMap = L.map('offerMap', { scrollWheelZoom: false }).setView([o.lat, o.lng], 15);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(offerMap);
+      L.marker([o.lat, o.lng]).addTo(offerMap);
+    }
   }
 
   async function reserve(id, btn) {
@@ -784,13 +847,34 @@
         <div style="display:flex;justify-content:space-between;gap:10px"><div style="display:flex;gap:12px;align-items:center"><img src="${esc((o.photos && o.photos[0]) || coverUrl(o.cover))}" alt="" style="width:56px;height:56px;border-radius:10px;object-fit:cover"><div><h3>${esc(o.title)}</h3><div class="muted">${esc(when(o.pickup_start, o.pickup_end))} · ${eur(o.price)}</div></div></div>
         <span class="badge ${state[1]}">${state[0]}</span></div>
         <div class="kv"><span>Rezervuota</span><span style="font-weight:700">${o.quantity_total - o.quantity_left} iš ${o.quantity_total}</span></div>
-        ${o.active && !over ? `<button class="btn ghost small" data-stop="${o.id}" style="align-self:flex-start">Sustabdyti pasiūlymą</button>` : ''}
+        <div class="row-btns">
+          <a class="btn ghost small" href="#pasiulymas?id=${o.id}">Peržiūrėti</a>
+          ${o.active && !over ? `<button class="btn ghost small" data-stop="${o.id}">Sustabdyti</button>` : ''}
+          <button class="btn danger small" data-del="${o.id}">Ištrinti</button>
+        </div>
+        <div class="msg" id="so-${o.id}"></div>
       </div>`;
     }).join('');
     box.querySelectorAll('[data-stop]').forEach(b => b.onclick = async () => {
       const { error } = await db.from('offers').update({ active: false }).eq('id', Number(b.dataset.stop));
       if (!error) loadSellerOffers();
     });
+    box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => deleteOffer(Number(b.dataset.del), b, $('so-' + b.dataset.del), loadSellerOffers));
+  }
+
+  async function deleteOffer(id, btn, msgEl, after) {
+    if (!btn.dataset.sure) {
+      btn.dataset.sure = '1'; const t = btn.textContent; btn.textContent = 'Spausk dar kartą, kad ištrintum';
+      setTimeout(() => { delete btn.dataset.sure; btn.textContent = t; }, 4000);
+      return;
+    }
+    btn.disabled = true;
+    const { data: photos, error } = await db.rpc('delete_offer', { p_offer_id: id });
+    if (error) { btn.disabled = false; return say(msgEl, translate(error)); }
+    const paths = (photos || []).map(u => (u.split('/offer-photos/')[1] || '')).filter(Boolean);
+    if (paths.length) { try { await db.storage.from('offer-photos').remove(paths); } catch (_) {} }
+    toast('Pasiūlymas ištrintas');
+    after();
   }
 
   $('offerForm').addEventListener('submit', async (e) => {
@@ -1086,8 +1170,9 @@
     try { localStorage.setItem('dropis_vieta', JSON.stringify(loc)); } catch (_) {}
     renderLocLabel();
     closeDrawer();
-    if (!$('v-pasiulymai').classList.contains('hidden')) loadOffers();
-    else if (!profile || profile.role !== 'pardavejas') location.hash = '#pasiulymai';
+    if (!$('v-home').classList.contains('hidden')) loadOffers();
+    else if (!$('v-pasiulymas').classList.contains('hidden')) route();
+    else location.hash = '#';
   }
   function renderLocLabel() { $('locLabel').textContent = curLoc ? curLoc.label : 'Pasirink vietą'; }
 
