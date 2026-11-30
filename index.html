@@ -315,6 +315,14 @@
     </div>
     <h3 style="margin-bottom:12px" id="pHistTitle">Užsakymų istorija</h3>
     <div class="list" id="pHistory"></div>
+
+    <form class="panel" id="delForm" novalidate style="max-width:none;margin-top:32px;border-color:#F1C9C9">
+      <h3 style="color:var(--err)">Ištrinti paskyrą</h3>
+      <p class="muted" style="margin:0">Paskyra bus ištrinta visam laikui: profilis, nuotrauka, užsakymų istorija, atsiliepimai, o pardavėjo ir jo pasiūlymai. Neatsiimtos rezervacijos bus atšauktos. Atkurti paskyros nebus galima.</p>
+      <div class="field"><label for="delConfirm">Patvirtinimui įrašyk žodį ISTRINTI</label><input id="delConfirm" autocomplete="off"></div>
+      <button class="btn danger" type="submit" style="align-self:flex-start">Ištrinti paskyrą visam laikui</button>
+      <div class="msg" id="delMsg" role="status"></div>
+    </form>
   </div>
 
   <footer>
@@ -790,6 +798,24 @@
     renderHead();
     say(msg, 'Nuotrauka atnaujinta!', true);
     $('pFile').value = '';
+  });
+
+  // ---------- Paskyros ištrinimas ----------
+  $('delForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = $('delMsg');
+    if ($('delConfirm').value.trim().toUpperCase() !== 'ISTRINTI') return say(msg, 'Įrašyk žodį ISTRINTI.');
+    say(msg, 'Trinama…', true);
+    try {
+      const { data: files } = await db.storage.from('avatars').list(user.id, { limit: 100 });
+      if (files && files.length) await db.storage.from('avatars').remove(files.map(f => user.id + '/' + f.name));
+    } catch (_) {}
+    const { error } = await db.rpc('delete_my_account');
+    if (error) return say(msg, 'Nepavyko ištrinti paskyros. Pabandyk dar kartą.');
+    await db.auth.signOut();
+    $('delConfirm').value = '';
+    location.hash = '#';
+    toast('Paskyra ištrinta. Ačiū, kad buvai su Dropis!');
   });
 
   // ---------- Patvirtinimo pranešimas ----------
