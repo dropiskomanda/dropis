@@ -3,182 +3,641 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dropis: kasdieniai dropai už pusę kainos</title>
-<meta name="description" content="Dropis: kepyklų, kavinių, gėlių parduotuvių ir kitų verslų neparduotos prekės už pusę kainos. Užsiregistruok pirmas.">
+<title>Dropis: neparduoti produktai pigiau, rezervuok ir atsiimk</title>
+<meta name="description" content="Kepyklų, kavinių, gėlių parduotuvių ir kitų verslų neparduoti produktai pigiau. Rezervuok internetu ir atsiimk vietoje.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  :root { --bg:#0B0B0C; --card:#151517; --line:#26262B; --text:#F4F4F0; --muted:#B4B4BA; --accent:#C6FF3D; }
-  * { box-sizing: border-box; }
+  :root { --bg:#F6F8F4; --card:#FFFFFF; --line:#E2E8DD; --text:#0F1A12; --muted:#56635A; --green:#00C853; --green-d:#007A32; --green-l:#E6FAEE; --err:#C62828; --warn:#8A5A00; }
+  * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:Inter, system-ui, sans-serif; line-height:1.5; }
-  a { color:var(--accent); }
+  a { color:var(--green-d); }
   .wrap { max-width:1100px; margin:0 auto; padding:0 20px; }
-  header { display:flex; justify-content:space-between; align-items:center; padding:22px 0; }
-  .logo { font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:30px; letter-spacing:-1px; text-decoration:none; color:var(--text); }
-  .logo span { color:var(--accent); }
-  .btn { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 22px; border-radius:14px; background:var(--accent); color:#0B0B0C; font-weight:700; font-size:16px; text-decoration:none; border:0; cursor:pointer; }
-  .btn:hover { filter:brightness(1.08); }
-  .btn.ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
-  .hero { padding:60px 0 70px; display:grid; gap:40px; grid-template-columns:1.2fr 1fr; align-items:center; }
-  .tag { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:6px 14px; font-size:14px; color:var(--muted); }
-  h1 { font-family:'Space Grotesk', sans-serif; font-size:clamp(40px, 6vw, 72px); line-height:0.98; letter-spacing:-2px; margin:18px 0; }
-  h1 em { font-style:normal; color:var(--accent); }
-  .lead { font-size:19px; color:var(--muted); max-width:520px; margin:0 0 28px; }
-  .cta { display:flex; gap:12px; flex-wrap:wrap; }
-  .drop-card { background:var(--card); border:1px solid var(--line); border-radius:24px; padding:22px; display:flex; flex-direction:column; gap:14px; }
-  .drop-top { height:180px; border-radius:18px; background:var(--accent); color:#0B0B0C; display:flex; align-items:flex-end; padding:18px; font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:34px; line-height:0.95; }
-  .row { display:flex; justify-content:space-between; gap:12px; font-size:15px; }
-  .row span:first-child { color:var(--muted); }
-  section { padding:60px 0; border-top:1px solid var(--line); }
-  h2 { font-family:'Space Grotesk', sans-serif; font-size:clamp(30px, 4vw, 44px); letter-spacing:-1px; margin:0 0 30px; }
-  .steps { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:16px; }
-  .step { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:24px; }
-  .num { font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:40px; color:var(--accent); }
-  .step h3 { margin:8px 0 6px; font-size:19px; }
-  .step p { margin:0; color:var(--muted); }
-  .biz { display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:start; }
-  .biz ul { margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:12px; }
-  .biz li { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
-  form { background:var(--card); border:1px solid var(--line); border-radius:24px; padding:26px; display:flex; flex-direction:column; gap:16px; max-width:560px; }
+  header { background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:10; }
+  .bar { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 0; flex-wrap:wrap; }
+  .logo { font-weight:800; font-size:28px; letter-spacing:-1px; text-decoration:none; color:var(--text); }
+  .logo span { color:var(--green); }
+  nav { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  nav a, nav button { min-height:44px; display:inline-flex; align-items:center; padding:0 14px; border-radius:12px; text-decoration:none; color:var(--text); font:600 15px Inter, sans-serif; background:none; border:0; cursor:pointer; }
+  nav a:hover, nav button:hover { background:var(--green-l); }
+  nav a.on { background:var(--green-l); color:var(--green-d); }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:0 22px; border-radius:14px; background:var(--green); color:#04210F; font:700 16px Inter, sans-serif; text-decoration:none; border:0; cursor:pointer; }
+  .btn:hover { filter:brightness(0.95); }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .btn.ghost { background:#fff; color:var(--text); border:1px solid var(--line); }
+  .btn.small { min-height:40px; padding:0 14px; font-size:14px; }
+  .btn.danger { background:#fff; color:var(--err); border:1px solid #F1C9C9; }
+  .linkbtn { background:none; border:0; color:var(--green-d); font:600 14px Inter, sans-serif; cursor:pointer; padding:0; text-decoration:underline; }
+  .hero { padding:56px 0; display:grid; gap:40px; grid-template-columns:1.2fr 1fr; align-items:center; }
+  .pill { display:inline-block; background:var(--green-l); color:var(--green-d); border-radius:999px; padding:6px 14px; font-size:14px; font-weight:600; }
+  h1 { font-size:clamp(36px, 5.5vw, 64px); line-height:1.02; letter-spacing:-2px; margin:16px 0; font-weight:800; }
+  h1 em { font-style:normal; color:var(--green-d); }
+  h2 { font-size:clamp(26px, 3.5vw, 38px); letter-spacing:-1px; margin:0 0 22px; font-weight:800; }
+  h3 { margin:0; }
+  .lead { font-size:18px; color:var(--muted); max-width:540px; margin:0 0 26px; }
+  .row-btns { display:flex; gap:12px; flex-wrap:wrap; }
+  .hero-card { background:var(--card); border:1px solid var(--line); border-radius:24px; padding:20px; box-shadow:0 10px 30px rgba(15,26,18,.06); display:flex; flex-direction:column; gap:12px; }
+  .hero-top { height:160px; border-radius:16px; background:var(--green); display:flex; align-items:flex-end; padding:18px; font-weight:800; font-size:30px; line-height:1; color:#04210F; }
+  .kv { display:flex; justify-content:space-between; gap:12px; font-size:15px; }
+  .kv span:first-child { color:var(--muted); }
+  section.block { padding:50px 0; border-top:1px solid var(--line); }
+  .grid3 { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:20px; }
+  .num { width:40px; height:40px; border-radius:12px; background:var(--green); color:#04210F; display:flex; align-items:center; justify-content:center; font-weight:800; margin-bottom:10px; }
+  .muted { color:var(--muted); }
+  .offers { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:16px; }
+  .offer { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:18px; display:flex; flex-direction:column; gap:10px; }
+  .offer .top { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+  .badge { font-size:12px; font-weight:700; border-radius:8px; padding:3px 8px; white-space:nowrap; background:var(--green-l); color:var(--green-d); }
+  .badge.gray { background:#EEF1EC; color:var(--muted); }
+  .badge.red { background:#FDECEC; color:var(--err); }
+  .price { font-size:24px; font-weight:800; }
+  .old { color:var(--muted); text-decoration:line-through; font-size:14px; margin-left:6px; }
+  .filters { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+  select, input, textarea { font:16px Inter, sans-serif; color:var(--text); }
+  .filters select { height:44px; border-radius:12px; border:1px solid var(--line); background:#fff; padding:0 12px; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:24px; padding:24px; display:flex; flex-direction:column; gap:16px; max-width:620px; }
+  .tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#EEF1EC; border-radius:14px; padding:5px; }
+  .tabs button { min-height:44px; border:0; border-radius:10px; background:transparent; color:var(--muted); font:600 15px Inter, sans-serif; cursor:pointer; }
+  .tabs button.on { background:#fff; color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,.08); }
   .roles { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .roles label { display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:14px; padding:14px; cursor:pointer; font-weight:600; }
-  .roles input { accent-color:var(--accent); width:18px; height:18px; }
-  .field { display:flex; flex-direction:column; gap:6px; font-size:14px; color:var(--muted); }
-  .field input, .field select { height:50px; border-radius:12px; border:1px solid var(--line); background:#1A1A1D; color:var(--text); font:16px Inter, sans-serif; padding:0 14px; }
+  .roles label { display:flex; gap:10px; border:2px solid var(--line); border-radius:14px; padding:14px; cursor:pointer; }
+  .roles label:has(input:checked) { border-color:var(--green); background:var(--green-l); }
+  .roles input { accent-color:var(--green); width:18px; height:18px; margin-top:2px; }
+  .roles b { display:block; } .roles small { color:var(--muted); }
+  .field { display:flex; flex-direction:column; gap:6px; font-size:14px; color:var(--muted); font-weight:500; }
+  .field input, .field select, .field textarea { min-height:48px; border-radius:12px; border:1px solid var(--line); background:#fff; padding:10px 14px; }
+  .field textarea { min-height:80px; resize:vertical; }
+  .cols2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .cols3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
   .consent { display:flex; gap:10px; font-size:13px; color:var(--muted); align-items:flex-start; }
-  .consent input { margin-top:3px; accent-color:var(--accent); }
-  #msg { font-weight:600; min-height:22px; }
-  footer { padding:30px 0 40px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
-  .hidden { display:none; }
+  .consent input { margin-top:3px; accent-color:var(--green); }
+  .msg { font-weight:600; min-height:22px; }
+  .msg.ok { color:var(--green-d); } .msg.bad { color:var(--err); }
+  .list { display:flex; flex-direction:column; gap:12px; }
+  .res { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:18px; display:flex; flex-direction:column; gap:12px; }
+  .code { font-size:22px; font-weight:800; letter-spacing:2px; }
+  .swipe { position:relative; height:64px; border-radius:999px; background:var(--green-l); border:2px solid var(--green); user-select:none; touch-action:none; overflow:hidden; }
+  .swipe span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--green-d); padding-left:40px; }
+  .knob { position:absolute; left:4px; top:4px; width:52px; height:52px; border-radius:999px; background:var(--green); display:flex; align-items:center; justify-content:center; cursor:grab; box-shadow:0 2px 8px rgba(0,0,0,.15); }
+  .done { position:fixed; inset:0; background:var(--green); z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:#04210F; text-align:center; padding:20px; }
+  .done .big { font-size:clamp(48px, 12vw, 96px); font-weight:800; letter-spacing:-2px; animation:pulse 1.2s ease-in-out infinite; }
+  .done .clock { font-size:28px; font-weight:800; }
+  @keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.06); } }
+  footer { padding:30px 0 40px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-top:40px; }
+  .view { padding:36px 0; }
+  .hidden { display:none !important; }
+  .empty { padding:30px; text-align:center; color:var(--muted); background:#fff; border:1px dashed var(--line); border-radius:20px; }
   @media (max-width: 820px) {
-    .hero, .biz { grid-template-columns:1fr; }
-    .steps { grid-template-columns:1fr; }
-    .hero { padding:30px 0 50px; }
+    .hero, .grid3, .cols2, .cols3, .roles { grid-template-columns:1fr; }
+    .hero { padding:30px 0; }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <a class="logo" href="/">dropis<span>.</span></a>
-    <a class="btn ghost" href="#registracija">Užsiregistruok</a>
-  </header>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#">dropis<span>.</span></a>
+    <nav id="nav"></nav>
+  </div>
+</header>
 
-  <div class="hero">
-    <div>
-      <span class="tag">Greitai visoje Lietuvoje</span>
-      <h1>Kasdieniai dropai <em>už pusę kainos</em></h1>
-      <p class="lead">Kepyklos, kavinės, gėlių parduotuvės ir kiti verslai vakare parduoda tai, kas liko. Tu pagauni staigmenos maišelį pigiau, o geros prekės neišmetamos.</p>
-      <div class="cta">
-        <a class="btn" href="#registracija">Noriu pirmas gauti dropus</a>
-        <a class="btn ghost" href="#verslams">Esu verslas</a>
+<main class="wrap">
+
+  <!-- PRADŽIA -->
+  <div id="v-home" class="view">
+    <div class="hero" style="padding-top:20px">
+      <div>
+        <span class="pill">Kepyklos · Kavinės · Gėlės · Parduotuvės</span>
+        <h1>Neparduoti produktai <em>iki 50 % pigiau</em></h1>
+        <p class="lead">Vietiniai verslai vakare parduoda tai, kas liko. Rezervuok staigmenos maišelį internetu, atsiimk nurodytu laiku ir sutaupyk. O geri produktai neišmetami.</p>
+        <div class="row-btns">
+          <a class="btn" href="#pasiulymai">Žiūrėti pasiūlymus</a>
+          <a class="btn ghost" href="#registracija" data-role="pardavejas">Esu pardavėjas</a>
+        </div>
+      </div>
+      <div class="hero-card" aria-hidden="true">
+        <div class="hero-top">Staigmenos<br>maišelis</div>
+        <div class="kv"><span>Pardavėjas</span><span>Kepykla netoli tavęs</span></div>
+        <div class="kv"><span>Atsiėmimas</span><span>Šiandien 19:00–20:30</span></div>
+        <div class="kv"><span>Kaina</span><span style="color:var(--green-d);font-weight:800">iki 50 % pigiau</span></div>
       </div>
     </div>
-    <div class="drop-card" aria-hidden="true">
-      <div class="drop-top">Staigmenos<br>maišelis</div>
-      <div class="row"><span>Vieta</span><span>Kepykla netoli tavęs</span></div>
-      <div class="row"><span>Atsiėmimas</span><span>Šiandien vakare</span></div>
-      <div class="row"><span>Kaina</span><span style="color:var(--accent);font-weight:700">~50 % pigiau</span></div>
+
+    <section class="block">
+      <h2>Kaip tai veikia</h2>
+      <div class="grid3">
+        <div class="card"><div class="num">1</div><h3>Išsirink pasiūlymą</h3><p class="muted">Matai, kurie verslai šiandien turi neparduotų produktų tavo mieste.</p></div>
+        <div class="card"><div class="num">2</div><h3>Rezervuok</h3><p class="muted">Vienu paspaudimu rezervuoji staigmenos maišelį. Kiekis ribotas.</p></div>
+        <div class="card"><div class="num">3</div><h3>Atsiimk vietoje</h3><p class="muted">Nurodytu laiku ateini, darbuotojo akivaizdoje perbrauki „Atsiimti“ ir gauni maišelį.</p></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="hero" style="padding:0">
+        <div>
+          <h2>Pardavėjams</h2>
+          <p class="lead">Neparduoti produktai virsta pajamomis, o ne atliekomis. Įkeli, kiek maišelių turi ir kada juos atsiimti, o pirkėjai rezervuoja patys.</p>
+          <a class="btn" href="#registracija" data-role="pardavejas">Susikurti pardavėjo paskyrą</a>
+        </div>
+        <div class="list">
+          <div class="card">Parduok tai, ką kitaip tektų išmesti</div>
+          <div class="card">Darbuotojams nereikia nei telefono, nei skenerio</div>
+          <div class="card">Pirmieji pardavėjai prisijungia nemokamai</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- PASIŪLYMAI -->
+  <div id="v-pasiulymai" class="view hidden">
+    <h2>Pasiūlymai</h2>
+    <div class="filters">
+      <select id="fCity" aria-label="Miestas"><option value="">Visi miestai</option><option>Vilnius</option><option>Kaunas</option><option>Klaipėda</option><option>Šiauliai</option><option>Panevėžys</option><option>Kitas</option></select>
+      <select id="fCat" aria-label="Kategorija"><option value="">Visos kategorijos</option><option value="maistas">Maistas</option><option value="geles">Gėlės</option><option value="kita">Kita</option></select>
+    </div>
+    <div class="msg" id="offersMsg" role="status"></div>
+    <div class="offers" id="offersList"></div>
+  </div>
+
+  <!-- REGISTRACIJA / PRISIJUNGIMAS -->
+  <div id="v-registracija" class="view hidden">
+    <div class="panel" style="margin:0 auto">
+      <div class="tabs" role="tablist">
+        <button type="button" class="on" id="tabSignup">Registracija</button>
+        <button type="button" id="tabLogin">Prisijungimas</button>
+      </div>
+
+      <form id="signupForm" novalidate style="display:flex;flex-direction:column;gap:14px">
+        <div class="roles" role="radiogroup" aria-label="Paskyros tipas">
+          <label><input type="radio" name="role" value="pirkejas" checked><span><b>Pirkėjas</b><small>Rezervuoju ir atsiimu</small></span></label>
+          <label><input type="radio" name="role" value="pardavejas"><span><b>Pardavėjas</b><small>Parduodu savo likučius</small></span></label>
+        </div>
+        <div class="field"><label for="suEmail">El. paštas</label><input id="suEmail" type="email" autocomplete="email" placeholder="tavo@pastas.lt"></div>
+        <div class="field"><label for="suPass">Slaptažodis (bent 8 simboliai)</label><input id="suPass" type="password" autocomplete="new-password"></div>
+        <div class="field"><label for="suCity">Miestas</label>
+          <select id="suCity"><option>Vilnius</option><option>Kaunas</option><option>Klaipėda</option><option>Šiauliai</option><option>Panevėžys</option><option>Kitas</option></select>
+        </div>
+        <div class="field hidden" id="bizField"><label for="suBiz">Verslo pavadinimas</label><input id="suBiz" placeholder="pvz., Kepykla „Rytas“"></div>
+        <label class="consent"><input type="checkbox" id="suConsent"> <span>Sutinku su Dropis taisyklėmis ir privatumo politika.</span></label>
+        <button class="btn" type="submit">Susikurti paskyrą</button>
+        <div class="msg" id="signupMsg" role="status"></div>
+      </form>
+
+      <form id="loginForm" class="hidden" novalidate style="display:flex;flex-direction:column;gap:14px">
+        <div class="field"><label for="liEmail">El. paštas</label><input id="liEmail" type="email" autocomplete="email"></div>
+        <div class="field"><label for="liPass">Slaptažodis</label><input id="liPass" type="password" autocomplete="current-password"></div>
+        <button class="btn" type="submit">Prisijungti</button>
+        <button class="linkbtn" type="button" id="forgotBtn">Pamiršai slaptažodį?</button>
+        <div class="msg" id="loginMsg" role="status"></div>
+      </form>
+
+      <form id="newPassForm" class="hidden" novalidate style="display:flex;flex-direction:column;gap:14px">
+        <h3>Naujas slaptažodis</h3>
+        <div class="field"><label for="newPass">Naujas slaptažodis (bent 8 simboliai)</label><input id="newPass" type="password" autocomplete="new-password"></div>
+        <button class="btn" type="submit">Išsaugoti</button>
+        <div class="msg" id="newPassMsg" role="status"></div>
+      </form>
     </div>
   </div>
 
-  <section>
-    <h2>Kaip tai veikia</h2>
-    <div class="steps">
-      <div class="step"><div class="num">1</div><h3>Rask dropą</h3><p>Programėlėje ar svetainėje matai, kokie verslai šiandien turi neparduotų prekių netoli tavęs.</p></div>
-      <div class="step"><div class="num">2</div><h3>Pagauk ir sumokėk</h3><p>Rezervuoji staigmenos maišelį ir sumoki saugiai internetu. Kiekis ribotas, tad spėk.</p></div>
-      <div class="step"><div class="num">3</div><h3>Atsiimk</h3><p>Nurodytu laiku ateini į vietą, parodai kodą ir pasiimi savo maišelį.</p></div>
-    </div>
-  </section>
+  <!-- PIRKĖJO REZERVACIJOS -->
+  <div id="v-rezervacijos" class="view hidden">
+    <h2>Mano rezervacijos</h2>
+    <div class="msg" id="myResMsg" role="status"></div>
+    <div class="list" id="myResList"></div>
+  </div>
 
-  <section id="verslams">
-    <div class="biz">
-      <div>
-        <h2>Verslams</h2>
-        <p class="lead">Neparduotos prekės virsta pajamomis, o ne atliekomis. Prisijunk prie pirmųjų Dropis partnerių.</p>
-      </div>
-      <ul>
-        <li>Parduok tai, ką kitaip tektų išmesti</li>
-        <li>Pritrauk naujų klientų, kurie sugrįš</li>
-        <li>Paprasta: įrašai, kiek maišelių turi, ir atsiėmimo laiką</li>
-        <li>Pirmieji partneriai prisijungia nemokamai</li>
-      </ul>
+  <!-- PARDAVĖJO PASIŪLYMAI -->
+  <div id="v-pardavimas" class="view hidden">
+    <h2>Mano pasiūlymai</h2>
+    <div id="needProfile" class="card hidden" style="margin-bottom:16px;border-color:#F3D9A4;background:#FFF8E8">
+      Prieš įkeldamas pasiūlymą, užpildyk <a href="#verslas">verslo duomenis</a>: pavadinimą ir adresą, kur pirkėjai atsiims užsakymus.
     </div>
-  </section>
-
-  <section id="registracija">
-    <h2>Būk pirmas</h2>
-    <form id="form" novalidate>
-      <div class="roles" role="radiogroup" aria-label="Kas tu esi">
-        <label><input type="radio" name="role" value="pirkejas" checked> Pirkėjas</label>
-        <label><input type="radio" name="role" value="verslas"> Verslas</label>
+    <form class="panel" id="offerForm" novalidate style="max-width:none;margin-bottom:24px">
+      <h3>Naujas pasiūlymas</h3>
+      <div class="cols2">
+        <div class="field"><label for="oTitle">Pavadinimas</label><input id="oTitle" placeholder="pvz., Kepinių staigmenos maišelis" maxlength="80"></div>
+        <div class="field"><label for="oCat">Kategorija</label><select id="oCat"><option value="maistas">Maistas</option><option value="geles">Gėlės</option><option value="kita">Kita</option></select></div>
       </div>
-      <div class="field">
-        <label for="email">El. paštas</label>
-        <input id="email" name="email" type="email" required autocomplete="email" placeholder="tavo@pastas.lt">
+      <div class="field"><label for="oDesc">Kas gali būti viduje? (nebūtina)</label><textarea id="oDesc" maxlength="500" placeholder="pvz., dienos duona, bandelės, pyragėliai"></textarea></div>
+      <div class="cols3">
+        <div class="field"><label for="oPrice">Kaina pirkėjui, €</label><input id="oPrice" inputmode="decimal" placeholder="pvz., 4,99"></div>
+        <div class="field"><label for="oValue">Tikra vertė, € (nebūtina)</label><input id="oValue" inputmode="decimal" placeholder="pvz., 12,00"></div>
+        <div class="field"><label for="oQty">Kiek maišelių</label><input id="oQty" type="number" min="1" max="500" value="5"></div>
       </div>
-      <div class="field">
-        <label for="city">Miestas</label>
-        <select id="city" name="city">
-          <option>Vilnius</option><option>Kaunas</option><option>Klaipėda</option><option>Šiauliai</option><option>Panevėžys</option><option>Kitas</option>
-        </select>
+      <div class="cols3">
+        <div class="field"><label for="oDate">Atsiėmimo diena</label><input id="oDate" type="date"></div>
+        <div class="field"><label for="oStart">Nuo</label><input id="oStart" type="time" value="19:00"></div>
+        <div class="field"><label for="oEnd">Iki</label><input id="oEnd" type="time" value="20:30"></div>
       </div>
-      <div class="field hidden" id="bizField">
-        <label for="business">Verslo pavadinimas ir tipas</label>
-        <input id="business" name="business" placeholder="pvz., kepykla, gėlių parduotuvė">
-      </div>
-      <label class="consent"><input type="checkbox" id="consent" required> <span>Sutinku, kad Dropis naudotų mano el. paštą pranešti apie paleidimą. Galėsiu atsisakyti bet kada.</span></label>
-      <button class="btn" type="submit">Užsiregistruoti</button>
-      <div id="msg" role="status"></div>
+      <button class="btn" type="submit">Paskelbti pasiūlymą</button>
+      <div class="msg" id="offerMsg" role="status"></div>
     </form>
-  </section>
+    <div class="list" id="sellerOffers"></div>
+  </div>
+
+  <!-- PARDAVĖJO REZERVACIJOS -->
+  <div id="v-uzsakymai" class="view hidden">
+    <h2>Gauti užsakymai</h2>
+    <p class="muted" style="margin-top:-10px">Pirkėjas atėjęs perbraukia „Atsiimti“ savo telefone. Jei reikia, užsakymą gali pažymėti ir pats.</p>
+    <div class="msg" id="sellerResMsg" role="status"></div>
+    <div class="list" id="sellerResList"></div>
+  </div>
+
+  <!-- VERSLO DUOMENYS -->
+  <div id="v-verslas" class="view hidden">
+    <form class="panel" id="bizForm" novalidate>
+      <h2 style="margin:0">Verslo duomenys</h2>
+      <p class="muted" style="margin:0">Šie duomenys rodomi pirkėjams prie tavo pasiūlymų.</p>
+      <div class="field"><label for="bName">Verslo pavadinimas</label><input id="bName" maxlength="200"></div>
+      <div class="field"><label for="bAddr">Atsiėmimo adresas</label><input id="bAddr" maxlength="200" placeholder="Gatvė, namo nr."></div>
+      <div class="cols2">
+        <div class="field"><label for="bCity">Miestas</label><select id="bCity"><option>Vilnius</option><option>Kaunas</option><option>Klaipėda</option><option>Šiauliai</option><option>Panevėžys</option><option>Kitas</option></select></div>
+        <div class="field"><label for="bPhone">Telefonas (nebūtina)</label><input id="bPhone" maxlength="30" inputmode="tel"></div>
+      </div>
+      <button class="btn" type="submit">Išsaugoti</button>
+      <div class="msg" id="bizMsg" role="status"></div>
+    </form>
+  </div>
 
   <footer>
     <span>© Dropis, dropis.lt</span>
     <span>Kontaktai: [EL. PAŠTAS]</span>
   </footer>
+</main>
+
+<div class="done hidden" id="doneScreen" role="dialog" aria-live="assertive">
+  <div class="big">✅ Atsiimta</div>
+  <div id="doneWhat" style="font-size:20px;font-weight:700"></div>
+  <div class="clock" id="doneClock"></div>
+  <p style="margin:0">Parodyk šį ekraną darbuotojui</p>
+  <button class="btn ghost" type="button" id="doneClose" style="margin-top:16px">Uždaryti</button>
 </div>
 
 <script>
-  // ĮRAŠYK SAVO SUPABASE DUOMENIS (Project Settings → API):
   const SUPABASE_URL = 'https://vcsdbmewuqiatjppzmlp.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_-NEwUKDDd6WQhd-LvtG1Bw_V9Ag5-WV';
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 
-  const form = document.getElementById('form');
-  const msg = document.getElementById('msg');
-  const bizField = document.getElementById('bizField');
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  const say = (el, text, ok) => { el.textContent = text || ''; el.className = 'msg ' + (ok ? 'ok' : 'bad'); };
+  const eur = (n) => n == null ? '' : Number(n).toFixed(2).replace('.', ',') + ' €';
+  const catName = { maistas: 'Maistas', geles: 'Gėlės', kita: 'Kita' };
+  const toNum = (v) => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : Math.round(n * 100) / 100; };
 
-  form.querySelectorAll('input[name="role"]').forEach(r =>
-    r.addEventListener('change', () => bizField.classList.toggle('hidden', r.value !== 'verslas' || !r.checked))
-  );
+  function when(start, end) {
+    const s = new Date(start), e = new Date(end), now = new Date();
+    const t = (d) => d.toLocaleTimeString('lt-LT', { hour: '2-digit', minute: '2-digit' });
+    const sameDay = (a, b) => a.toDateString() === b.toDateString();
+    const tomorrow = new Date(now); tomorrow.setDate(now.getDate() + 1);
+    const day = sameDay(s, now) ? 'Šiandien' : sameDay(s, tomorrow) ? 'Rytoj' : s.toLocaleDateString('lt-LT', { month: 'long', day: 'numeric' });
+    return day + ' ' + t(s) + '–' + t(e);
+  }
 
-  form.addEventListener('submit', async (e) => {
+  function translate(err) {
+    const m = (err && err.message) || '';
+    const l = m.toLowerCase();
+    if (l.includes('invalid login')) return 'Neteisingas el. paštas arba slaptažodis.';
+    if (l.includes('email not confirmed')) return 'Pirmiausia patvirtink el. paštą: paspausk nuorodą laiške.';
+    if (l.includes('already registered')) return 'Toks el. paštas jau užregistruotas. Prisijunk.';
+    if (l.includes('rate limit')) return 'Per daug bandymų. Pabandyk po kelių minučių.';
+    if (l.includes('password')) return 'Slaptažodis per silpnas: naudok bent 8 simbolius.';
+    if (/[ąčęėįšųūž]/i.test(m) || m.startsWith('Reikia') || m.startsWith('Atsiimti') || m.startsWith('Visi') || m.startsWith('Pasiūlymas') || m.startsWith('Šį') || m.startsWith('Ši') || m.startsWith('Rezerv')) return m;
+    return 'Įvyko klaida. Pabandyk dar kartą.';
+  }
+
+  // ---------- Būsena ----------
+  let user = null, profile = null;
+
+  async function loadProfile() {
+    profile = null;
+    if (!user) return;
+    const { data } = await db.from('profiles').select('*').eq('id', user.id).maybeSingle();
+    profile = data || { role: (user.user_metadata || {}).role === 'pardavejas' ? 'pardavejas' : 'pirkejas' };
+  }
+
+  // ---------- Navigacija ----------
+  function renderNav() {
+    const r = profile && profile.role;
+    let links;
+    if (!user) links = [['#pasiulymai', 'Pasiūlymai'], ['#registracija?prisijungti', 'Prisijungti'], ['#registracija?nauja', 'Registruotis']];
+    else if (r === 'pardavejas') links = [['#pardavimas', 'Mano pasiūlymai'], ['#uzsakymai', 'Gauti užsakymai'], ['#verslas', 'Verslo duomenys']];
+    else links = [['#pasiulymai', 'Pasiūlymai'], ['#rezervacijos', 'Mano rezervacijos']];
+    const cur = location.hash || '#';
+    $('nav').innerHTML = links.map(([h, t]) => `<a href="${h}" class="${h === cur ? 'on' : ''}">${t}</a>`).join('') +
+      (user ? `<button type="button" id="logoutBtn">Atsijungti</button>` : '');
+    if (user) $('logoutBtn').onclick = async () => { await db.auth.signOut(); location.hash = '#'; };
+  }
+
+  const views = ['home', 'pasiulymai', 'registracija', 'rezervacijos', 'pardavimas', 'uzsakymai', 'verslas'];
+  function route() {
+    const [h, q] = location.hash.replace('#', '').split('?');
+    let v = h || (user ? (profile && profile.role === 'pardavejas' ? 'pardavimas' : 'pasiulymai') : 'home');
+    if (!views.includes(v)) v = 'home';
+    if (['rezervacijos', 'pardavimas', 'uzsakymai', 'verslas'].includes(v) && !user) v = 'registracija';
+    if (v === 'registracija' && user) v = profile && profile.role === 'pardavejas' ? 'pardavimas' : 'pasiulymai';
+    views.forEach(x => $('v-' + x).classList.toggle('hidden', x !== v));
+    renderNav();
+    window.scrollTo(0, 0);
+    if (v === 'registracija') showTab(q === 'prisijungti');
+    if (v === 'pasiulymai') loadOffers();
+    if (v === 'rezervacijos') loadMyRes();
+    if (v === 'pardavimas') loadSellerOffers();
+    if (v === 'uzsakymai') loadSellerRes();
+    if (v === 'verslas') fillBiz();
+  }
+  window.addEventListener('hashchange', route);
+
+  document.querySelectorAll('[data-role="pardavejas"]').forEach(a => a.addEventListener('click', () => {
+    setTimeout(() => { const r = document.querySelector('input[name="role"][value="pardavejas"]'); if (r) { r.checked = true; r.dispatchEvent(new Event('change')); } showTab(false); }, 50);
+  }));
+
+  // ---------- Registracija / prisijungimas ----------
+  function showTab(login) {
+    $('signupForm').classList.toggle('hidden', login);
+    $('loginForm').classList.toggle('hidden', !login);
+    $('newPassForm').classList.add('hidden');
+    $('tabSignup').classList.toggle('on', !login);
+    $('tabLogin').classList.toggle('on', login);
+  }
+  $('tabSignup').onclick = () => showTab(false);
+  $('tabLogin').onclick = () => showTab(true);
+  document.querySelectorAll('input[name="role"]').forEach(r => r.addEventListener('change', () =>
+    $('bizField').classList.toggle('hidden', document.querySelector('input[name="role"]:checked').value !== 'pardavejas')));
+
+  $('signupForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const email = form.email.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Įrašyk teisingą el. paštą.'; msg.style.color = '#FF8A8A'; return; }
-    if (!document.getElementById('consent').checked) { msg.textContent = 'Pažymėk sutikimą.'; msg.style.color = '#FF8A8A'; return; }
-    const data = {
-      email,
-      role: form.role.value,
-      city: form.city.value,
-      business: form.role.value === 'verslas' ? form.business.value.trim() : null
-    };
-    msg.textContent = 'Siunčiama…'; msg.style.color = 'var(--muted)';
-    try {
-      const headers = { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' };
-      if (SUPABASE_KEY.startsWith('eyJ')) headers['Authorization'] = 'Bearer ' + SUPABASE_KEY;
-      const res = await fetch(SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/registracijos', {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(data)
-      });
-      if (res.ok || res.status === 409) {
-        form.reset(); bizField.classList.add('hidden');
-        msg.textContent = 'Ačiū! Pranešime, kai Dropis pasieks tavo miestą.'; msg.style.color = 'var(--accent)';
-      } else { throw new Error(res.status); }
-    } catch (err) {
-      msg.textContent = 'Nepavyko išsiųsti. Pabandyk dar kartą.'; msg.style.color = '#FF8A8A';
+    const msg = $('signupMsg');
+    const email = $('suEmail').value.trim(), password = $('suPass').value;
+    const role = document.querySelector('input[name="role"]:checked').value;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say(msg, 'Įrašyk teisingą el. paštą.');
+    if (password.length < 8) return say(msg, 'Slaptažodis turi būti bent 8 simbolių.');
+    if (role === 'pardavejas' && !$('suBiz').value.trim()) return say(msg, 'Įrašyk verslo pavadinimą.');
+    if (!$('suConsent').checked) return say(msg, 'Pažymėk sutikimą.');
+    say(msg, 'Kuriama paskyra…', true);
+    const { data, error } = await db.auth.signUp({ email, password, options: {
+      emailRedirectTo: window.location.origin,
+      data: { role, city: $('suCity').value, business: role === 'pardavejas' ? $('suBiz').value.trim() : null } } });
+    if (error) return say(msg, translate(error));
+    if (data.session) say(msg, 'Paskyra sukurta!', true);
+    else { say(msg, 'Beveik baigta! Patikrink el. paštą ir paspausk patvirtinimo nuorodą.', true); $('signupForm').reset(); $('bizField').classList.add('hidden'); }
+  });
+
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = $('loginMsg');
+    say(msg, 'Jungiamasi…', true);
+    const { error } = await db.auth.signInWithPassword({ email: $('liEmail').value.trim(), password: $('liPass').value });
+    if (error) return say(msg, translate(error));
+    say(msg, '');
+  });
+
+  $('forgotBtn').addEventListener('click', async () => {
+    const msg = $('loginMsg'), email = $('liEmail').value.trim();
+    if (!email) return say(msg, 'Įrašyk el. paštą viršuje ir spausk dar kartą.');
+    const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+    if (error) return say(msg, translate(error));
+    say(msg, 'Išsiuntėme laišką su nuoroda slaptažodžiui pakeisti.', true);
+  });
+
+  $('newPassForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = $('newPassMsg'), password = $('newPass').value;
+    if (password.length < 8) return say(msg, 'Slaptažodis turi būti bent 8 simbolių.');
+    const { error } = await db.auth.updateUser({ password });
+    if (error) return say(msg, translate(error));
+    say(msg, 'Slaptažodis pakeistas!', true);
+    setTimeout(() => { location.hash = '#'; route(); }, 1200);
+  });
+
+  // ---------- Pasiūlymai (visiems) ----------
+  $('fCity').onchange = loadOffers; $('fCat').onchange = loadOffers;
+
+  async function loadOffers() {
+    const list = $('offersList'), msg = $('offersMsg');
+    say(msg, 'Kraunama…', true);
+    let q = db.from('offers').select('*').eq('active', true).gt('pickup_end', new Date().toISOString()).order('pickup_start');
+    if ($('fCity').value) q = q.eq('city', $('fCity').value);
+    if ($('fCat').value) q = q.eq('category', $('fCat').value);
+    const { data, error } = await q;
+    if (error) { say(msg, 'Nepavyko užkrauti pasiūlymų.'); return; }
+    say(msg, '');
+    let mine = new Set();
+    if (user && profile && profile.role === 'pirkejas') {
+      const { data: r } = await db.from('reservations').select('offer_id,status').eq('buyer_id', user.id);
+      (r || []).filter(x => x.status !== 'atsaukta').forEach(x => mine.add(x.offer_id));
     }
+    if (!data.length) { list.innerHTML = '<div class="empty">Šiuo metu pasiūlymų nėra. Užsuk vėliau!</div>'; return; }
+    list.innerHTML = data.map(o => {
+      const left = o.quantity_left, sold = left < 1, has = mine.has(o.id);
+      let btn;
+      if (has) btn = `<a class="btn ghost" href="#rezervacijos">Jau rezervuota ✓</a>`;
+      else if (sold) btn = `<button class="btn" disabled>Visi rezervuoti</button>`;
+      else if (user && profile && profile.role === 'pardavejas') btn = `<button class="btn" disabled>Rezervuoja tik pirkėjai</button>`;
+      else btn = `<button class="btn" data-reserve="${o.id}">Rezervuoti</button>`;
+      return `<div class="offer">
+        <div class="top"><div><h3>${esc(o.title)}</h3><div class="muted">${esc(o.business_name)}${o.city ? ' · ' + esc(o.city) : ''}</div></div>
+        <span class="badge ${sold ? 'gray' : ''}">${sold ? 'Neliko' : 'Liko ' + left}</span></div>
+        ${o.description ? `<div class="muted" style="font-size:14px">${esc(o.description)}</div>` : ''}
+        <div class="kv"><span>Atsiėmimas</span><span>${esc(when(o.pickup_start, o.pickup_end))}</span></div>
+        ${o.address ? `<div class="kv"><span>Adresas</span><span>${esc(o.address)}</span></div>` : ''}
+        <div><span class="price">${eur(o.price)}</span>${o.value ? `<span class="old">${eur(o.value)}</span>` : ''} <span class="badge gray">${catName[o.category] || ''}</span></div>
+        ${btn}<div class="msg" id="rm-${o.id}"></div></div>`;
+    }).join('');
+    list.querySelectorAll('[data-reserve]').forEach(b => b.onclick = () => reserve(Number(b.dataset.reserve), b));
+  }
+
+  async function reserve(id, btn) {
+    if (!user) { location.hash = '#registracija?nauja'; return; }
+    btn.disabled = true;
+    const { error } = await db.rpc('reserve_offer', { p_offer_id: id });
+    if (error) { say($('rm-' + id), translate(error)); btn.disabled = false; return; }
+    location.hash = '#rezervacijos';
+  }
+
+  // ---------- Pirkėjo rezervacijos ----------
+  const statusName = { rezervuota: 'Rezervuota', atsiimta: 'Atsiimta', atsaukta: 'Atšaukta' };
+
+  async function loadMyRes() {
+    const list = $('myResList'), msg = $('myResMsg');
+    say(msg, 'Kraunama…', true);
+    const { data, error } = await db.from('reservations').select('*, offers(*)').eq('buyer_id', user.id).order('created_at', { ascending: false });
+    if (error) return say(msg, 'Nepavyko užkrauti rezervacijų.');
+    say(msg, '');
+    if (!data.length) { list.innerHTML = '<div class="empty">Dar neturi rezervacijų. <a href="#pasiulymai">Žiūrėti pasiūlymus</a></div>'; return; }
+    list.innerHTML = data.map(r => {
+      const o = r.offers || {};
+      const active = r.status === 'rezervuota';
+      return `<div class="res">
+        <div class="top" style="display:flex;justify-content:space-between;gap:10px">
+          <div><h3>${esc(o.title)}</h3><div class="muted">${esc(o.business_name)}${o.address ? ' · ' + esc(o.address) : ''}${o.city ? ', ' + esc(o.city) : ''}</div></div>
+          <span class="badge ${r.status === 'atsaukta' ? 'red' : r.status === 'atsiimta' ? 'gray' : ''}">${statusName[r.status]}</span></div>
+        <div class="kv"><span>Atsiėmimas</span><span>${o.pickup_start ? esc(when(o.pickup_start, o.pickup_end)) : ''}</span></div>
+        <div class="kv"><span>Užsakymo kodas</span><span class="code">${esc(r.code)}</span></div>
+        <div class="kv"><span>Mokėti vietoje</span><span style="font-weight:700">${eur(o.price)}</span></div>
+        ${active ? `<div class="swipe" data-swipe="${r.id}" data-what="${esc(o.title)} · ${esc(o.business_name)}"><span>Perbrauk, kad atsiimtum →</span><div class="knob" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#04210F" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg></div></div>
+          <p class="muted" style="margin:0;font-size:13px">Perbrauk tik būdamas vietoje, darbuotojo akivaizdoje.</p>
+          <button class="btn danger small" data-cancel="${r.id}" style="align-self:flex-start">Atšaukti rezervaciją</button>` : ''}
+        ${r.status === 'atsiimta' && r.picked_up_at ? `<div class="muted">Atsiimta ${new Date(r.picked_up_at).toLocaleString('lt-LT')}</div>` : ''}
+        <div class="msg" id="mr-${r.id}"></div></div>`;
+    }).join('');
+    list.querySelectorAll('[data-swipe]').forEach(setupSwipe);
+    list.querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => {
+      if (!confirmCancel(b)) return;
+      const { error } = await db.rpc('cancel_reservation', { p_id: Number(b.dataset.cancel) });
+      if (error) return say($('mr-' + b.dataset.cancel), translate(error));
+      loadMyRes();
+    });
+  }
+
+  function confirmCancel(b) {
+    if (b.dataset.sure) return true;
+    b.dataset.sure = '1'; b.textContent = 'Paspausk dar kartą, kad atšauktum';
+    setTimeout(() => { delete b.dataset.sure; b.textContent = 'Atšaukti rezervaciją'; }, 4000);
+    return false;
+  }
+
+  function setupSwipe(track) {
+    const knob = track.querySelector('.knob');
+    let startX = 0, dragging = false, x = 0;
+    const max = () => track.clientWidth - knob.clientWidth - 8;
+    const down = (e) => { dragging = true; startX = e.clientX - x; knob.setPointerCapture(e.pointerId); };
+    const move = (e) => { if (!dragging) return; x = Math.max(0, Math.min(max(), e.clientX - startX)); knob.style.left = (4 + x) + 'px'; };
+    const up = async () => {
+      if (!dragging) return; dragging = false;
+      if (x >= max() * 0.88) {
+        knob.style.left = (4 + max()) + 'px';
+        const id = Number(track.dataset.swipe);
+        const { error } = await db.rpc('redeem_reservation', { p_id: id });
+        if (error) { say($('mr-' + id), translate(error)); x = 0; knob.style.left = '4px'; return; }
+        showDone(track.dataset.what);
+      } else { x = 0; knob.style.left = '4px'; }
+    };
+    knob.addEventListener('pointerdown', down);
+    knob.addEventListener('pointermove', move);
+    knob.addEventListener('pointerup', up);
+    knob.addEventListener('pointercancel', up);
+  }
+
+  let clockTimer = null;
+  function showDone(what) {
+    $('doneWhat').textContent = what;
+    const tick = () => $('doneClock').textContent = new Date().toLocaleTimeString('lt-LT');
+    tick(); clearInterval(clockTimer); clockTimer = setInterval(tick, 1000);
+    $('doneScreen').classList.remove('hidden');
+  }
+  $('doneClose').onclick = () => { $('doneScreen').classList.add('hidden'); clearInterval(clockTimer); loadMyRes(); };
+
+  // ---------- Pardavėjo pasiūlymai ----------
+  function todayStr() { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+
+  async function loadSellerOffers() {
+    $('needProfile').classList.toggle('hidden', !!(profile && profile.business && profile.address));
+    if (!$('oDate').value) $('oDate').value = todayStr();
+    const box = $('sellerOffers');
+    const { data, error } = await db.from('offers').select('*').eq('seller_id', user.id).order('pickup_start', { ascending: false }).limit(50);
+    if (error) { box.innerHTML = '<div class="empty">Nepavyko užkrauti.</div>'; return; }
+    if (!data.length) { box.innerHTML = '<div class="empty">Dar neįkėlei nė vieno pasiūlymo.</div>'; return; }
+    const now = new Date();
+    box.innerHTML = data.map(o => {
+      const over = new Date(o.pickup_end) < now;
+      const state = !o.active ? ['Sustabdytas', 'gray'] : over ? ['Baigėsi', 'gray'] : ['Aktyvus', ''];
+      return `<div class="res">
+        <div style="display:flex;justify-content:space-between;gap:10px"><div><h3>${esc(o.title)}</h3><div class="muted">${esc(when(o.pickup_start, o.pickup_end))} · ${eur(o.price)}</div></div>
+        <span class="badge ${state[1]}">${state[0]}</span></div>
+        <div class="kv"><span>Rezervuota</span><span style="font-weight:700">${o.quantity_total - o.quantity_left} iš ${o.quantity_total}</span></div>
+        ${o.active && !over ? `<button class="btn ghost small" data-stop="${o.id}" style="align-self:flex-start">Sustabdyti pasiūlymą</button>` : ''}
+      </div>`;
+    }).join('');
+    box.querySelectorAll('[data-stop]').forEach(b => b.onclick = async () => {
+      const { error } = await db.from('offers').update({ active: false }).eq('id', Number(b.dataset.stop));
+      if (!error) loadSellerOffers();
+    });
+  }
+
+  $('offerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = $('offerMsg');
+    if (!(profile && profile.business && profile.address)) return say(msg, 'Pirmiausia užpildyk verslo duomenis.');
+    const title = $('oTitle').value.trim(), price = toNum($('oPrice').value), value = toNum($('oValue').value);
+    const qty = parseInt($('oQty').value, 10), date = $('oDate').value, s = $('oStart').value, en = $('oEnd').value;
+    if (title.length < 2) return say(msg, 'Įrašyk pavadinimą.');
+    if (!price || price <= 0) return say(msg, 'Įrašyk kainą.');
+    if (!qty || qty < 1) return say(msg, 'Įrašyk maišelių skaičių.');
+    if (!date || !s || !en) return say(msg, 'Nurodyk atsiėmimo dieną ir laiką.');
+    const start = new Date(date + 'T' + s), end = new Date(date + 'T' + en);
+    if (end <= start) return say(msg, 'Laikas „Iki“ turi būti vėlesnis nei „Nuo“.');
+    if (end <= new Date()) return say(msg, 'Atsiėmimo laikas jau praėjo.');
+    say(msg, 'Skelbiama…', true);
+    const { error } = await db.from('offers').insert({
+      seller_id: user.id, title, description: $('oDesc').value.trim() || null, category: $('oCat').value,
+      price, value, quantity_total: qty, pickup_start: start.toISOString(), pickup_end: end.toISOString() });
+    if (error) return say(msg, 'Nepavyko paskelbti. Patikrink duomenis.');
+    say(msg, 'Pasiūlymas paskelbtas!', true);
+    $('oTitle').value = ''; $('oDesc').value = ''; $('oPrice').value = ''; $('oValue').value = '';
+    loadSellerOffers();
+  });
+
+  // ---------- Pardavėjo užsakymai ----------
+  async function loadSellerRes() {
+    const list = $('sellerResList'), msg = $('sellerResMsg');
+    say(msg, 'Kraunama…', true);
+    const { data, error } = await db.from('reservations').select('*, offers(title, pickup_start, pickup_end, price)').eq('seller_id', user.id).order('created_at', { ascending: false }).limit(100);
+    if (error) return say(msg, 'Nepavyko užkrauti užsakymų.');
+    say(msg, '');
+    if (!data.length) { list.innerHTML = '<div class="empty">Užsakymų dar nėra.</div>'; return; }
+    list.innerHTML = data.map(r => {
+      const o = r.offers || {};
+      return `<div class="res">
+        <div style="display:flex;justify-content:space-between;gap:10px"><div><span class="code">${esc(r.code)}</span><div class="muted">${esc(o.title)} · ${o.pickup_start ? esc(when(o.pickup_start, o.pickup_end)) : ''}</div><div class="muted" style="font-size:14px">${esc(r.buyer_email)}</div></div>
+        <span class="badge ${r.status === 'atsaukta' ? 'red' : r.status === 'atsiimta' ? 'gray' : ''}">${statusName[r.status]}</span></div>
+        ${r.status === 'rezervuota' ? `<button class="btn small" data-give="${r.id}" style="align-self:flex-start">Pažymėti, kad atiduota</button>` : ''}
+        <div class="msg" id="sr-${r.id}"></div></div>`;
+    }).join('');
+    list.querySelectorAll('[data-give]').forEach(b => b.onclick = async () => {
+      const { error } = await db.rpc('redeem_reservation', { p_id: Number(b.dataset.give) });
+      if (error) return say($('sr-' + b.dataset.give), translate(error));
+      loadSellerRes();
+    });
+  }
+
+  // ---------- Verslo duomenys ----------
+  function fillBiz() {
+    if (!profile) return;
+    $('bName').value = profile.business || '';
+    $('bAddr').value = profile.address || '';
+    $('bCity').value = profile.city || 'Vilnius';
+    $('bPhone').value = profile.phone || '';
+  }
+  $('bizForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = $('bizMsg');
+    const upd = { business: $('bName').value.trim(), address: $('bAddr').value.trim(), city: $('bCity').value, phone: $('bPhone').value.trim() || null };
+    if (!upd.business || !upd.address) return say(msg, 'Įrašyk pavadinimą ir adresą.');
+    const { error } = await db.from('profiles').update(upd).eq('id', user.id);
+    if (error) return say(msg, 'Nepavyko išsaugoti.');
+    Object.assign(profile, upd);
+    say(msg, 'Išsaugota!', true);
+  });
+
+  // ---------- Prisijungimo būsena ----------
+  db.auth.onAuthStateChange((event, session) => {
+    user = session ? session.user : null;
+    if (event === 'PASSWORD_RECOVERY') {
+      setTimeout(() => {
+        views.forEach(x => $('v-' + x).classList.toggle('hidden', x !== 'registracija'));
+        $('signupForm').classList.add('hidden'); $('loginForm').classList.add('hidden'); $('newPassForm').classList.remove('hidden');
+      }, 0);
+      return;
+    }
+    setTimeout(async () => {
+      await loadProfile();
+      if (event === 'SIGNED_IN' && location.hash.startsWith('#registracija')) location.hash = '#';
+      route();
+    }, 0);
   });
 </script>
 </body>
