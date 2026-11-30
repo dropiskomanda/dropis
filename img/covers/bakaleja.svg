@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<rect width="800" height="600" fill="#E4ECFF"/>
+<circle cx="640" cy="110" r="170" fill="#ffffff" opacity=".35"/>
+<circle cx="120" cy="520" r="140" fill="#ffffff" opacity=".25"/>
+
+<path d="M220 280 h360 l-40 200 h-280z" fill="#C6FF3D" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M260 280 l70 -120 M540 280 l-70 -120" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="290" y="205" width="70" height="90" rx="10" fill="#FFFFFF" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="380" y="185" width="60" height="110" rx="10" fill="#F4C27A" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="490" cy="250" r="40" fill="#E8573C" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M300 330 v100 M360 330 v100 M420 330 v100 M480 330 v100" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".4"/>
+<rect x="40" y="500" rx="18" width="198" height="64" fill="#0F1A12"/>
+<text x="62" y="543" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="800" fill="#C6FF3D">Bakalėja</text>
+<text x="742" y="560" text-anchor="end" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="800" fill="#0F1A12" opacity=".55">dropis.</text>
+</svg>

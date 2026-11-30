@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<rect width="800" height="600" fill="#FFE3B3"/>
+<circle cx="640" cy="110" r="170" fill="#ffffff" opacity=".35"/>
+<circle cx="120" cy="520" r="140" fill="#ffffff" opacity=".25"/>
+
+<ellipse cx="300" cy="300" rx="190" ry="110" fill="#E9A24D" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M190 260 l40 60 M260 235 l40 70 M335 230 l40 70 M405 245 l35 55" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<g transform="rotate(-25 590 300)"><rect x="470" y="255" width="250" height="80" rx="40" fill="#F2B75B" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M520 270 l25 45 M580 270 l25 45 M640 270 l25 45" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+<rect x="40" y="500" rx="18" width="198" height="64" fill="#0F1A12"/>
+<text x="62" y="543" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="800" fill="#C6FF3D">Kepiniai</text>
+<text x="742" y="560" text-anchor="end" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="800" fill="#0F1A12" opacity=".55">dropis.</text>
+</svg>

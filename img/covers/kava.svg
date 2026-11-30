@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<rect width="800" height="600" fill="#EFE2D3"/>
+<circle cx="640" cy="110" r="170" fill="#ffffff" opacity=".35"/>
+<circle cx="120" cy="520" r="140" fill="#ffffff" opacity=".25"/>
+
+<path d="M260 260 h240 v120 q0 90 -120 90 q-120 0 -120 -90z" fill="#FFFFFF" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M500 290 q80 0 80 55 q0 55 -80 55" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<ellipse cx="380" cy="262" rx="120" ry="20" fill="#7A4A2A" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M330 200 q-20 -40 0 -80 M390 190 q-20 -40 0 -80 M450 200 q-20 -40 0 -80" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".6"/>
+<path d="M200 470 h360" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="40" y="500" rx="18" width="408" height="64" fill="#0F1A12"/>
+<text x="62" y="543" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="800" fill="#C6FF3D">Kava ir užkandžiai</text>
+<text x="742" y="560" text-anchor="end" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="800" fill="#0F1A12" opacity=".55">dropis.</text>
+</svg>

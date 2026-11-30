@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<rect width="800" height="600" fill="#D9F7C9"/>
+<circle cx="640" cy="110" r="170" fill="#ffffff" opacity=".35"/>
+<circle cx="120" cy="520" r="140" fill="#ffffff" opacity=".25"/>
+
+<path d="M180 300 h440 q0 170 -220 170 q-220 0 -220 -170z" fill="#FFFFFF" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="400" cy="300" rx="220" ry="34" fill="#F4C27A" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="330" cy="292" r="18" fill="#6CC04A"/><circle cx="410" cy="300" r="16" fill="#E8573C"/><circle cx="480" cy="290" r="14" fill="#6CC04A"/>
+<path d="M330 220 q-20 -40 0 -80 M400 210 q-20 -40 0 -80 M470 220 q-20 -40 0 -80" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".6"/>
+<rect x="40" y="500" rx="18" width="156" height="64" fill="#0F1A12"/>
+<text x="62" y="543" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="800" fill="#C6FF3D">Pietūs</text>
+<text x="742" y="560" text-anchor="end" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="800" fill="#0F1A12" opacity=".55">dropis.</text>
+</svg>

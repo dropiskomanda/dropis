@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<rect width="800" height="600" fill="#D6F5F0"/>
+<circle cx="640" cy="110" r="170" fill="#ffffff" opacity=".35"/>
+<circle cx="120" cy="520" r="140" fill="#ffffff" opacity=".25"/>
+
+<rect x="250" y="250" width="300" height="220" rx="14" fill="#C6FF3D" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="230" y="200" width="340" height="70" rx="14" fill="#9BE35A" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M400 200 v270" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M400 200 q-80 -90 -110 -30 q-10 40 110 30 q120 10 110 -30 q-30 -60 -110 30z" fill="#FFFFFF" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="40" y="500" rx="18" width="219" height="64" fill="#0F1A12"/>
+<text x="62" y="543" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="800" fill="#C6FF3D">Staigmena</text>
+<text x="742" y="560" text-anchor="end" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="800" fill="#0F1A12" opacity=".55">dropis.</text>
+</svg>

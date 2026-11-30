@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<rect width="800" height="600" fill="#F3E3FF"/>
+<circle cx="640" cy="110" r="170" fill="#ffffff" opacity=".35"/>
+<circle cx="120" cy="520" r="140" fill="#ffffff" opacity=".25"/>
+
+<path d="M400 470 l-60 -200 M400 470 l0 -230 M400 470 l70 -190" stroke="#3E8E2B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M320 470 h160 l-30 -90 h-100z" fill="#C6FF3D" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><circle cx="330" cy="250" r="55" fill="#FF8FB8"/><circle cx="330" cy="250" r="18" fill="#FFD84D"/>
+<circle cx="405" cy="200" r="60" fill="#B38BFF"/><circle cx="405" cy="200" r="20" fill="#FFD84D"/>
+<circle cx="480" cy="265" r="50" fill="#FF8A3D"/><circle cx="480" cy="265" r="16" fill="#FFD84D"/></g>
+<rect x="40" y="500" rx="18" width="135" height="64" fill="#0F1A12"/>
+<text x="62" y="543" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="800" fill="#C6FF3D">Gėlės</text>
+<text x="742" y="560" text-anchor="end" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="800" fill="#0F1A12" opacity=".55">dropis.</text>
+</svg>

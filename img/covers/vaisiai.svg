@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<rect width="800" height="600" fill="#E3F6D3"/>
+<circle cx="640" cy="110" r="170" fill="#ffffff" opacity=".35"/>
+<circle cx="120" cy="520" r="140" fill="#ffffff" opacity=".25"/>
+
+<circle cx="320" cy="330" r="120" fill="#E8573C" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M320 210 q10 -50 50 -70" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M330 190 q60 -40 90 0 q-50 30 -90 0z" fill="#6CC04A" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M520 220 q-70 70 -55 150 q15 90 95 90 q80 0 95 -90 q15 -80 -55 -150 q-40 -40 -80 0z" fill="#B9DB4A" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M560 200 v-40" stroke="#0F1A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="40" y="500" rx="18" width="429" height="64" fill="#0F1A12"/>
+<text x="62" y="543" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="800" fill="#C6FF3D">Vaisiai ir daržovės</text>
+<text x="742" y="560" text-anchor="end" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="800" fill="#0F1A12" opacity=".55">dropis.</text>
+</svg>
