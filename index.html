@@ -688,10 +688,13 @@
   $('doneClose').onclick = () => { $('doneScreen').classList.add('hidden'); clearInterval(clockTimer); loadMyRes(); };
 
   // ---------- Pardavėjo pasiūlymai ----------
+  let requireComp = true;
   function todayStr() { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
 
   async function loadSellerOffers() {
-    const okBiz = !!(profile && profile.business && profile.address), okComp = profile && profile.seller_status === 'patvirtinta';
+    const { data: st } = await db.from('app_settings').select('value').eq('key', 'reikalauti_rekvizitu').maybeSingle();
+    requireComp = st ? st.value : true;
+    const okBiz = !!(profile && profile.business && profile.address), okComp = !requireComp || (profile && profile.seller_status === 'patvirtinta');
     $('needProfile').classList.toggle('hidden', okBiz && okComp);
     $('needProfile').innerHTML = !okBiz ? 'Prieš skelbdamas pasiūlymus, užpildyk <a href="#verslas">verslo duomenis</a>: pavadinimą ir adresą.'
       : profile.seller_status === 'tikrinama' ? 'Tavo įmonės rekvizitai tikrinami. Pasiūlymus galėsi skelbti, kai juos patvirtinsime (dažniausiai per 1–2 darbo dienas).'
@@ -699,7 +702,7 @@
       : 'Prieš skelbdamas pasiūlymus, pateik <a href="#verslas">įmonės rekvizitus</a> patikrinimui.';
     $('offerForm').querySelector('button[type="submit"]').disabled = !(okBiz && okComp);
     const foodOpt = $('oCat').querySelector('option[value="maistas"]');
-    foodOpt.disabled = profile && profile.sells_food === false;
+    foodOpt.disabled = requireComp && profile && profile.sells_food === false;
     if (foodOpt.disabled && $('oCat').value === 'maistas') $('oCat').value = 'geles';
     if (!$('oDate').value) $('oDate').value = todayStr();
     const box = $('sellerOffers');
@@ -727,7 +730,7 @@
     e.preventDefault();
     const msg = $('offerMsg');
     if (!(profile && profile.business && profile.address)) return say(msg, 'Pirmiausia užpildyk verslo duomenis.');
-    if (profile.seller_status !== 'patvirtinta') return say(msg, 'Pasiūlymus galėsi skelbti, kai patvirtinsime įmonės rekvizitus.');
+    if (requireComp && profile.seller_status !== 'patvirtinta') return say(msg, 'Pasiūlymus galėsi skelbti, kai patvirtinsime įmonės rekvizitus.');
     const title = $('oTitle').value.trim(), price = toNum($('oPrice').value), value = toNum($('oValue').value);
     const qty = parseInt($('oQty').value, 10), date = $('oDate').value, s = $('oStart').value, en = $('oEnd').value;
     if (title.length < 2) return say(msg, 'Įrašyk pavadinimą.');
