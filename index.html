@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   :root { --bg:#F6F8F4; --card:#FFFFFF; --line:#E2E8DD; --text:#0F1A12; --muted:#56635A; --green:#00C853; --green-d:#007A32; --green-l:#E6FAEE; --err:#C62828; --warn:#8A5A00; }
   * { box-sizing:border-box; }
@@ -98,6 +100,25 @@
   @media (max-width: 820px) { .stats { grid-template-columns:1fr 1fr; } }
   .toast { position:fixed; left:50%; top:84px; transform:translateX(-50%); background:var(--green); color:#04210F; font-weight:800; padding:16px 22px; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.18); z-index:60; max-width:92vw; text-align:center; }
   .stars { color:#F5B301; letter-spacing:2px; font-size:18px; }
+  .locbtn { display:inline-flex; align-items:center; gap:8px; min-height:44px; max-width:280px; padding:0 14px; border-radius:12px; border:1px solid var(--line); background:#fff; font:600 14px Inter, sans-serif; color:var(--text); cursor:pointer; }
+  .locbtn span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .locbtn svg { flex-shrink:0; color:var(--green-d); }
+  .shade { position:fixed; inset:0; background:rgba(15,26,18,.35); z-index:40; }
+  .drawer { position:fixed; top:0; right:0; bottom:0; width:min(420px, 100vw); background:#fff; z-index:41; box-shadow:-10px 0 30px rgba(0,0,0,.12); display:flex; flex-direction:column; gap:14px; padding:20px; overflow-y:auto; }
+  .drawer-head { display:flex; justify-content:space-between; align-items:center; }
+  .iconbtn { width:44px; height:44px; border-radius:12px; border:1px solid var(--line); background:#fff; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+  .place { display:flex; align-items:center; gap:12px; width:100%; text-align:left; min-height:60px; padding:10px 12px; border-radius:14px; border:1px solid var(--line); background:#fff; cursor:pointer; font:15px Inter, sans-serif; color:var(--text); }
+  .place:hover { border-color:var(--green); background:var(--green-l); }
+  .place .ic { width:40px; height:40px; border-radius:12px; background:var(--green-l); color:var(--green-d); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .place b { display:block; } .place small { color:var(--muted); display:block; }
+  .place.cur { border-color:var(--green); border-width:2px; }
+  .searchbox { display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:12px; padding:0 12px; min-height:48px; background:#fff; }
+  .searchbox input { flex:1; border:0; outline:none; background:transparent; min-height:44px; }
+  .results { display:flex; flex-direction:column; gap:6px; }
+  .modal { position:fixed; inset:0; z-index:45; display:flex; align-items:center; justify-content:center; padding:16px; }
+  .modal-box { position:relative; z-index:1; background:#fff; border-radius:20px; width:min(640px, 100%); max-height:92vh; overflow:auto; padding:18px; display:flex; flex-direction:column; gap:12px; }
+  #mapEl { height:340px; border-radius:14px; border:1px solid var(--line); }
+  .dist { font-size:13px; font-weight:700; color:var(--green-d); }
   footer { padding:30px 0 40px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-top:40px; }
   .view { padding:36px 0; }
   .hidden { display:none !important; }
@@ -111,7 +132,10 @@
 <body>
 <header>
   <div class="wrap bar">
-    <a class="logo" href="#">dropis<span>.</span></a>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <a class="logo" href="#">dropis<span>.</span></a>
+      <button type="button" class="locbtn" id="locBtn" aria-label="Pasirinkti vietą"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 22s7-7 7-12a7 7 0 1 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="locLabel">Pasirink vietą</span></button>
+    </div>
     <nav id="nav"></nav>
   </div>
 </header>
@@ -167,7 +191,7 @@
   <div id="v-pasiulymai" class="view hidden">
     <h2>Pasiūlymai</h2>
     <div class="filters">
-      <select id="fCity" aria-label="Miestas"><option value="">Visi miestai</option><option>Vilnius</option><option>Kaunas</option><option>Klaipėda</option><option>Šiauliai</option><option>Panevėžys</option><option>Kitas</option></select>
+      <select id="fDist" aria-label="Atstumas"><option value="2">Iki 2 km</option><option value="5">Iki 5 km</option><option value="10" selected>Iki 10 km</option><option value="25">Iki 25 km</option><option value="">Visa Lietuva</option></select>
       <select id="fCat" aria-label="Kategorija"><option value="">Visos kategorijos</option><option value="maistas">Maistas</option><option value="geles">Gėlės</option><option value="kita">Kita</option></select>
     </div>
     <div class="msg" id="offersMsg" role="status"></div>
@@ -271,6 +295,7 @@
       <p class="muted" style="margin:0">Šie duomenys rodomi pirkėjams prie tavo pasiūlymų.</p>
       <div class="field"><label for="bName">Verslo pavadinimas</label><input id="bName" maxlength="200"></div>
       <div class="field"><label for="bAddr">Atsiėmimo adresas</label><input id="bAddr" maxlength="200" placeholder="Gatvė, namo nr."></div>
+      <div class="row-btns" style="align-items:center"><button class="btn ghost small" type="button" id="bMapBtn">Pažymėti žemėlapyje</button><span class="muted" id="bMapState"></span></div>
       <div class="cols2">
         <div class="field"><label for="bCity">Miestas</label><select id="bCity"><option>Vilnius</option><option>Kaunas</option><option>Klaipėda</option><option>Šiauliai</option><option>Panevėžys</option><option>Kitas</option></select></div>
         <div class="field"><label for="bPhone">Telefonas (nebūtina)</label><input id="bPhone" maxlength="30" inputmode="tel"></div>
@@ -335,6 +360,32 @@
     <span>Kontaktai: [EL. PAŠTAS]</span>
   </footer>
 </main>
+
+<div class="shade hidden" id="locShade"></div>
+<aside class="drawer hidden" id="locDrawer" aria-label="Vietos pasirinkimas">
+  <div class="drawer-head"><h3 style="font-size:22px">Tavo vieta</h3><button type="button" class="iconbtn" id="locClose" aria-label="Uždaryti"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <label class="searchbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="locSearch" placeholder="Ieškok miesto ar gatvės" aria-label="Ieškok miesto ar gatvės" autocomplete="off"></label>
+  <div class="results" id="locResults"></div>
+  <button type="button" class="place" id="locCurrent"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg></span><span><b>Dabartinė vieta</b><small id="locCurrentTxt">Naudoti telefono vietą</small></span></button>
+  <div class="msg" id="locMsg" role="status"></div>
+  <h4 style="margin:6px 0 0">Išsaugotos vietos</h4>
+  <div class="results" id="savedList"></div>
+  <p class="muted" style="font-size:13px;margin:0">Vietos paieška ir žemėlapis: © OpenStreetMap bendruomenė.</p>
+</aside>
+
+<div class="modal hidden" id="mapModal" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
+  <div class="shade" id="mapShade"></div>
+  <div class="modal-box">
+    <div class="drawer-head"><h3 id="mapTitle">Pažymėk vietą</h3><button type="button" class="iconbtn" id="mapClose" aria-label="Uždaryti"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <label class="searchbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="mapSearch" placeholder="Ieškok gatvės ar miesto" aria-label="Ieškok gatvės ar miesto" autocomplete="off"></label>
+    <div class="results" id="mapResults"></div>
+    <div id="mapEl"></div>
+    <div class="muted" style="font-size:14px">Paspausk žemėlapyje arba pertempk žymeklį ant tikslios vietos.</div>
+    <div class="kv"><span>Adresas</span><span id="mapAddr" style="text-align:right">—</span></div>
+    <div class="row-btns"><button class="btn" type="button" id="mapSave">Išsaugoti vietą</button><button class="btn ghost" type="button" id="mapCancel">Atšaukti</button></div>
+    <div class="msg" id="mapMsg" role="status"></div>
+  </div>
+</div>
 
 <div class="done hidden" id="doneScreen" role="dialog" aria-live="assertive">
   <div class="big">✅ Atsiimta</div>
@@ -488,23 +539,26 @@
   });
 
   // ---------- Pasiūlymai (visiems) ----------
-  $('fCity').onchange = loadOffers; $('fCat').onchange = loadOffers;
+  $('fDist').onchange = loadOffers; $('fCat').onchange = loadOffers;
 
   async function loadOffers() {
     const list = $('offersList'), msg = $('offersMsg');
     say(msg, 'Kraunama…', true);
     let q = db.from('offers').select('*').eq('active', true).gt('pickup_end', new Date().toISOString()).order('pickup_start');
-    if ($('fCity').value) q = q.eq('city', $('fCity').value);
     if ($('fCat').value) q = q.eq('category', $('fCat').value);
-    const { data, error } = await q;
+    const { data: raw, error } = await q;
     if (error) { say(msg, 'Nepavyko užkrauti pasiūlymų.'); return; }
-    say(msg, '');
+    say(msg, curLoc ? '' : 'Pasirink vietą viršuje, kad matytum artimiausius pasiūlymus.', true);
+    let data = raw.map(o => ({ ...o, km: (curLoc && o.lat != null) ? kmBetween(curLoc.lat, curLoc.lng, o.lat, o.lng) : null }));
+    const maxKm = Number($('fDist').value) || null;
+    if (curLoc && maxKm) data = data.filter(o => o.km != null && o.km <= maxKm);
+    if (curLoc) data.sort((a, b) => (a.km ?? 1e9) - (b.km ?? 1e9));
     let mine = new Set();
     if (user && profile && profile.role === 'pirkejas') {
       const { data: r } = await db.from('reservations').select('offer_id,status').eq('buyer_id', user.id);
       (r || []).filter(x => x.status !== 'atsaukta').forEach(x => mine.add(x.offer_id));
     }
-    if (!data.length) { list.innerHTML = '<div class="empty">Šiuo metu pasiūlymų nėra. Užsuk vėliau!</div>'; return; }
+    if (!data.length) { list.innerHTML = curLoc && maxKm ? '<div class="empty">Šiame atstume pasiūlymų nėra. Pabandyk padidinti atstumą.</div>' : '<div class="empty">Šiuo metu pasiūlymų nėra. Užsuk vėliau!</div>'; return; }
     list.innerHTML = data.map(o => {
       const left = o.quantity_left, sold = left < 1, has = mine.has(o.id);
       let btn;
@@ -513,7 +567,7 @@
       else if (user && profile && profile.role === 'pardavejas') btn = `<button class="btn" disabled>Rezervuoja tik pirkėjai</button>`;
       else btn = `<button class="btn" data-reserve="${o.id}">Rezervuoti</button>`;
       return `<div class="offer">
-        <div class="top"><div><h3>${esc(o.title)}</h3><div class="muted">${esc(o.business_name)}${o.city ? ' · ' + esc(o.city) : ''}</div></div>
+        <div class="top"><div><h3>${esc(o.title)}</h3><div class="muted">${esc(o.business_name)}${o.city ? ' · ' + esc(o.city) : ''}</div>${o.km != null ? `<div class="dist">${fmtKm(o.km)} nuo tavęs</div>` : ''}</div>
         <span class="badge ${sold ? 'gray' : ''}">${sold ? 'Neliko' : 'Liko ' + left}</span></div>
         ${o.description ? `<div class="muted" style="font-size:14px">${esc(o.description)}</div>` : ''}
         <div class="kv"><span>Atsiėmimas</span><span>${esc(when(o.pickup_start, o.pickup_end))}</span></div>
@@ -695,16 +749,29 @@
     $('bAddr').value = profile.address || '';
     $('bCity').value = profile.city || 'Vilnius';
     $('bPhone').value = profile.phone || '';
+    bizPoint = profile.lat != null ? { lat: profile.lat, lng: profile.lng } : null;
+    $('bMapState').textContent = bizPoint ? '✓ Vieta pažymėta' : 'Vieta dar nepažymėta';
   }
+  let bizPoint = null;
+  $('bMapBtn').onclick = () => openMap({ title: 'Kur pirkėjai atsiims užsakymus?', start: bizPoint, query: [$('bAddr').value, $('bCity').value].filter(Boolean).join(', '),
+    onSave: (pt) => { bizPoint = { lat: pt.lat, lng: pt.lng }; if (!$('bAddr').value.trim()) $('bAddr').value = pt.short; $('bMapState').textContent = '✓ Vieta pažymėta'; } });
   $('bizForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const msg = $('bizMsg');
     const upd = { business: $('bName').value.trim(), address: $('bAddr').value.trim(), city: $('bCity').value, phone: $('bPhone').value.trim() || null };
     if (!upd.business || !upd.address) return say(msg, 'Įrašyk pavadinimą ir adresą.');
+    if (!bizPoint) {
+      say(msg, 'Ieškoma adreso žemėlapyje…', true);
+      const found = await geoSearch(upd.address + ', ' + upd.city);
+      if (found[0]) bizPoint = { lat: found[0].lat, lng: found[0].lng };
+      else return say(msg, 'Adreso nepavyko rasti. Spausk „Pažymėti žemėlapyje“.');
+    }
+    upd.lat = bizPoint.lat; upd.lng = bizPoint.lng;
     const { error } = await db.from('profiles').update(upd).eq('id', user.id);
     if (error) return say(msg, 'Nepavyko išsaugoti.');
     Object.assign(profile, upd);
-    say(msg, 'Išsaugota!', true);
+    $('bMapState').textContent = '✓ Vieta pažymėta';
+    say(msg, 'Išsaugota! Nauji pasiūlymai bus rodomi šioje vietoje.', true);
   });
 
   // ---------- Profilis ----------
@@ -806,6 +873,179 @@
     say(msg, 'Nuotrauka atnaujinta!', true);
     $('pFile').value = '';
   });
+
+  // ---------- Vieta ----------
+  const LT_CENTER = { lat: 54.6872, lng: 25.2797 };
+  const placeName = { namai: 'Namai', darbas: 'Darbas', kita: 'Kita' };
+  const placeIcon = {
+    namai: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+    darbas: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+    kita: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s7-7 7-12a7 7 0 1 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>'
+  };
+  let curLoc = null, saved = [];
+  try { curLoc = JSON.parse(localStorage.getItem('dropis_vieta') || 'null'); } catch (_) {}
+
+  function kmBetween(a1, o1, a2, o2) {
+    const R = 6371, r = (x) => x * Math.PI / 180;
+    const d1 = r(a2 - a1), d2 = r(o2 - o1);
+    const h = Math.sin(d1 / 2) ** 2 + Math.cos(r(a1)) * Math.cos(r(a2)) * Math.sin(d2 / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  const fmtKm = (k) => k < 1 ? Math.round(k * 1000 / 10) * 10 + ' m' : k.toFixed(1).replace('.', ',') + ' km';
+
+  function shortAddr(a, fallback) {
+    if (!a) return fallback || '';
+    const street = [a.road || a.pedestrian || a.square || a.neighbourhood, a.house_number].filter(Boolean).join(' ');
+    const town = a.city || a.town || a.village || a.municipality || '';
+    return [street, town].filter(Boolean).join(', ') || fallback || '';
+  }
+  async function geoSearch(q) {
+    try {
+      const u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=lt&accept-language=lt&limit=6&q=' + encodeURIComponent(q);
+      const r = await fetch(u, { headers: { 'Accept-Language': 'lt' } });
+      if (!r.ok) return [];
+      const d = await r.json();
+      return d.map(x => ({ lat: Number(x.lat), lng: Number(x.lon), short: shortAddr(x.address, x.display_name.split(',').slice(0, 2).join(',')), full: x.display_name }));
+    } catch (_) { return []; }
+  }
+  async function geoReverse(lat, lng) {
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&accept-language=lt&lat=${lat}&lon=${lng}`);
+      if (!r.ok) return '';
+      const d = await r.json();
+      return shortAddr(d.address, (d.display_name || '').split(',').slice(0, 2).join(','));
+    } catch (_) { return ''; }
+  }
+
+  function setLoc(loc) {
+    curLoc = loc;
+    try { localStorage.setItem('dropis_vieta', JSON.stringify(loc)); } catch (_) {}
+    renderLocLabel();
+    closeDrawer();
+    if (!$('v-pasiulymai').classList.contains('hidden')) loadOffers();
+    else if (!profile || profile.role !== 'pardavejas') location.hash = '#pasiulymai';
+  }
+  function renderLocLabel() { $('locLabel').textContent = curLoc ? curLoc.label : 'Pasirink vietą'; }
+
+  function openDrawer() {
+    $('locShade').classList.remove('hidden'); $('locDrawer').classList.remove('hidden');
+    $('locSearch').value = ''; $('locResults').innerHTML = ''; say($('locMsg'), '');
+    renderSaved(); loadSaved();
+    setTimeout(() => $('locSearch').focus(), 50);
+  }
+  function closeDrawer() { $('locShade').classList.add('hidden'); $('locDrawer').classList.add('hidden'); }
+  $('locBtn').onclick = openDrawer; $('locClose').onclick = closeDrawer; $('locShade').onclick = closeDrawer;
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDrawer(); closeMap(); } });
+
+  function resultsHtml(items) {
+    return items.map((x, i) => `<button type="button" class="place" data-i="${i}"><span class="ic">${placeIcon.kita}</span><span><b>${esc(x.short)}</b><small>${esc(x.full)}</small></span></button>`).join('');
+  }
+  let searchTimer = null;
+  $('locSearch').addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    const q = $('locSearch').value.trim();
+    if (q.length < 3) { $('locResults').innerHTML = ''; return; }
+    searchTimer = setTimeout(async () => {
+      const items = await geoSearch(q);
+      $('locResults').innerHTML = items.length ? resultsHtml(items) : '<div class="muted">Nieko nerasta. Pabandyk kitaip.</div>';
+      $('locResults').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const x = items[Number(b.dataset.i)]; setLoc({ label: x.short, lat: x.lat, lng: x.lng }); });
+    }, 700);
+  });
+
+  $('locCurrent').onclick = () => {
+    const msg = $('locMsg');
+    if (!navigator.geolocation) return say(msg, 'Šis įrenginys nepalaiko vietos nustatymo.');
+    say(msg, 'Nustatoma tavo vieta…', true);
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      const lat = pos.coords.latitude, lng = pos.coords.longitude;
+      const addr = await geoReverse(lat, lng);
+      say(msg, '');
+      setLoc({ label: addr || 'Dabartinė vieta', lat, lng });
+    }, (err) => {
+      say(msg, err.code === 1 ? 'Neleidai naudoti vietos. Įjunk vietos leidimą naršyklės ar telefono nustatymuose.' : 'Nepavyko nustatyti vietos. Pabandyk dar kartą arba ieškok pagal adresą.');
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+  };
+
+  async function loadSaved() {
+    if (!user) { saved = []; renderSaved(); return; }
+    const { data } = await db.from('saved_places').select('*').eq('user_id', user.id);
+    saved = data || []; renderSaved();
+  }
+  function renderSaved() {
+    const box = $('savedList');
+    box.innerHTML = ['namai', 'darbas', 'kita'].map(lbl => {
+      const p = saved.find(x => x.label === lbl);
+      return `<div style="display:flex;gap:6px"><button type="button" class="place ${p && curLoc && Math.abs(curLoc.lat - p.lat) < 1e-6 && Math.abs(curLoc.lng - p.lng) < 1e-6 ? 'cur' : ''}" data-use="${lbl}"><span class="ic">${placeIcon[lbl]}</span><span><b>${placeName[lbl]}</b><small>${p ? esc(p.address) : (user ? 'Pridėti adresą' : 'Prisijunk, kad išsaugotum')}</small></span></button>${p ? `<button type="button" class="iconbtn" style="height:60px" data-edit="${lbl}" aria-label="Keisti: ${placeName[lbl]}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>` : ''}</div>`;
+    }).join('');
+    box.querySelectorAll('[data-use]').forEach(b => b.onclick = () => {
+      const lbl = b.dataset.use, p = saved.find(x => x.label === lbl);
+      if (p) return setLoc({ label: placeName[lbl] + ' · ' + p.address, lat: p.lat, lng: p.lng });
+      if (!user) { closeDrawer(); location.hash = '#registracija?prisijungti'; return; }
+      editPlace(lbl);
+    });
+    box.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editPlace(b.dataset.edit));
+  }
+  function editPlace(lbl) {
+    const p = saved.find(x => x.label === lbl);
+    openMap({ title: 'Pridėk vietą: ' + placeName[lbl], start: p ? { lat: p.lat, lng: p.lng } : curLoc,
+      onSave: async (pt) => {
+        const row = { user_id: user.id, label: lbl, address: pt.short || 'Pažymėta vieta', lat: pt.lat, lng: pt.lng };
+        const { error } = await db.from('saved_places').upsert(row, { onConflict: 'user_id,label' });
+        if (error) { say($('locMsg'), 'Nepavyko išsaugoti vietos.'); return; }
+        await loadSaved();
+        say($('locMsg'), placeName[lbl] + ' išsaugota!', true);
+      } });
+  }
+
+  // Žemėlapio langas
+  let map = null, marker = null, mapPoint = null, mapOpts = null;
+  function closeMap() { $('mapModal').classList.add('hidden'); }
+  $('mapClose').onclick = closeMap; $('mapCancel').onclick = closeMap; $('mapShade').onclick = closeMap;
+  async function placeMarker(lat, lng, addr) {
+    mapPoint = { lat, lng, short: addr || '' };
+    if (!marker) { marker = L.marker([lat, lng], { draggable: true }).addTo(map); marker.on('dragend', () => { const ll = marker.getLatLng(); placeMarker(ll.lat, ll.lng); }); }
+    else marker.setLatLng([lat, lng]);
+    $('mapAddr').textContent = addr || 'Ieškoma adreso…';
+    if (!addr) { const a = await geoReverse(lat, lng); if (mapPoint && mapPoint.lat === lat) { mapPoint.short = a; $('mapAddr').textContent = a || 'Pažymėta vieta'; } }
+  }
+  function openMap(opts) {
+    mapOpts = opts; mapPoint = null;
+    $('mapTitle').textContent = opts.title; $('mapAddr').textContent = '—'; $('mapResults').innerHTML = ''; say($('mapMsg'), '');
+    $('mapSearch').value = opts.query || '';
+    $('mapModal').classList.remove('hidden');
+    if (typeof L === 'undefined') { say($('mapMsg'), 'Žemėlapio nepavyko užkrauti. Patikrink interneto ryšį.'); return; }
+    const start = opts.start || curLoc || LT_CENTER;
+    if (!map) {
+      map = L.map('mapEl').setView([start.lat, start.lng], opts.start || curLoc ? 16 : 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+      map.on('click', (e) => placeMarker(e.latlng.lat, e.latlng.lng));
+    } else map.setView([start.lat, start.lng], opts.start || curLoc ? 16 : 12);
+    if (marker) { map.removeLayer(marker); marker = null; }
+    setTimeout(() => map.invalidateSize(), 60);
+    if (opts.start) placeMarker(opts.start.lat, opts.start.lng);
+    else if (opts.query) $('mapSearch').dispatchEvent(new Event('input'));
+  }
+  let mapTimer = null;
+  $('mapSearch').addEventListener('input', () => {
+    clearTimeout(mapTimer);
+    const q = $('mapSearch').value.trim();
+    if (q.length < 3) { $('mapResults').innerHTML = ''; return; }
+    mapTimer = setTimeout(async () => {
+      const items = await geoSearch(q);
+      $('mapResults').innerHTML = items.length ? resultsHtml(items.slice(0, 4)) : '<div class="muted">Nieko nerasta.</div>';
+      $('mapResults').querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
+        const x = items[Number(b.dataset.i)]; $('mapResults').innerHTML = '';
+        map.setView([x.lat, x.lng], 17); placeMarker(x.lat, x.lng, x.short);
+      });
+    }, 700);
+  });
+  $('mapSave').onclick = async () => {
+    if (!mapPoint) return say($('mapMsg'), 'Pažymėk vietą žemėlapyje.');
+    if (mapPoint.lat < 53 || mapPoint.lat > 57 || mapPoint.lng < 20 || mapPoint.lng > 27.5) return say($('mapMsg'), 'Vieta turi būti Lietuvoje.');
+    const pt = { ...mapPoint }; closeMap();
+    if (mapOpts && mapOpts.onSave) await mapOpts.onSave(pt);
+  };
+  renderLocLabel();
 
   // ---------- Paskyros ištrinimas ----------
   $('delOpen').onclick = () => { $('delForm').classList.remove('hidden'); $('delPass').focus(); };
