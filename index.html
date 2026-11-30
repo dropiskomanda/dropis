@@ -303,6 +303,26 @@
       <button class="btn" type="submit">Išsaugoti</button>
       <div class="msg" id="bizMsg" role="status"></div>
     </form>
+
+    <form class="panel" id="compForm" novalidate style="margin-top:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <h2 style="margin:0">Įmonės rekvizitai</h2><span class="badge" id="compStatus"></span>
+      </div>
+      <p class="muted" style="margin:0">Kad apsaugotume pirkėjus nuo sukčių, kiekvieną pardavėją patikriname pagal Registrų centro duomenis. Pasiūlymus skelbti galėsi, kai rekvizitai bus patvirtinti. Šie duomenys viešai nerodomi.</p>
+      <div class="field" id="compNoteBox" style="display:none"><div class="card" style="border-color:#F1C9C9;background:#FFF5F5" id="compNote"></div></div>
+      <div class="cols2">
+        <div class="field"><label for="cForm">Veiklos forma</label>
+          <select id="cForm"><option value="">Pasirink…</option><option value="uab">UAB</option><option value="mb">MB (mažoji bendrija)</option><option value="ii">IĮ (individuali įmonė)</option><option value="iv">Individuali veikla (pažyma)</option><option value="kita">Kita</option></select></div>
+        <div class="field"><label for="cName">Juridinis pavadinimas</label><input id="cName" maxlength="200" placeholder="pvz., UAB „Rytinė kepykla“"></div>
+      </div>
+      <div class="cols2">
+        <div class="field"><label for="cCode" id="cCodeLbl">Įmonės kodas</label><input id="cCode" inputmode="numeric" maxlength="12" placeholder="9 skaitmenys"></div>
+        <div class="field"><label for="cVat">PVM mokėtojo kodas (jei yra)</label><input id="cVat" maxlength="16" placeholder="LT123456789"></div>
+      </div>
+      <label class="consent"><input type="checkbox" id="cTrue"> <span>Patvirtinu, kad pateikti duomenys teisingi, turiu teisę parduoti šiuos produktus ir laikausi maisto saugos reikalavimų. Žinau, kad už melagingus duomenis paskyra bus užblokuota.</span></label>
+      <button class="btn" type="submit" style="align-self:flex-start">Pateikti patikrinimui</button>
+      <div class="msg" id="compMsg" role="status"></div>
+    </form>
   </div>
 
   <!-- PROFILIS -->
@@ -466,7 +486,7 @@
     if (v === 'rezervacijos') loadMyRes();
     if (v === 'pardavimas') loadSellerOffers();
     if (v === 'uzsakymai') loadSellerRes();
-    if (v === 'verslas') fillBiz();
+    if (v === 'verslas') { fillBiz(); fillComp(); }
     if (v === 'profilis') loadProfilePage();
   }
   window.addEventListener('hashchange', route);
@@ -663,7 +683,13 @@
   function todayStr() { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
 
   async function loadSellerOffers() {
-    $('needProfile').classList.toggle('hidden', !!(profile && profile.business && profile.address));
+    const okBiz = !!(profile && profile.business && profile.address), okComp = profile && profile.seller_status === 'patvirtinta';
+    $('needProfile').classList.toggle('hidden', okBiz && okComp);
+    $('needProfile').innerHTML = !okBiz ? 'Prieš skelbdamas pasiūlymus, užpildyk <a href="#verslas">verslo duomenis</a>: pavadinimą ir adresą.'
+      : profile.seller_status === 'tikrinama' ? 'Tavo įmonės rekvizitai tikrinami. Pasiūlymus galėsi skelbti, kai juos patvirtinsime (dažniausiai per 1–2 darbo dienas).'
+      : profile.seller_status === 'atmesta' ? 'Rekvizitai atmesti. Patikrink juos <a href="#verslas">verslo duomenyse</a> ir pateik iš naujo.'
+      : 'Prieš skelbdamas pasiūlymus, pateik <a href="#verslas">įmonės rekvizitus</a> patikrinimui.';
+    $('offerForm').querySelector('button[type="submit"]').disabled = !(okBiz && okComp);
     if (!$('oDate').value) $('oDate').value = todayStr();
     const box = $('sellerOffers');
     const { data, error } = await db.from('offers').select('*').eq('seller_id', user.id).order('pickup_start', { ascending: false }).limit(50);
@@ -690,6 +716,7 @@
     e.preventDefault();
     const msg = $('offerMsg');
     if (!(profile && profile.business && profile.address)) return say(msg, 'Pirmiausia užpildyk verslo duomenis.');
+    if (profile.seller_status !== 'patvirtinta') return say(msg, 'Pasiūlymus galėsi skelbti, kai patvirtinsime įmonės rekvizitus.');
     const title = $('oTitle').value.trim(), price = toNum($('oPrice').value), value = toNum($('oValue').value);
     const qty = parseInt($('oQty').value, 10), date = $('oDate').value, s = $('oStart').value, en = $('oEnd').value;
     if (title.length < 2) return say(msg, 'Įrašyk pavadinimą.');
@@ -772,6 +799,41 @@
     Object.assign(profile, upd);
     $('bMapState').textContent = '✓ Vieta pažymėta';
     say(msg, 'Išsaugota! Nauji pasiūlymai bus rodomi šioje vietoje.', true);
+  });
+
+  const sellerStatusName = { nepateikta: ['Rekvizitai nepateikti', 'gray'], tikrinama: ['Tikrinama', 'gray'], patvirtinta: ['✓ Patvirtinta', ''], atmesta: ['Atmesta', 'red'] };
+  function fillComp() {
+    if (!profile) return;
+    const st = sellerStatusName[profile.seller_status || 'nepateikta'];
+    $('compStatus').textContent = st[0]; $('compStatus').className = 'badge ' + st[1];
+    $('cForm').value = profile.legal_form || '';
+    $('cName').value = profile.company_name || '';
+    $('cCode').value = profile.company_code || '';
+    $('cVat').value = profile.vat_code || '';
+    $('compNoteBox').style.display = profile.seller_status === 'atmesta' && profile.seller_note ? '' : 'none';
+    $('compNote').textContent = profile.seller_note ? 'Atmetimo priežastis: ' + profile.seller_note : '';
+    codeLabel();
+  }
+  function codeLabel() {
+    const iv = $('cForm').value === 'iv';
+    $('cCodeLbl').textContent = iv ? 'Individualios veiklos pažymos nr.' : 'Įmonės kodas';
+    $('cCode').placeholder = iv ? 'pvz., 1234567' : '9 skaitmenys';
+  }
+  $('cForm').onchange = codeLabel;
+  $('compForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = $('compMsg');
+    const form = $('cForm').value, name = $('cName').value.trim(), code = $('cCode').value.replace(/\s/g, ''), vat = $('cVat').value.replace(/\s/g, '').toUpperCase();
+    if (!form) return say(msg, 'Pasirink veiklos formą.');
+    if (name.length < 2) return say(msg, 'Įrašyk juridinį pavadinimą.');
+    if (form === 'iv' ? !/^\d{5,12}$/.test(code) : !/^\d{9}$/.test(code)) return say(msg, form === 'iv' ? 'Įrašyk pažymos numerį (tik skaičiai).' : 'Įmonės kodas turi būti iš 9 skaitmenų.');
+    if (vat && !/^LT\d{9}(\d{3})?$/.test(vat)) return say(msg, 'PVM kodas turi būti formato LT123456789.');
+    if (!$('cTrue').checked) return say(msg, 'Pažymėk, kad duomenys teisingi.');
+    const { data, error } = await db.rpc('submit_seller_details', { p_legal_form: form, p_company_name: name, p_company_code: code, p_vat_code: vat || null });
+    if (error) return say(msg, translate(error));
+    Object.assign(profile, data);
+    fillComp();
+    say(msg, profile.seller_status === 'patvirtinta' ? 'Išsaugota!' : 'Pateikta! Patikrinsime per 1–2 darbo dienas.', true);
   });
 
   // ---------- Profilis ----------
