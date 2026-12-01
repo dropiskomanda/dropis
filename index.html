@@ -149,14 +149,6 @@
   .filebtn { position:relative; overflow:hidden; }
   .filebtn input { position:absolute; inset:0; opacity:0; cursor:pointer; }
   @media (max-width: 820px) { .stats { grid-template-columns:1fr 1fr; } }
-  .installbar { display:flex; align-items:center; gap:10px; background:#04210F; color:#fff; border-radius:16px; padding:12px 14px; margin:14px 0 0; }
-  .installbar .t { flex:1; font-size:14px; line-height:1.35; }
-  .installbar .t b { color:#4ADE80; }
-  .installbar button { flex:none; }
-  .installbar .x { background:none; border:0; color:#fff; font-size:22px; cursor:pointer; padding:4px 6px; }
-  .ios-steps { display:flex; flex-direction:column; gap:12px; margin:12px 0 4px; }
-  .ios-steps div { display:flex; gap:12px; align-items:center; font-size:16px; }
-  .ios-steps span.n { width:30px; height:30px; border-radius:50%; background:var(--green); color:#04210F; font-weight:800; display:flex; align-items:center; justify-content:center; flex:none; }
   .toast { position:fixed; left:50%; top:84px; transform:translateX(-50%); background:var(--green); color:#04210F; font-weight:800; padding:16px 22px; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.18); z-index:60; max-width:92vw; text-align:center; }
   .stars { color:#F5B301; letter-spacing:2px; font-size:18px; }
   .locbtn { display:inline-flex; align-items:center; gap:8px; min-height:44px; max-width:280px; padding:0 14px; border-radius:12px; border:1px solid var(--line); background:#fff; font:600 14px Inter, sans-serif; color:var(--text); cursor:pointer; }
@@ -286,26 +278,6 @@
     <nav id="nav"></nav>
   </div>
 </header>
-<div class="wrap"><div class="installbar hidden" id="installBar" role="region" aria-label="Įsidiegti Dropis">
-  <img src="/icons/icon-192.png" alt="" width="40" height="40" style="border-radius:10px;flex:none">
-  <div class="t"><b>Dropis.</b> telefone kaip programėlė – atsidaro vienu paspaudimu, be naršyklės.</div>
-  <button class="btn small" type="button" id="installBtn">📲 Įsidiegti</button>
-  <button class="x" type="button" id="installX" aria-label="Uždaryti">×</button>
-</div></div>
-<div class="modal hidden" id="iosModal" role="dialog" aria-modal="true" aria-labelledby="iosTitle">
-  <div class="shade" data-close-ios></div>
-  <div class="modal-box" style="max-width:420px">
-    <h2 id="iosTitle" style="margin:0">Įsidiek Dropis į iPhone</h2>
-    <div class="ios-steps">
-      <div><span class="n">1</span><span>Apačioje paspausk <b>„Dalintis“</b> <span style="font-size:20px">⬆️</span> (kvadratas su rodykle)</span></div>
-      <div><span class="n">2</span><span>Slink žemyn ir pasirink <b>„Į pradžios ekraną“</b> ➕</span></div>
-      <div><span class="n">3</span><span>Viršuje dešinėje paspausk <b>„Pridėti“</b></span></div>
-    </div>
-    <p class="muted" style="margin:0 0 12px;font-size:14px">Svarbu: atidaryk Dropis per <b>Safari</b> naršyklę.</p>
-    <button class="btn" type="button" data-close-ios style="align-self:flex-start">Supratau</button>
-  </div>
-</div>
-
 <main class="wrap">
 
   <!-- PRADŽIA -->
@@ -2073,24 +2045,8 @@
     toast('Paskyra ištrinta. Ačiū, kad buvai su Dropis!');
   });
 
-  // ---------- Programėlė telefone (PWA) ----------
-  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
-  const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const isMobile = /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent) || isIOS;
-  let installEvt = null;
-  const installDismissed = () => { try { return Number(localStorage.getItem('dropis_install_x') || 0) > Date.now(); } catch (e) { return false; } };
-  const showInstall = () => { if (!isStandalone() && isMobile && !installDismissed()) $('installBar').classList.remove('hidden'); };
-  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; showInstall(); });
-  window.addEventListener('appinstalled', () => { $('installBar').classList.add('hidden'); toast('🎉 Dropis įdiegta! Ieškok ikonos telefono ekrane.'); });
-  if (isIOS) showInstall();
-  $('installBtn').onclick = async () => {
-    if (installEvt) { installEvt.prompt(); const r = await installEvt.userChoice; installEvt = null; if (r.outcome === 'accepted') $('installBar').classList.add('hidden'); return; }
-    if (isIOS) { $('iosModal').classList.remove('hidden'); return; }
-    toast('Naršyklės meniu ⋮ pasirink „Pridėti į pagrindinį ekraną“ arba „Įdiegti programą“.', 6000);
-  };
-  $('installX').onclick = () => { $('installBar').classList.add('hidden'); try { localStorage.setItem('dropis_install_x', String(Date.now() + 7 * 864e5)); } catch (e) {} };
-  document.querySelectorAll('[data-close-ios]').forEach(b => b.onclick = () => $('iosModal').classList.add('hidden'));
+  // Senos programėlės versijos išvalymas
+  if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
 
   // ---------- Patvirtinimo pranešimas ----------
   function toast(text, ms) {
