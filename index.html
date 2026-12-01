@@ -788,10 +788,9 @@
     if (profile && profile.is_admin) links.push(['#admin', '⚙️ Valdymo skydas']);
     const cur = (location.hash === '#pasiulymai' || !location.hash) ? '#' : location.hash;
     $('nav').innerHTML = links.map(([h, t]) => `<a href="${h}" class="${h === cur ? 'on' : ''}">${t}</a>`).join('') +
-      (user ? `<button type="button" class="bell" id="bellBtn" aria-label="Pranešimai">🔔<span class="cnt hidden" id="bellCnt"></span></button><button type="button" id="switchBtn" title="Perjungti paskyrą">🔄 Paskyra</button><button type="button" id="logoutBtn">Atsijungti</button>` : '');
+      (user ? `<button type="button" class="bell" id="bellBtn" aria-label="Pranešimai">🔔<span class="cnt hidden" id="bellCnt"></span></button><button type="button" id="logoutBtn">Atsijungti</button>` : '');
     if (user) {
       $('logoutBtn').onclick = async () => { forgetAccount(user.id); await db.auth.signOut(); location.hash = '#'; };
-      $('switchBtn').onclick = () => { location.hash = '#registracija?kita'; };
       $('bellBtn').onclick = openNotifs; refreshBell();
     }
   }
