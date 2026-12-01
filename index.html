@@ -564,7 +564,7 @@
       <details><summary>Kas bus maišelyje?</summary><p>Tai staigmena: tikslus turinys priklauso nuo to, kas įmonei liko tą dieną. Pasiūlymo aprašyme įmonė nurodo, kokių produktų gali būti ir kokia apytikslė jų vertė.</p></details>
       <details><summary>Turiu alergiją. Ką daryti?</summary><p>Kadangi maišelio turinys iš anksto nežinomas, prieš atsiimdamas <b>paklausk įmonės darbuotojo apie alergenus</b>. Įmonė privalo suteikti informaciją apie alergenus. Jei produkte gali būti tau netinkamų medžiagų, jo nevartok.</p></details>
       <details><summary>Kaip sumokėti?</summary><p>Šiuo metu mokama vietoje, atsiimant užsakymą, tiesiogiai įmonei. Dropis tavo pinigų nepriima.</p></details>
-      <details><summary>Ar galiu atšaukti rezervaciją?</summary><p>Taip, rezervaciją gali atšaukti skiltyje „Mano rezervacijos“, bet tik iki atsiėmimo laiko pradžios. Jei dažnai rezervuoji ir neatsiimi, paskyra gali būti apribota.</p></details>
+      <details><summary>Ar galiu atšaukti rezervaciją?</summary><p>Taip, rezervaciją gali atšaukti skiltyje „Mano rezervacijos“, bet tik iki atsiėmimo laiko pradžios. Vienu metu gali turėti ne daugiau kaip 3 aktyvias rezervacijas. Jei užsakymo neatsiimi ir laiku neatšauki, jis pažymimas „Neatsiimta“; po 3 neatsiimtų užsakymų per 60 dienų 7 dienas negalėsi rezervuoti.</p></details>
       <details><summary>Ar galiu grąžinti produktą?</summary><p>Teisė per 14 dienų atsisakyti internetu sudarytos sutarties netaikoma greitai gendančioms prekėms, pvz., maistui. Tačiau jei produktas buvo sugedęs ar netinkamas vartoti, tavo, kaip vartotojo, teisės išlieka: kreipkis į įmonę ir reikalauk pakeisti produktą arba grąžinti pinigus.</p></details>
       <details><summary>Gavau sugadintą produktą. Kur kreiptis?</summary><p>1) Pirmiausia kreipkis į įmonę: geriausia iškart vietoje arba kuo greičiau, su nuotrauka ir užsakymo kodu. 2) Parašyk ir mums <a href="mailto:info@dropis.lt">info@dropis.lt</a>: pasirūpinsime, kad įmonė sureaguotų, o pasikartojus skundams galime ją blokuoti. 3) Jei įmonė problemos neišsprendžia, gali kreiptis į Valstybinę vartotojų teisių apsaugos tarnybą (vvtat.lt), o dėl maisto saugos – į Valstybinę maisto ir veterinarijos tarnybą (vmvt.lt).</p></details>
       <details><summary>Kas yra „Atsiimti“ perbraukimas?</summary><p>Tai patvirtinimas, kad gavai užsakymą. Perbrauk tik būdamas įmonėje, darbuotojo akivaizdoje, kai jau turi maišelį rankose.</p></details>
@@ -598,7 +598,7 @@
       <p>Jei dėl įmonės produktų ar veiksmų tretieji asmenys pareikštų reikalavimų Dropis, įmonė įsipareigoja atlyginti Dropis dėl to patirtus nuostolius.</p>
       <h3>4. Pirkėjų pareigos</h3>
       <ul>
-        <li>Atsiimti rezervuotą užsakymą nurodytu laiku arba laiku jį atšaukti.</li>
+        <li>Atsiimti rezervuotą užsakymą nurodytu laiku arba laiku jį atšaukti. Vienu metu galima turėti ne daugiau kaip 3 aktyvias rezervacijas. Neatsiėmus 3 užsakymų per 60 dienų, rezervuoti negalima 7 dienas.</li>
         <li>„Atsiimti“ perbraukti tik būdamas įmonėje, gavęs produktą.</li>
         <li>Atsiimant apžiūrėti produktą, o turint alergijų – paklausti įmonės apie sudėtį.</li>
         <li>Nepiktnaudžiauti platforma: nekurti netikrų paskyrų, neperpardavinėti rezervacijų, neskelbti melagingų atsiliepimų.</li>
@@ -1132,7 +1132,7 @@
       <div class="stats">${stat(st.buyers, 'Pirkėjai')}${stat(st.companies, 'Įmonės')}${stat(st.picked_total, 'Išgelbėta maišelių', true)}${stat('~' + st.picked_total + ' kg', 'Išgelbėta maisto')}${stat(eur(st.turnover_total), 'Įmonių apyvarta per Dropis', true)}${stat(eur(st.saved_total), 'Pirkėjai sutaupė', true)}${stat(pct + ' %', 'Atsiėmimo rodiklis')}${stat(st.cancelled_total, 'Atšaukta')}</div>`;
   }
   async function aOrders() {
-    $('aBody').innerHTML = `<div class="atools"><input id="aoSearch" placeholder="Ieškoti: kodas, slapyvardis, el. paštas, įmonė" aria-label="Paieška"><select id="aoStatus" aria-label="Būsena"><option value="">Visos būsenos</option><option value="rezervuota">Rezervuota</option><option value="atsiimta">Atsiimta</option><option value="atsaukta">Atšaukta</option></select></div><div id="aoList"></div>`;
+    $('aBody').innerHTML = `<div class="atools"><input id="aoSearch" placeholder="Ieškoti: kodas, slapyvardis, el. paštas, įmonė" aria-label="Paieška"><select id="aoStatus" aria-label="Būsena"><option value="">Visos būsenos</option><option value="rezervuota">Rezervuota</option><option value="atsiimta">Atsiimta</option><option value="atsaukta">Atšaukta</option><option value="neatsiimta">Neatsiimta</option></select></div><div id="aoList"></div>`;
     let t;
     const run = async () => {
       const rows = await arpc('admin_reservations', { p_search: $('aoSearch').value.trim() || null, p_status: $('aoStatus').value || null });
@@ -1142,7 +1142,7 @@
         <td><b>${esc(r.business_name)}</b><div class="muted" style="font-size:12px">${esc(r.title)}</div></td>
         <td>${r.coupon ? '0 € 🎁' : eur(r.price)}</td>
         <td>${dt(r.pickup_start)}${r.picked_up_at ? `<div class="muted" style="font-size:12px">atsiimta ${dt(r.picked_up_at)}</div>` : ''}</td>
-        <td><span class="badge ${r.status === 'atsaukta' ? 'red' : r.status === 'atsiimta' ? 'gray' : ''}">${statusName[r.status]}</span></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Užsakymų nerasta.</div>';
+        <td><span class="badge ${(r.status === 'atsaukta' || r.status === 'neatsiimta') ? 'red' : r.status === 'atsiimta' ? 'gray' : ''}">${statusName[r.status]}</span></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Užsakymų nerasta.</div>';
     };
     $('aoSearch').oninput = () => { clearTimeout(t); t = setTimeout(run, 350); };
     $('aoStatus').onchange = run;
@@ -1191,12 +1191,12 @@
     const draw = () => {
       const q = $('abSearch').value.trim().toLowerCase();
       const f = rows.filter(r => !q || [r.nickname, r.first_name, r.last_name, r.email].some(x => (x || '').toLowerCase().includes(q)));
-      $('abList').innerHTML = f.length ? `<p class="muted" style="margin:0 0 8px">Pirkėjų: ${f.length}</p><div class="awrap"><table class="atable"><thead><tr><th>Slapyvardis</th><th>Vardas, el. paštas</th><th>Atsiimta</th><th>Aktyvios</th><th>Atšaukta</th><th>Pakvietė</th><th>Pakvietė jį</th><th>Nuo</th><th></th></tr></thead><tbody>${f.map(r => `<tr ${r.blocked ? 'style="opacity:.55"' : ''}>
-        <td><b>${esc(r.nickname || '—')}</b>${r.blocked ? ' <span class="badge red">Užblokuotas</span>' : ''}</td>
+      $('abList').innerHTML = f.length ? `<p class="muted" style="margin:0 0 8px">Pirkėjų: ${f.length}</p><div class="awrap"><table class="atable"><thead><tr><th>Slapyvardis</th><th>Vardas, el. paštas</th><th>Atsiimta</th><th>Aktyvios</th><th>Atšaukta</th><th>Neatsiėmė</th><th>Pakvietė</th><th>Pakvietė jį</th><th>Nuo</th><th></th></tr></thead><tbody>${f.map(r => `<tr ${r.blocked ? 'style="opacity:.55"' : ''}>
+        <td><b>${esc(r.nickname || '—')}</b>${r.blocked ? ' <span class="badge red">Užblokuotas</span>' : ''}${r.blocked_until ? ` <span class="badge red">Laikinai iki ${dd(r.blocked_until)}</span>` : ''}</td>
         <td>${esc([r.first_name, r.last_name].filter(Boolean).join(' '))}<div class="muted" style="font-size:12px">${esc(r.email || '')}</div></td>
-        <td>${r.picked}</td><td>${r.active}</td><td>${r.cancelled >= 3 ? `<b style="color:#B91C1C">${r.cancelled}</b>` : r.cancelled}</td>
+        <td>${r.picked}</td><td>${r.active}</td><td>${r.cancelled >= 3 ? `<b style="color:#B91C1C">${r.cancelled}</b>` : r.cancelled}</td><td>${r.noshows ? `<b style="color:#B91C1C">${r.noshows}</b>` : 0}</td>
         <td>${r.qualified} <span class="muted">/ ${r.invited}</span></td><td>${esc(r.referred_by_nick || '')}</td><td>${dd(r.created_at)}</td>
-        <td><button class="btn ${r.blocked ? 'ghost' : 'danger'} small" data-block="${r.id}" data-on="${r.blocked ? '0' : '1'}">${r.blocked ? 'Atblokuoti' : 'Blokuoti'}</button></td></tr>`).join('')}</tbody></table></div>
+        <td><button class="btn ${(r.blocked || r.blocked_until) ? 'ghost' : 'danger'} small" data-block="${r.id}" data-on="${(r.blocked || r.blocked_until) ? '0' : '1'}">${(r.blocked || r.blocked_until) ? 'Atblokuoti' : 'Blokuoti'}</button></td></tr>`).join('')}</tbody></table></div>
         <p class="muted" style="font-size:12px">„Pakvietė“: atsiėmę draugai / užsiregistravę draugai.</p>` : '<div class="empty">Pirkėjų nerasta.</div>';
       bindBlock($('abList'));
     };
@@ -1206,8 +1206,8 @@
     const p = await arpc('admin_problems');
     const tbl = (rows, head, cell) => rows.length ? `<div class="awrap"><table class="atable"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cell(r).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '<div class="empty" style="padding:14px">Problemų nėra 👍</div>';
     $('aBody').innerHTML = `
-      <h3 style="margin:0 0 8px">🚫 Neatsiėmė užsakymų</h3><p class="muted" style="margin:0 0 8px">Rezervavo, bet atsiėmimo laikas baigėsi, o užsakymas neatsiimtas.</p>
-      ${tbl(p.no_shows, ['Pirkėjas', 'El. paštas', 'Kartų'], r => [esc(r.nickname || ''), esc(r.email || ''), `<b>${r.n}</b>`])}
+      <h3 style="margin:0 0 8px">🚫 Neatsiėmė užsakymų</h3><p class="muted" style="margin:0 0 8px">Per 60 dienų. Po 3 neatsiėmimų pirkėjas automatiškai užblokuojamas 7 dienoms.</p>
+      ${tbl(p.no_shows, ['Pirkėjas', 'El. paštas', 'Kartų', 'Užblokuotas iki'], r => [esc(r.nickname || ''), esc(r.email || ''), `<b>${r.n}</b>`, r.blocked_until && new Date(r.blocked_until) > new Date() ? dd(r.blocked_until) : '—'])}
       <h3 style="margin:22px 0 8px">↩️ Dažnai atšaukia</h3><p class="muted" style="margin:0 0 8px">3 ir daugiau atšaukimų per 30 dienų.</p>
       ${tbl(p.cancellers, ['Pirkėjas', 'El. paštas', 'Atšaukimų'], r => [esc(r.nickname || ''), esc(r.email || ''), `<b>${r.n}</b>`])}
       <h3 style="margin:22px 0 8px">⭐ Žemai įvertintos įmonės</h3><p class="muted" style="margin:0 0 8px">Vidutinis įvertinimas mažesnis nei 3,5.</p>
@@ -1266,7 +1266,7 @@
   }
 
   // ---------- Pirkėjo rezervacijos ----------
-  const statusName = { rezervuota: 'Rezervuota', atsiimta: 'Atsiimta', atsaukta: 'Atšaukta' };
+  const statusName = { rezervuota: 'Rezervuota', atsiimta: 'Atsiimta', atsaukta: 'Atšaukta', neatsiimta: 'Neatsiimta' };
 
   async function loadMyRes() {
     const list = $('myResList'), msg = $('myResMsg');
@@ -1283,7 +1283,7 @@
       return `<div class="res">
         <div class="top" style="display:flex;justify-content:space-between;gap:10px">
           <div><h3>${esc(o.title)}</h3><div class="muted">${esc(o.business_name)}${o.address ? ' · ' + esc(o.address) : ''}${o.city ? ', ' + esc(o.city) : ''}</div></div>
-          <span class="badge ${r.status === 'atsaukta' ? 'red' : r.status === 'atsiimta' ? 'gray' : ''}">${statusName[r.status]}</span></div>
+          <span class="badge ${(r.status === 'atsaukta' || r.status === 'neatsiimta') ? 'red' : r.status === 'atsiimta' ? 'gray' : ''}">${statusName[r.status]}</span></div>
         <div class="kv"><span>Atsiėmimas</span><span>${o.pickup_start ? esc(when(o.pickup_start, o.pickup_end)) : ''}</span></div>
         <div class="kv"><span>Užsakymo kodas</span><span class="code">${esc(r.code)}</span></div>
         <div class="kv"><span>Mokėti vietoje</span><span style="font-weight:700">${r.coupon_id ? '0 € <span class="badge">🎁 Kuponas</span>' : eur(o.price)}</span></div>
@@ -1529,7 +1529,7 @@
       const o = r.offers || {};
       return `<div class="res">
         <div style="display:flex;justify-content:space-between;gap:10px"><div><span class="code">${esc(r.code)}</span><div class="muted">${esc(o.title)} · ${o.pickup_start ? esc(when(o.pickup_start, o.pickup_end)) : ''}</div><div style="font-size:14px">Pirkėjas: <b>${esc(r.buyer_nickname || 'Pirkėjas')}</b> ${ratingTxt(ratings[r.buyer_id])}</div>${r.coupon_id ? '<div class="badge" style="margin-top:6px">🎁 Dropis kuponas – atiduoti nemokamai</div>' : ''}</div>
-        <span class="badge ${r.status === 'atsaukta' ? 'red' : r.status === 'atsiimta' ? 'gray' : ''}">${statusName[r.status]}</span></div>
+        <span class="badge ${(r.status === 'atsaukta' || r.status === 'neatsiimta') ? 'red' : r.status === 'atsiimta' ? 'gray' : ''}">${statusName[r.status]}</span></div>
         ${r.status === 'rezervuota' ? `<button class="btn small" data-give="${r.id}" style="align-self:flex-start">Pažymėti, kad atiduota</button>` : ''}
         <div class="msg" id="sr-${r.id}"></div></div>`;
     }).join('');
@@ -1690,7 +1690,7 @@
       return `<div class="res">
         <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
           <div><b>${esc(o.title)}</b><div class="muted" style="font-size:14px">${esc(o.business_name)} · ${new Date(r.created_at).toLocaleDateString('lt-LT')}</div></div>
-          <span class="badge ${r.status === 'atsaukta' ? 'red' : r.status === 'atsiimta' ? 'gray' : ''}">${statusName[r.status]}</span></div>
+          <span class="badge ${(r.status === 'atsaukta' || r.status === 'neatsiimta') ? 'red' : r.status === 'atsiimta' ? 'gray' : ''}">${statusName[r.status]}</span></div>
         <div class="kv"><span>Kaina</span><span><b>${eur(p)}</b>${v ? `<span class="old">${eur(v)}</span>` : ''}${off !== null ? ` <span class="badge">−${off} %</span>` : ''}</span></div>
       </div>`;
     }).join('');
