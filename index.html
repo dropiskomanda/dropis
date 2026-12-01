@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dropis: neparduoti produktai pigiau, rezervuok ir atsiimk</title>
-<meta name="description" content="Kepyklų, kavinių, gėlių parduotuvių ir kitų verslų neparduoti produktai pigiau. Rezervuok internetu ir atsiimk vietoje.">
+<meta name="description" content="Kepyklų, kavinių, parduotuvių ir kitų verslų neparduoti produktai pigiau. Rezervuok internetu ir atsiimk vietoje.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -233,7 +233,7 @@
   <div id="v-home" class="view">
     <div class="home-hero">
       <div>
-        <span class="pill">Kepyklos · Kavinės · Gėlės · Parduotuvės</span>
+        <span class="pill">Kepyklos · Kavinės · Restoranai · Parduotuvės</span>
         <h1>Neparduoti produktai <em>iki 50 % pigiau</em></h1>
         <p class="muted" style="margin:0;max-width:560px">Rezervuok internetu, atsiimk nurodytu laiku ir sutaupyk. O geri produktai neišmetami.</p>
       </div>
@@ -255,7 +255,7 @@
     <section class="block">
       <h2>Laimi visi</h2>
       <div class="grid3">
-        <div class="card win"><div class="ic" aria-hidden="true">💰</div><span class="who">Tau</span><h3>Tas pats skanus maistas – perpus pigiau</h3><p class="muted">Šviežios bandelės, patiekalai ir gėlės iš vietinių kepyklų bei kavinių. Ne pasenę, tiesiog šiandien neparduoti.</p></div>
+        <div class="card win"><div class="ic" aria-hidden="true">💰</div><span class="who">Tau</span><h3>Tas pats skanus maistas – perpus pigiau</h3><p class="muted">Šviežios bandelės, patiekalai ir skanumynai iš vietinių kepyklų, kavinių bei parduotuvių. Ne pasenę, tiesiog šiandien neparduoti.</p></div>
         <div class="card win"><div class="ic" aria-hidden="true">🥐</div><span class="who">Verslui</span><h3>Uždirbkite iš to, ką būtumėte išmetę</h3><p class="muted">Vakare likę produktai virsta grynaisiais, o pirkėjai, atradę jus per Dropis, grįžta ir dieną. Jokio mokesčio už registraciją.</p></div>
         <div class="card win"><div class="ic" aria-hidden="true">🌍</div><span class="who">Visiems</span><h3>Kiekvienas maišelis – mažiau atliekų</h3><p class="muted">Maistas, kuris būtų atsidūręs šiukšliadėžėje, pasiekia stalą. Tu sutaupai, verslas uždirba, o gamta atsikvėpia.</p></div>
       </div>
@@ -358,14 +358,14 @@
       <h3>Naujas pasiūlymas</h3>
       <div class="cols2">
         <div class="field"><label for="oTitle">Pavadinimas</label><input id="oTitle" placeholder="pvz., Kepinių staigmenos maišelis" maxlength="80"></div>
-        <div class="field"><label for="oCat">Kategorija</label><select id="oCat"><option value="patiekalai">Patiekalai</option><option value="kepiniai" selected>Kepiniai</option><option value="bakaleja">Parduotuvių produktai</option><option value="saldumynai">Saldumynai ir užkandžiai</option><option value="geles">Gėlės</option><option value="kita">Kita</option></select></div>
+        <div class="field"><label for="oCat">Kategorija</label><select id="oCat"><option value="patiekalai">Patiekalai</option><option value="kepiniai" selected>Kepiniai</option><option value="bakaleja">Parduotuvių produktai</option><option value="saldumynai">Saldumynai ir užkandžiai</option><option value="kita">Kita</option></select></div>
       </div>
       <div class="row-btns" style="gap:18px">
         <label class="consent" style="font-size:15px;color:var(--text)"><input type="checkbox" id="oVegan"> 🌱 Veganiška</label>
         <label class="consent" style="font-size:15px;color:var(--text)"><input type="checkbox" id="oVeg"> 🥗 Vegetariška</label>
       </div>
       <div class="field"><label for="oDesc">Kas gali būti viduje? (nebūtina)</label><textarea id="oDesc" maxlength="500" placeholder="pvz., dienos duona, bandelės, pyragėliai"></textarea></div>
-      <div class="field"><span>Pasirink paveikslėlį</span><div class="covers" role="radiogroup" aria-label="Paveikslėlis"><label title="Submarinai"><input type="radio" name="oCover" value="submarinai"><img src="https://images.unsplash.com/photo-1554433607-66b5efe9d304?auto=format&fit=crop&w=800&h=600&q=70" alt="Submarinai" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/pietus.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Submarinai</span></label><label title="Bandelės"><input type="radio" name="oCover" value="bandeles"><img src="https://images.unsplash.com/photo-1694632288834-17d86b340745?auto=format&fit=crop&w=800&h=600&q=70" alt="Bandelės" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/kepiniai.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Bandelės</span></label><label title="Duona ir batonai"><input type="radio" name="oCover" value="duona" checked><img src="https://images.unsplash.com/photo-1768203633104-cad5a3802958?auto=format&fit=crop&w=800&h=600&q=70" alt="Duona ir batonai" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/kepiniai.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Duona ir batonai</span></label><label title="Mėsos gaminiai"><input type="radio" name="oCover" value="mesa"><img src="https://images.unsplash.com/photo-1792407041690-97759515268b?auto=format&fit=crop&w=800&h=600&q=70" alt="Mėsos gaminiai" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/bakaleja.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Mėsos gaminiai</span></label><label title="Užkandžiai"><input type="radio" name="oCover" value="uzkandziai"><img src="https://images.unsplash.com/photo-1528751014936-863e6e7a319c?auto=format&fit=crop&w=800&h=600&q=70" alt="Užkandžiai" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/kava.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Užkandžiai</span></label><label title="Saldumynai"><input type="radio" name="oCover" value="saldumynai"><img src="https://images.unsplash.com/photo-1534119428213-bd2626145164?auto=format&fit=crop&w=800&h=600&q=70" alt="Saldumynai" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/desertai.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Saldumynai</span></label><label title="Gėlės"><input type="radio" name="oCover" value="geles"><img src="https://images.unsplash.com/photo-1572454591674-2739f30d8c40?auto=format&fit=crop&w=800&h=600&q=70" alt="Gėlės" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/geles.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Gėlės</span></label><label title="Staigmena"><input type="radio" name="oCover" value="kita"><img src="https://images.unsplash.com/photo-1616429368325-d5d7542b0ec3?auto=format&fit=crop&w=800&h=600&q=70" alt="Staigmena" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/kita.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Staigmena</span></label></div></div>
+      <div class="field"><span>Pasirink paveikslėlį</span><div class="covers" role="radiogroup" aria-label="Paveikslėlis"><label title="Submarinai"><input type="radio" name="oCover" value="submarinai"><img src="https://images.unsplash.com/photo-1554433607-66b5efe9d304?auto=format&fit=crop&w=800&h=600&q=70" alt="Submarinai" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/pietus.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Submarinai</span></label><label title="Bandelės"><input type="radio" name="oCover" value="bandeles"><img src="https://images.unsplash.com/photo-1694632288834-17d86b340745?auto=format&fit=crop&w=800&h=600&q=70" alt="Bandelės" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/kepiniai.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Bandelės</span></label><label title="Duona ir batonai"><input type="radio" name="oCover" value="duona" checked><img src="https://images.unsplash.com/photo-1768203633104-cad5a3802958?auto=format&fit=crop&w=800&h=600&q=70" alt="Duona ir batonai" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/kepiniai.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Duona ir batonai</span></label><label title="Mėsos gaminiai"><input type="radio" name="oCover" value="mesa"><img src="https://images.unsplash.com/photo-1792407041690-97759515268b?auto=format&fit=crop&w=800&h=600&q=70" alt="Mėsos gaminiai" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/bakaleja.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Mėsos gaminiai</span></label><label title="Užkandžiai"><input type="radio" name="oCover" value="uzkandziai"><img src="https://images.unsplash.com/photo-1528751014936-863e6e7a319c?auto=format&fit=crop&w=800&h=600&q=70" alt="Užkandžiai" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/kava.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Užkandžiai</span></label><label title="Saldumynai"><input type="radio" name="oCover" value="saldumynai"><img src="https://images.unsplash.com/photo-1534119428213-bd2626145164?auto=format&fit=crop&w=800&h=600&q=70" alt="Saldumynai" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/desertai.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Saldumynai</span></label><label title="Staigmena"><input type="radio" name="oCover" value="kita"><img src="https://images.unsplash.com/photo-1616429368325-d5d7542b0ec3?auto=format&fit=crop&w=800&h=600&q=70" alt="Staigmena" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/kita.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Staigmena</span></label></div></div>
       <details><summary class="linkbtn" style="cursor:pointer">Arba įkelk savo nuotraukas (nebūtina, iki 4)</summary>
         <div class="field" style="margin-top:10px"><div class="ph-grid" id="oPhotos"></div><span style="font-size:13px">Jei įkelsi savų nuotraukų, jos bus rodomos vietoj pasirinkto paveikslėlio.</span></div>
       </details>
@@ -517,13 +517,13 @@
 
       <h2 id="duk">Dažniausiai užduodami klausimai</h2>
       <h3>Pirkėjams</h3>
-      <details><summary>Kas yra Dropis?</summary><p>Dropis yra internetinė platforma, kurioje kepyklos, kavinės, parduotuvės ir gėlių salonai siūlo savo neparduotus produktus pigiau. Pirkėjas rezervuoja maišelį internetu ir atsiima jį įmonėje nurodytu laiku. Dropis produktų negamina, nelaiko ir neparduoda.</p></details>
+      <details><summary>Kas yra Dropis?</summary><p>Dropis yra internetinė platforma, kurioje kepyklos, kavinės, restoranai ir parduotuvės siūlo savo neparduotus produktus pigiau. Pirkėjas rezervuoja maišelį internetu ir atsiima jį įmonėje nurodytu laiku. Dropis produktų negamina, nelaiko ir neparduoda.</p></details>
       <details><summary>Kas atsako už produkto kokybę ir saugą?</summary><p>Įmonė, kuri parduoda produktą. Ji privalo laikytis maisto saugos ir higienos reikalavimų, neparduoti produktų, kurių „tinka vartoti iki“ data jau praėjo, ir pateikti teisingą informaciją. Pirkimo–pardavimo sutartis sudaroma tarp tavęs ir įmonės.</p></details>
       <details><summary>Kas bus maišelyje?</summary><p>Tai staigmena: tikslus turinys priklauso nuo to, kas įmonei liko tą dieną. Pasiūlymo aprašyme įmonė nurodo, kokių produktų gali būti ir kokia apytikslė jų vertė.</p></details>
       <details><summary>Turiu alergiją. Ką daryti?</summary><p>Kadangi maišelio turinys iš anksto nežinomas, prieš atsiimdamas <b>paklausk įmonės darbuotojo apie alergenus</b>. Įmonė privalo suteikti informaciją apie alergenus. Jei produkte gali būti tau netinkamų medžiagų, jo nevartok.</p></details>
       <details><summary>Kaip sumokėti?</summary><p>Šiuo metu mokama vietoje, atsiimant užsakymą, tiesiogiai įmonei. Dropis tavo pinigų nepriima.</p></details>
       <details><summary>Ar galiu atšaukti rezervaciją?</summary><p>Taip, rezervaciją gali atšaukti skiltyje „Mano rezervacijos“, bet tik iki atsiėmimo laiko pradžios. Jei dažnai rezervuoji ir neatsiimi, paskyra gali būti apribota.</p></details>
-      <details><summary>Ar galiu grąžinti produktą?</summary><p>Teisė per 14 dienų atsisakyti internetu sudarytos sutarties netaikoma greitai gendančioms prekėms, pvz., maistui ar gėlėms. Tačiau jei produktas buvo sugedęs ar netinkamas vartoti, tavo, kaip vartotojo, teisės išlieka: kreipkis į įmonę ir reikalauk pakeisti produktą arba grąžinti pinigus.</p></details>
+      <details><summary>Ar galiu grąžinti produktą?</summary><p>Teisė per 14 dienų atsisakyti internetu sudarytos sutarties netaikoma greitai gendančioms prekėms, pvz., maistui. Tačiau jei produktas buvo sugedęs ar netinkamas vartoti, tavo, kaip vartotojo, teisės išlieka: kreipkis į įmonę ir reikalauk pakeisti produktą arba grąžinti pinigus.</p></details>
       <details><summary>Gavau sugadintą produktą. Kur kreiptis?</summary><p>1) Pirmiausia kreipkis į įmonę: geriausia iškart vietoje arba kuo greičiau, su nuotrauka ir užsakymo kodu. 2) Parašyk ir mums [EL. PAŠTAS]: pasirūpinsime, kad įmonė sureaguotų, o pasikartojus skundams galime ją blokuoti. 3) Jei įmonė problemos neišsprendžia, gali kreiptis į Valstybinę vartotojų teisių apsaugos tarnybą (vvtat.lt), o dėl maisto saugos – į Valstybinę maisto ir veterinarijos tarnybą (vmvt.lt).</p></details>
       <details><summary>Kas yra „Atsiimti“ perbraukimas?</summary><p>Tai patvirtinimas, kad gavai užsakymą. Perbrauk tik būdamas įmonėje, darbuotojo akivaizdoje, kai jau turi maišelį rankose.</p></details>
       <details><summary>Kaip veikia kvietimų programa ir loterija?</summary><p>Dalyvauti nemokama. Draugas įskaitomas, kai užsiregistruoja per tavo nuorodą ir atsiima pirmą užsakymą. Prizus (nemokamus maišelius, loterijos prizus) dažniausiai dovanoja įmonės partnerės; jų kiekis per mėnesį ribotas. Loterijos laimėtojas išrenkamas atsitiktinai iš visų tą mėnesį surinktų bilietų. Netikromis paskyromis surinkti draugai neįskaitomi, o tokios paskyros gali būti užblokuotos.</p></details>
@@ -635,7 +635,7 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   const say = (el, text, ok) => { el.textContent = text || ''; el.className = 'msg ' + (ok ? 'ok' : 'bad'); };
   const eur = (n) => n == null ? '' : Number(n).toFixed(2).replace('.', ',') + ' €';
-  const catName = { patiekalai: 'Patiekalai', kepiniai: 'Kepiniai', bakaleja: 'Parduotuvių produktai', saldumynai: 'Saldumynai ir užkandžiai', geles: 'Gėlės', kita: 'Kita', maistas: 'Maistas' };
+  const catName = { patiekalai: 'Patiekalai', kepiniai: 'Kepiniai', bakaleja: 'Parduotuvių produktai', saldumynai: 'Saldumynai ir užkandžiai', kita: 'Kita', maistas: 'Maistas' };
   const toNum = (v) => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : Math.round(n * 100) / 100; };
 
   function when(start, end) {
@@ -777,7 +777,7 @@
   // ---------- Pasiūlymai (visiems) ----------
   const CHIPS = [
     ['', 'Visi', '✨'], ['patiekalai', 'Patiekalai', '🍲'], ['kepiniai', 'Kepiniai', '🥐'], ['bakaleja', 'Parduotuvių produktai', '🛒'],
-    ['saldumynai', 'Saldumynai ir užkandžiai', '🍬'], ['geles', 'Gėlės', '💐'], ['kita', 'Kita', '🎁'],
+    ['saldumynai', 'Saldumynai ir užkandžiai', '🍬'], ['kita', 'Kita', '🎁'],
     ['@dabar', 'Atsiimk dabar', '⏰'], ['@vegan', 'Veganiška', '🌱'], ['@veg', 'Vegetariška', '🥗'],
     ['@herojai', 'Vietiniai herojai', '⭐'], ['@ypatingi', 'Ypatingi pasiūlymai', '🔥']
   ];
@@ -1101,7 +1101,7 @@
   // ---------- Pardavėjo pasiūlymai ----------
   let requireComp = true;
   let pending = [];
-  const catCover = { patiekalai: 'submarinai', kepiniai: 'duona', bakaleja: 'kita', saldumynai: 'saldumynai', geles: 'geles', kita: 'kita' };
+  const catCover = { patiekalai: 'submarinai', kepiniai: 'duona', bakaleja: 'kita', saldumynai: 'saldumynai', kita: 'kita' };
   $('oCat').addEventListener('change', () => {
     const r = document.querySelector(`input[name="oCover"][value="${catCover[$('oCat').value]}"]`); if (r) r.checked = true;
   });
@@ -1176,7 +1176,7 @@
     $('offerForm').querySelector('button[type="submit"]').disabled = !(okBiz && okComp);
     const noFood = requireComp && profile && profile.sells_food === false;
     ['patiekalai', 'kepiniai', 'bakaleja', 'saldumynai'].forEach(v => { $('oCat').querySelector(`option[value="${v}"]`).disabled = noFood; });
-    if (noFood && !['geles', 'kita'].includes($('oCat').value)) $('oCat').value = 'geles';
+    if (noFood && $('oCat').value !== 'kita') $('oCat').value = 'kita';
     if (!$('oDate').value || $('oDate').value < todayStr(0)) setPickDay(new Date().getHours() >= 22 ? 1 : 0); else pickPreview();
     const box = $('sellerOffers');
     const { data, error } = await db.from('offers').select('*').eq('seller_id', user.id).order('pickup_start', { ascending: false }).limit(50);
@@ -1474,7 +1474,7 @@
       toast('Nuoroda nukopijuota!', 2500);
     };
     if ($('refShare')) $('refShare').onclick = async () => {
-      const text = 'Prisijunk prie Dropis ir pirk maistą bei gėles iki 70 % pigiau! 🥐💐';
+      const text = 'Prisijunk prie Dropis ir pirk skanų maistą bent perpus pigiau! 🥐🍲';
       if (navigator.share) { try { await navigator.share({ title: 'Dropis', text, url: link }); } catch (e) {} }
       else { try { await navigator.clipboard.writeText(text + ' ' + link); } catch (e) {} toast('Nuoroda nukopijuota – įklijuok draugui!', 3000); }
     };
