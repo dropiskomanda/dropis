@@ -54,6 +54,14 @@
   .btn.ghost { background:#fff; color:var(--text); border:1px solid var(--line); }
   .btn.small { min-height:40px; padding:0 14px; font-size:14px; }
   .btn.danger { background:#fff; color:var(--err); border:1px solid #F1C9C9; }
+  .acclist { display:flex; flex-direction:column; gap:8px; }
+  .accbtn { display:flex; align-items:center; gap:12px; width:100%; border:2px solid var(--line); background:#fff; border-radius:14px; padding:12px 14px; cursor:pointer; font:600 16px Inter, sans-serif; text-align:left; color:var(--text); }
+  .accbtn:hover { border-color:var(--green); background:var(--green-l); }
+  .accbtn .av { width:40px; height:40px; border-radius:50%; background:var(--green); color:#04210F; display:flex; align-items:center; justify-content:center; font-weight:800; flex:none; overflow:hidden; }
+  .accbtn .av img { width:100%; height:100%; object-fit:cover; }
+  .accbtn .sub { display:block; font-size:13px; font-weight:500; color:var(--muted); }
+  .accrow { display:flex; gap:6px; align-items:stretch; }
+  .accrow .x { border:0; background:none; color:var(--muted); font-size:20px; cursor:pointer; padding:0 8px; }
   .linkbtn { background:none; border:0; color:var(--green-d); font:600 14px Inter, sans-serif; cursor:pointer; padding:0; text-decoration:underline; }
   .hero { padding:56px 0; display:grid; gap:40px; grid-template-columns:1.2fr 1fr; align-items:center; }
   .pill { display:inline-block; background:var(--green-l); color:var(--green-d); border-radius:999px; padding:6px 14px; font-size:14px; font-weight:600; }
@@ -394,6 +402,7 @@
         <div class="msg" id="signupMsg" role="status"></div>
       </form>
 
+      <div id="accQuick" class="hidden" style="margin-bottom:16px"></div>
       <form id="loginForm" class="hidden" method="post" action="#" autocomplete="on" novalidate style="display:flex;flex-direction:column;gap:14px">
         <div class="field"><label for="liEmail">El. paštas</label><input id="liEmail" name="username" type="email" autocomplete="username" inputmode="email"></div>
         <div class="field"><label for="liPass">Slaptažodis</label><input id="liPass" name="password" type="password" autocomplete="current-password"></div>
@@ -779,8 +788,12 @@
     if (profile && profile.is_admin) links.push(['#admin', '⚙️ Valdymo skydas']);
     const cur = (location.hash === '#pasiulymai' || !location.hash) ? '#' : location.hash;
     $('nav').innerHTML = links.map(([h, t]) => `<a href="${h}" class="${h === cur ? 'on' : ''}">${t}</a>`).join('') +
-      (user ? `<button type="button" class="bell" id="bellBtn" aria-label="Pranešimai">🔔<span class="cnt hidden" id="bellCnt"></span></button><button type="button" id="logoutBtn">Atsijungti</button>` : '');
-    if (user) { $('logoutBtn').onclick = async () => { await db.auth.signOut(); location.hash = '#'; }; $('bellBtn').onclick = openNotifs; refreshBell(); }
+      (user ? `<button type="button" class="bell" id="bellBtn" aria-label="Pranešimai">🔔<span class="cnt hidden" id="bellCnt"></span></button><button type="button" id="switchBtn" title="Perjungti paskyrą">🔄 Paskyra</button><button type="button" id="logoutBtn">Atsijungti</button>` : '');
+    if (user) {
+      $('logoutBtn').onclick = async () => { forgetAccount(user.id); await db.auth.signOut(); location.hash = '#'; };
+      $('switchBtn').onclick = () => { location.hash = '#registracija?kita'; };
+      $('bellBtn').onclick = openNotifs; refreshBell();
+    }
   }
 
   const views = ['home', 'pasiulymas', 'registracija', 'rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis', 'taisykles', 'admin'];
@@ -793,11 +806,11 @@
     if (!views.includes(v)) v = 'home';
     if (['rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis', 'admin'].includes(v) && !user) v = 'registracija';
     if (v === 'admin' && user && !(profile && profile.is_admin)) v = 'home';
-    if (v === 'registracija' && user) v = profile && profile.role === 'pardavejas' ? 'pardavimas' : 'home';
+    if (v === 'registracija' && user && q !== 'kita') v = profile && profile.role === 'pardavejas' ? 'pardavimas' : 'home';
     views.forEach(x => $('v-' + x).classList.toggle('hidden', x !== v));
     renderNav();
     window.scrollTo(0, 0);
-    if (v === 'registracija') showTab(q === 'prisijungti');
+    if (v === 'registracija') showTab(q === 'prisijungti' || q === 'kita' || (!q && getAccs().length > 0));
     if (v === 'home') { $('guestInfo').classList.toggle('hidden', !!user); loadOffers(); }
     if (v === 'pasiulymas') loadOfferPage(Number(new URLSearchParams(q || '').get('id')));
     if (v === 'rezervacijos') loadMyRes();
@@ -817,6 +830,39 @@
   }));
 
   // ---------- Registracija / prisijungimas ----------
+  // ---------- Paskyros šiame įrenginyje (prisijungimas vienu paspaudimu) ----------
+  const ACC_KEY = 'dropis_paskyros';
+  function getAccs() { try { return JSON.parse(localStorage.getItem(ACC_KEY) || '[]'); } catch (e) { return []; } }
+  function setAccs(a) { try { localStorage.setItem(ACC_KEY, JSON.stringify(a.slice(0, 6))); } catch (e) {} }
+  function forgetAccount(id) { setAccs(getAccs().filter(a => a.id !== id)); }
+  function rememberAccount(session) {
+    if (!session || !profile || !remember()) return;
+    const a = getAccs().filter(x => x.id !== session.user.id);
+    a.unshift({ id: session.user.id, rt: session.refresh_token, email: session.user.email, role: profile.role,
+      label: profile.role === 'pardavejas' ? (profile.business || session.user.email) : (profile.nickname || profile.first_name || session.user.email),
+      avatar: profile.avatar_url || null });
+    setAccs(a);
+  }
+  function renderAccQuick(login) {
+    const box = $('accQuick');
+    const accs = getAccs().filter(a => !user || a.id !== user.id);
+    box.classList.toggle('hidden', !login || !accs.length);
+    if (!login || !accs.length) return;
+    box.innerHTML = `<b style="display:block;margin-bottom:8px">Prisijungti vienu paspaudimu</b><div class="acclist">${accs.map(a => `<div class="accrow">
+      <button type="button" class="accbtn" data-acc="${esc(a.id)}"><span class="av">${a.avatar ? `<img src="${esc(a.avatar)}" alt="">` : esc((a.label || '?').slice(0, 1).toUpperCase())}</span><span>${esc(a.label)}<span class="sub">${a.role === 'pardavejas' ? '🏪 Įmonė' : '🛍️ Pirkėjas'} · ${esc(a.email || '')}</span></span></button>
+      <button type="button" class="x" data-acc-x="${esc(a.id)}" aria-label="Pamiršti šią paskyrą" title="Pamiršti šiame įrenginyje">×</button></div>`).join('')}</div>
+      <div class="muted" style="font-size:13px;margin-top:8px">Arba prisijunk kita paskyra žemiau.</div>`;
+    box.querySelectorAll('[data-acc]').forEach(b => b.onclick = async () => {
+      const a = getAccs().find(x => x.id === b.dataset.acc); if (!a) return;
+      b.disabled = true; say($('loginMsg'), 'Jungiamasi…', true);
+      const { error } = await db.auth.refreshSession({ refresh_token: a.rt });
+      if (error) { forgetAccount(a.id); renderAccQuick(true); $('liEmail').value = a.email || ''; $('liPass').focus(); return say($('loginMsg'), 'Šios paskyros prisijungimas pasibaigė. Įvesk slaptažodį dar kartą.'); }
+      say($('loginMsg'), '');
+      location.hash = '#';
+    });
+    box.querySelectorAll('[data-acc-x]').forEach(b => b.onclick = () => { forgetAccount(b.dataset.accX); renderAccQuick(true); });
+  }
+
   function getRef() { try { return localStorage.getItem('dropis_ref'); } catch (e) { return null; } }
   function showTab(login) {
     const rf = getRef(); $('refBanner').classList.toggle('hidden', !rf);
@@ -826,6 +872,7 @@
     $('newPassForm').classList.add('hidden');
     $('tabSignup').classList.toggle('on', !login);
     $('tabLogin').classList.toggle('on', login);
+    renderAccQuick(login);
     if (login && !$('liEmail').value && window.PasswordCredential && navigator.credentials) {
       navigator.credentials.get({ password: true, mediation: 'optional' }).then(c => {
         if (c && c.id && c.password && !$('liEmail').value) { $('liEmail').value = c.id; $('liPass').value = c.password; say($('loginMsg'), '🔑 Užpildyta iš išsaugotų prisijungimų – spausk „Prisijungti“.', true); }
@@ -2222,6 +2269,7 @@
     } catch (_) {}
     const { error } = await db.rpc('delete_my_account');
     if (error) return say(msg, 'Nepavyko ištrinti paskyros. Pabandyk dar kartą.');
+    forgetAccount(user.id);
     await db.auth.signOut();
     $('delPass').value = ''; $('delForm').classList.add('hidden');
     location.hash = '#';
@@ -2269,6 +2317,7 @@
     }
     setTimeout(async () => {
       await loadProfile();
+      if (session && ['SIGNED_IN', 'TOKEN_REFRESHED', 'INITIAL_SESSION', 'USER_UPDATED'].includes(event)) rememberAccount(session);
       applyRef();
       if (event === 'SIGNED_IN' && location.hash.startsWith('#registracija')) location.hash = '#';
       route();
