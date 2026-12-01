@@ -228,14 +228,14 @@
     <section class="block">
       <div class="hero" style="padding:0">
         <div>
-          <h2>Pardavėjams</h2>
+          <h2>Įmonėms</h2>
           <p class="lead">Neparduoti produktai virsta pajamomis, o ne atliekomis. Įkeli, kiek maišelių turi ir kada juos atsiimti, o pirkėjai rezervuoja patys.</p>
-          <a class="btn" href="#registracija" data-role="pardavejas">Susikurti pardavėjo paskyrą</a>
+          <a class="btn" href="#registracija" data-role="pardavejas">Susikurti įmonės paskyrą</a>
         </div>
         <div class="list">
           <div class="card">Parduok tai, ką kitaip tektų išmesti</div>
           <div class="card">Darbuotojams nereikia nei telefono, nei skenerio</div>
-          <div class="card">Pirmieji pardavėjai prisijungia nemokamai</div>
+          <div class="card">Pirmosios įmonės prisijungia nemokamai</div>
         </div>
       </div>
     </section>
@@ -259,7 +259,7 @@
       <form id="signupForm" novalidate style="display:flex;flex-direction:column;gap:14px">
         <div class="roles" role="radiogroup" aria-label="Paskyros tipas">
           <label><input type="radio" name="role" value="pirkejas" checked><span><b>Pirkėjas</b><small>Rezervuoju ir atsiimu</small></span></label>
-          <label><input type="radio" name="role" value="pardavejas"><span><b>Pardavėjas</b><small>Parduodu savo likučius</small></span></label>
+          <label><input type="radio" name="role" value="pardavejas"><span><b>Įmonė</b><small>Parduodu savo likučius</small></span></label>
         </div>
         <div class="cols2">
           <div class="field"><label for="suFirst">Vardas (niekam nerodomas)</label><input id="suFirst" maxlength="60" autocomplete="given-name"></div>
@@ -373,7 +373,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <h2 style="margin:0">Įmonės rekvizitai</h2><span class="badge" id="compStatus"></span>
       </div>
-      <p class="muted" style="margin:0">Pagal ES ir Lietuvos teisės aktus pardavėjus privalome identifikuoti, o maisto tvarkytojai turi būti registruoti VMVT. Kiekvieną pardavėją patikriname pagal Registrų centro ir VMVT duomenis. Pasiūlymus skelbti galėsi, kai rekvizitai bus patvirtinti. Pirkėjams prie pasiūlymų rodomas tik juridinis pavadinimas ir įmonės kodas.</p>
+      <p class="muted" style="margin:0">Pagal ES ir Lietuvos teisės aktus įmones privalome identifikuoti, o maisto tvarkytojai turi būti registruoti VMVT. Kiekvieną įmonę patikriname pagal Registrų centro ir VMVT duomenis. Pasiūlymus skelbti galėsi, kai rekvizitai bus patvirtinti. Pirkėjams prie pasiūlymų rodomas tik juridinis pavadinimas ir įmonės kodas.</p>
       <div class="field" id="compNoteBox" style="display:none"><div class="card" style="border-color:#F1C9C9;background:#FFF5F5" id="compNote"></div></div>
       <div class="cols2">
         <div class="field"><label for="cForm">Veiklos forma</label>
@@ -390,7 +390,7 @@
       </div>
       <label class="consent"><input type="checkbox" id="cFood" checked> <span>Prekiausiu maistu (kepiniais, patiekalais, produktais)</span></label>
       <div class="field" id="cVmvtBox"><label for="cVmvt">VMVT maisto tvarkymo subjekto registracijos arba patvirtinimo nr.</label><input id="cVmvt" maxlength="40" placeholder="pvz., LT 12-34-56 arba registracijos Nr."></div>
-      <label class="consent"><input type="checkbox" id="cTrue"> <span>Patvirtinu, kad pateikti duomenys teisingi, sutinku su Dropis pardavėjų taisyklėmis, siūlysiu tik saugius ir ES bei Lietuvos teisės aktus atitinkančius produktus ir laikysiuosi maisto saugos reikalavimų. Žinau, kad už melagingus duomenis paskyra bus užblokuota.</span></label>
+      <label class="consent"><input type="checkbox" id="cTrue"> <span>Patvirtinu, kad pateikti duomenys teisingi, sutinku su Dropis įmonių taisyklėmis, siūlysiu tik saugius ir ES bei Lietuvos teisės aktus atitinkančius produktus ir laikysiuosi maisto saugos reikalavimų. Žinau, kad už melagingus duomenis paskyra bus užblokuota.</span></label>
       <button class="btn" type="submit" style="align-self:flex-start">Pateikti patikrinimui</button>
       <div class="msg" id="compMsg" role="status"></div>
     </form>
@@ -738,7 +738,7 @@
     if (!selChip && !timeFilter && data.length) {
       const sec = [
         ['⏰ Atsiimk dabar', 'Atsiėmimas vyksta dabar arba prasidės per valandą', data.filter(isNow)],
-        ['⭐ Vietiniai herojai', 'Pardavėjai, išgelbėję daugiausia maisto per mėnesį', data.filter(o => heroes.has(o.seller_id))],
+        ['⭐ Vietiniai herojai', 'Įmonės, išgelbėjusios daugiausia maisto per mėnesį', data.filter(o => heroes.has(o.seller_id))],
         ['🔥 Ypatingi pasiūlymai', 'Didžiausios nuolaidos ir išskirti partneriai', data.filter(isSpecial)]
       ].filter(x => x[2].length);
       rows.innerHTML = sec.map(([t, d, arr]) => `<section class="rowsec"><h2>${t}</h2><p class="muted">${d}</p><div class="hrow">${arr.map(o => offerCard(o, mine)).join('')}</div></section>`).join('');
@@ -796,7 +796,7 @@
         <div class="card" style="display:flex;flex-direction:column;gap:8px">
           <div class="kv"><span>Atsiėmimas</span><span style="font-weight:700">${esc(when(o.pickup_start, o.pickup_end))}</span></div>
           ${o.address ? `<div class="kv"><span>Adresas</span><span>${esc(o.address)}${o.city ? ', ' + esc(o.city) : ''}</span></div>` : ''}
-          ${o.seller_legal_name ? `<div class="muted" style="font-size:13px">Pardavėjas: ${esc(o.seller_legal_name)}${o.seller_company_code ? ', įm. k. ' + esc(o.seller_company_code) : ''}</div>` : ''}
+          ${o.seller_legal_name ? `<div class="muted" style="font-size:13px">Įmonė: ${esc(o.seller_legal_name)}${o.seller_company_code ? ', įm. k. ' + esc(o.seller_company_code) : ''}</div>` : ''}
           ${o.lat != null ? '<div id="offerMap" aria-label="Atsiėmimo vieta žemėlapyje"></div>' : ''}
         </div>
       </div></div>`;
@@ -847,7 +847,7 @@
           <p class="muted" style="margin:0;font-size:13px">Perbrauk tik būdamas vietoje, darbuotojo akivaizdoje.</p>
           <button class="btn danger small" data-cancel="${r.id}" style="align-self:flex-start">Atšaukti rezervaciją</button>` : ''}
         ${r.status === 'atsiimta' && r.picked_up_at ? `<div class="muted">Atsiimta ${new Date(r.picked_up_at).toLocaleString('lt-LT')}</div>` : ''}
-        ${r.status === 'atsiimta' ? `<div><b style="font-size:14px">${rated[r.id] ? 'Tavo įvertinimas' : 'Įvertink pardavėją'}</b><div class="rate" data-rate="${r.id}">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" class="${(rated[r.id] || 0) >= n ? 'on' : ''}" aria-label="${n} žvaigždutės">★</button>`).join('')}</div></div>` : ''}
+        ${r.status === 'atsiimta' ? `<div><b style="font-size:14px">${rated[r.id] ? 'Tavo įvertinimas' : 'Įvertink įmonę'}</b><div class="rate" data-rate="${r.id}">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" class="${(rated[r.id] || 0) >= n ? 'on' : ''}" aria-label="${n} žvaigždutės">★</button>`).join('')}</div></div>` : ''}
         <div class="msg" id="mr-${r.id}"></div></div>`;
     }).join('');
     list.querySelectorAll('[data-swipe]').forEach(setupSwipe);
@@ -1185,7 +1185,7 @@
     $('pName').textContent = profile.nickname ? '@' + profile.nickname : 'Nusistatyk slapyvardį';
     $('pNick').textContent = full ? full + ' · matoma tik tau' : 'Įrašyk vardą ir pavardę žemiau';
     $('pEmail').textContent = user.email;
-    $('pRole').textContent = profile.role === 'pardavejas' ? 'Pardavėjas' : 'Pirkėjas';
+    $('pRole').textContent = profile.role === 'pardavejas' ? 'Įmonė' : 'Pirkėjas';
     $('pAvatar').innerHTML = profile.avatar_url ? `<img src="${esc(profile.avatar_url)}" alt="Profilio nuotrauka">` : esc(initials());
   }
   const stat = (val, label, green) => `<div class="stat"><b class="${green ? 'g' : ''}">${val}</b><span>${label}</span></div>`;
