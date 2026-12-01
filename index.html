@@ -1250,7 +1250,7 @@
     const own = user && user.id === b.id;
     const name = b.business || 'Įmonė';
     const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
-    const since = new Date(b.since).toLocaleDateString('lt-LT', { year: 'numeric', month: 'long' });
+    const since = new Date(b.since).toLocaleDateString('lt-LT', { year: 'numeric', month: 'long', day: 'numeric' });
     document.title = name + ' – Dropis';
     box.innerHTML = `<div style="display:flex;flex-direction:column;gap:20px">
       <div class="bizhead">
@@ -1273,7 +1273,7 @@
           <h3 style="font-size:17px;margin:0">🕒 Darbo laikas</h3>
           <div class="muted" style="white-space:pre-line">${b.hours ? esc(b.hours) : 'Įmonė darbo laiko nenurodė.'}</div>
           ${b.phone ? `<div class="kv"><span>Telefonas</span><a href="tel:${esc(b.phone.replace(/\s/g, ''))}">${esc(b.phone)}</a></div>` : ''}
-          <div class="muted" style="font-size:13px">Pardavėjas: <b>${esc(b.company_name || name)}</b>${b.company_code ? ', įm. k. ' + esc(b.company_code) : ''}. Dropis nuo ${since}.</div>
+          <div class="muted" style="font-size:13px">Pardavėjas: <b>${esc(b.company_name || name)}</b>${b.company_code ? ', įm. k. ' + esc(b.company_code) : ''}. Dropis prisijungė ${since}.</div>
         </div>
         ${b.lat != null ? '<div id="bizMap" aria-label="Įmonės vieta žemėlapyje"></div>' : '<div></div>'}
       </div>
