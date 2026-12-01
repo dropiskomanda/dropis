@@ -731,6 +731,16 @@
 <script>
   const SUPABASE_URL = 'https://vcsdbmewuqiatjppzmlp.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_-NEwUKDDd6WQhd-LvtG1Bw_V9Ag5-WV';
+  // Slaptažodžio atkūrimas: nuoroda iš laiško atsidaro su type=recovery
+  let recoveryMode = /type=recovery/.test(location.hash + location.search);
+  const linkError = /error_code=otp_expired|error=access_denied/.test(location.hash + location.search);
+  function showRecovery() {
+    views.forEach(x => $('v-' + x).classList.toggle('hidden', x !== 'registracija'));
+    $('signupForm').classList.add('hidden'); $('loginForm').classList.add('hidden'); $('accQuick').classList.add('hidden');
+    $('newPassForm').classList.remove('hidden');
+    $('tabSignup').classList.remove('on'); $('tabLogin').classList.add('on');
+    if (location.hash !== '#naujas-slaptazodis') history.replaceState(null, '', location.pathname + '#naujas-slaptazodis');
+  }
   // „Prisiminti mane“: pažymėjus – prisijungimas išsaugomas ilgam (localStorage), nepažymėjus – tik iki naršyklės uždarymo (sessionStorage)
   const remember = () => { try { return localStorage.getItem('dropis_remember') !== '0'; } catch (e) { return true; } };
   const authStore = {
@@ -797,6 +807,7 @@
 
   const views = ['home', 'pasiulymas', 'registracija', 'rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis', 'taisykles', 'admin'];
   function route() {
+    if (recoveryMode) { showRecovery(); return; }
     const [h, q] = location.hash.replace('#', '').split('?');
     let v = h || 'home';
     if (v === 'pasiulymai') v = 'home';
@@ -933,8 +944,9 @@
     if (password.length < 8) return say(msg, 'Slaptažodis turi būti bent 8 simbolių.');
     const { error } = await db.auth.updateUser({ password });
     if (error) return say(msg, translate(error));
-    say(msg, 'Slaptažodis pakeistas!', true);
-    setTimeout(() => { location.hash = '#'; route(); }, 1200);
+    say(msg, '✅ Slaptažodis pakeistas! Tu prisijungęs.', true);
+    recoveryMode = false;
+    setTimeout(() => { $('newPassForm').classList.add('hidden'); location.hash = '#'; route(); }, 1500);
   });
 
   // ---------- Pasiūlymai (visiems) ----------
@@ -2307,19 +2319,14 @@
   // ---------- Prisijungimo būsena ----------
   db.auth.onAuthStateChange((event, session) => {
     user = session ? session.user : null;
-    if (event === 'PASSWORD_RECOVERY') {
-      setTimeout(() => {
-        views.forEach(x => $('v-' + x).classList.toggle('hidden', x !== 'registracija'));
-        $('signupForm').classList.add('hidden'); $('loginForm').classList.add('hidden'); $('newPassForm').classList.remove('hidden');
-      }, 0);
-      return;
-    }
+    if (event === 'PASSWORD_RECOVERY') { recoveryMode = true; setTimeout(showRecovery, 0); return; }
     setTimeout(async () => {
       await loadProfile();
       if (session && ['SIGNED_IN', 'TOKEN_REFRESHED', 'INITIAL_SESSION', 'USER_UPDATED'].includes(event)) rememberAccount(session);
       applyRef();
-      if (event === 'SIGNED_IN' && location.hash.startsWith('#registracija')) location.hash = '#';
+      if (!recoveryMode && event === 'SIGNED_IN' && location.hash.startsWith('#registracija')) location.hash = '#';
       route();
+      if (linkError && !recoveryMode && !user) { location.hash = '#registracija?prisijungti'; setTimeout(() => say($('loginMsg'), 'Nuoroda nebegalioja arba jau panaudota. Paspausk „Pamiršai slaptažodį?“ ir gausi naują laišką.'), 50); }
     }, 0);
   });
 </script>
