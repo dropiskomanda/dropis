@@ -62,6 +62,12 @@
   .accbtn .sub { display:block; font-size:13px; font-weight:500; color:var(--muted); }
   .accrow { display:flex; gap:6px; align-items:stretch; }
   .accrow .x { border:0; background:none; color:var(--muted); font-size:20px; cursor:pointer; padding:0 8px; }
+  .pwbox { margin-top:6px; }
+  .pwbar { height:6px; border-radius:99px; background:#E5E7EB; overflow:hidden; }
+  .pwbar i { display:block; height:100%; width:0; border-radius:99px; transition:width .2s, background .2s; }
+  .pwrules { list-style:none; padding:0; margin:8px 0 0; display:grid; grid-template-columns:1fr 1fr; gap:4px 12px; font-size:13px; color:var(--muted); }
+  .pwrules li.ok { color:#15803D; font-weight:600; }
+  @media (max-width:480px) { .pwrules { grid-template-columns:1fr; } }
   .linkbtn { background:none; border:0; color:var(--green-d); font:600 14px Inter, sans-serif; cursor:pointer; padding:0; text-decoration:underline; }
   .hero { padding:56px 0; display:grid; gap:40px; grid-template-columns:1.2fr 1fr; align-items:center; }
   .pill { display:inline-block; background:var(--green-l); color:var(--green-d); border-radius:999px; padding:6px 14px; font-size:14px; font-weight:600; }
@@ -392,7 +398,7 @@
         </div>
         <div class="field"><label for="suNick">Slapyvardis (rodomas viešai)</label><input id="suNick" maxlength="20" placeholder="pvz., taupuole_vilte"></div>
         <div class="field"><label for="suEmail">El. paštas (niekam nerodomas)</label><input id="suEmail" name="username" type="email" autocomplete="username" inputmode="email" placeholder="tavo@pastas.lt"></div>
-        <div class="field"><label for="suPass">Slaptažodis (bent 8 simboliai)</label><input id="suPass" name="new-password" type="password" autocomplete="new-password"></div>
+        <div class="field"><label for="suPass">Slaptažodis</label><input id="suPass" name="new-password" type="password" autocomplete="new-password"><div class="pwbox" id="suPassBox" aria-live="polite"><div class="pwbar"><i id="suPassBar"></i></div><ul class="pwrules" id="suPassRules"></ul></div></div>
         <div class="field"><label for="suCity">Miestas</label>
           <select id="suCity"><option>Vilnius</option><option>Kaunas</option><option>Klaipėda</option><option>Šiauliai</option><option>Panevėžys</option><option>Kitas</option></select>
         </div>
@@ -414,7 +420,7 @@
 
       <form id="newPassForm" class="hidden" novalidate style="display:flex;flex-direction:column;gap:14px">
         <h3>Naujas slaptažodis</h3>
-        <div class="field"><label for="newPass">Naujas slaptažodis (bent 8 simboliai)</label><input id="newPass" type="password" autocomplete="new-password"></div>
+        <div class="field"><label for="newPass">Naujas slaptažodis</label><input id="newPass" type="password" autocomplete="new-password"><div class="pwbox" id="newPassBox" aria-live="polite"><div class="pwbar"><i id="newPassBar"></i></div><ul class="pwrules" id="newPassRules"></ul></div></div>
         <button class="btn" type="submit">Išsaugoti</button>
         <div class="msg" id="newPassMsg" role="status"></div>
       </form>
@@ -840,6 +846,34 @@
   }));
 
   // ---------- Registracija / prisijungimas ----------
+  // ---------- Stiprus slaptažodis ----------
+  const WEAK_PW = ['12345678','123456789','1234567890','password','slaptazodis','qwertyui','qwerty123','11111111','00000000','87654321','abcd1234','password1','iloveyou','dropis123','labas123','lietuva1','12341234','asdfghjk','zxcvbnm1','aaaaaaaa'];
+  function pwRules(pw) {
+    return [
+      ['Bent 8 simboliai', pw.length >= 8],
+      ['Didžioji raidė (A–Z)', /[A-ZĄČĘĖĮŠŲŪŽ]/.test(pw)],
+      ['Mažoji raidė (a–z)', /[a-ząčęėįšųūž]/.test(pw)],
+      ['Skaičius (0–9)', /\d/.test(pw)],
+      ['Simbolis (!?#@…)', /[^A-Za-z0-9ĄČĘĖĮŠŲŪŽąčęėįšųūž]/.test(pw)],
+      ['Ne per daug paprastas', pw.length > 0 && !WEAK_PW.includes(pw.toLowerCase()) && !/^(.)\1+$/.test(pw)]
+    ];
+  }
+  function pwError(pw) {
+    const need = pwRules(pw).filter((x, i) => i !== 4 && !x[1]);
+    return need.length ? 'Slaptažodis per silpnas. Reikia: ' + need.map(x => x[0]).join(', ') + '.' : '';
+  }
+  function bindPw(id) {
+    const upd = () => {
+      const pw = $(id).value, r = pwRules(pw), score = r.filter(x => x[1]).length;
+      $(id + 'Rules').innerHTML = r.map(([t, ok]) => `<li class="${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${t}${t.startsWith('Simbolis') ? ' – rekomenduojama' : ''}</li>`).join('');
+      const pct = pw ? Math.round(score / r.length * 100) : 0;
+      const col = score <= 3 ? '#EF4444' : score <= 5 ? '#F59E0B' : '#22C55E';
+      $(id + 'Bar').style.width = pct + '%'; $(id + 'Bar').style.background = col;
+    };
+    $(id).addEventListener('input', upd); upd();
+  }
+  bindPw('suPass'); bindPw('newPass');
+
   // ---------- Paskyros šiame įrenginyje (prisijungimas vienu paspaudimu) ----------
   const ACC_KEY = 'dropis_paskyros';
   function getAccs() { try { return JSON.parse(localStorage.getItem(ACC_KEY) || '[]'); } catch (e) { return []; } }
@@ -900,7 +934,7 @@
     const email = $('suEmail').value.trim(), password = $('suPass').value;
     const role = document.querySelector('input[name="role"]:checked').value;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say(msg, 'Įrašyk teisingą el. paštą.');
-    if (password.length < 8) return say(msg, 'Slaptažodis turi būti bent 8 simbolių.');
+    { const pe = pwError(password); if (pe) return say(msg, pe); }
     const first = $('suFirst').value.trim(), last = $('suLast').value.trim(), nick = $('suNick').value.trim();
     if (!first || !last) return say(msg, 'Įrašyk vardą ir pavardę.');
     if (!/^[A-Za-z0-9_.ĄČĘĖĮŠŲŪŽąčęėįšųūž-]{3,20}$/.test(nick)) return say(msg, 'Slapyvardis: 3–20 simbolių, be tarpų (raidės, skaičiai, _ . -).');
@@ -941,7 +975,7 @@
   $('newPassForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const msg = $('newPassMsg'), password = $('newPass').value;
-    if (password.length < 8) return say(msg, 'Slaptažodis turi būti bent 8 simbolių.');
+    { const pe = pwError(password); if (pe) return say(msg, pe); }
     const { error } = await db.auth.updateUser({ password });
     if (error) return say(msg, translate(error));
     say(msg, '✅ Slaptažodis pakeistas! Tu prisijungęs.', true);
