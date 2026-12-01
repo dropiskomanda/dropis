@@ -551,6 +551,7 @@
       </div>
       <div style="margin-bottom:24px">
         <h3 style="margin-bottom:12px">❤️ Mėgstamos įmonės</h3>
+        <label class="consent" style="font-size:15px;color:var(--text);margin-bottom:10px"><input type="checkbox" id="pFavMail"> ✉️ Siųsti el. laišką, kai mėgstama įmonė įkelia naują pasiūlymą</label>
         <div class="list" id="pFavs"></div>
       </div>
       <div style="margin-bottom:24px">
@@ -1742,6 +1743,7 @@
       renderLoyalty();
       renderReferral();
       renderFavs();
+      $('pFavMail').checked = profile.email_favorites !== false;
       const { data: subs } = await db.from('subscriptions').select('*').eq('buyer_id', user.id).order('created_at');
       const dn = ['', 'Pr', 'An', 'Tr', 'Kt', 'Pn', 'Š', 'S'];
       $('pSubs').innerHTML = (subs && subs.length) ? subs.map(x => `<div class="res" style="flex-direction:row;justify-content:space-between;align-items:center"><div><b>${esc(x.business_name || 'Įmonė')}</b><div class="muted" style="font-size:14px">${x.weekdays.slice().sort().map(d => dn[d]).join(', ')}</div></div><button class="btn ghost small" data-unsub="${x.id}">Išjungti</button></div>`).join('')
@@ -1787,6 +1789,12 @@
     }).join('');
   }
 
+  $('pFavMail').onchange = async () => {
+    const v = $('pFavMail').checked;
+    const { error } = await db.from('profiles').update({ email_favorites: v }).eq('id', user.id);
+    if (error) { $('pFavMail').checked = !v; toast('Nepavyko išsaugoti', 2500); return; }
+    profile.email_favorites = v; toast(v ? '✉️ Laiškai apie mėgstamas įmones įjungti' : 'Laiškai apie mėgstamas įmones išjungti', 2500);
+  };
   async function renderFavs() {
     const { data } = await db.from('favorites').select('seller_id, business_name').eq('buyer_id', user.id).order('created_at', { ascending: false });
     favs = new Set((data || []).map(f => f.seller_id));
