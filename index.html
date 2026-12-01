@@ -9,14 +9,14 @@
 <meta property="og:site_name" content="Dropis">
 <meta property="og:locale" content="lt_LT">
 <meta property="og:url" content="https://dropis.vercel.app/">
-<meta property="og:title" content="Dropis – skanus maistas bent perpus pigiau">
-<meta property="og:description" content="Kepyklų, kavinių ir parduotuvių skanumynai, kurie kitaip būtų išmesti. Rezervuok internetu, atsiimk pakeliui ir sutaupyk.">
+<meta property="og:title" content="Dropis – neišparduotas maistas perpus pigiau">
+<meta property="og:description" content="Kepyklos, kavinės ir parduotuvės vakare parduoda tai, ko neišpardavė. Rezervuok internetu, atsiimk pakeliui ir sutaupyk – maistas nebus išmestas.">
 <meta property="og:image" content="https://dropis.vercel.app/img/og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Dropis – skanus maistas bent perpus pigiau">
+<meta property="og:image:alt" content="Dropis – neišparduotas maistas perpus pigiau">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Dropis – skanus maistas bent perpus pigiau">
+<meta name="twitter:title" content="Dropis – neišparduotas maistas perpus pigiau">
 <meta name="twitter:description" content="Kepyklų, kavinių ir parduotuvių skanumynai, kurie kitaip būtų išmesti. Rezervuok, atsiimk ir sutaupyk.">
 <meta name="twitter:image" content="https://dropis.vercel.app/img/og.png?v=2">
 <meta name="theme-color" content="#22C55E">
@@ -1754,7 +1754,7 @@
       toast('Nuoroda nukopijuota!', 2500);
     };
     if ($('refShare')) $('refShare').onclick = async () => {
-      const text = 'Prisijunk prie Dropis ir pirk skanų maistą bent perpus pigiau! 🥐🍲';
+      const text = 'Prisijunk prie Dropis ir pirk kepyklų, kavinių ir parduotuvių neišparduotą maistą perpus pigiau! 🥐🍲';
       if (navigator.share) { try { await navigator.share({ title: 'Dropis', text, url: link }); } catch (e) {} }
       else { try { await navigator.clipboard.writeText(text + ' ' + link); } catch (e) {} toast('Nuoroda nukopijuota – įklijuok draugui!', 3000); }
     };
