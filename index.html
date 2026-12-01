@@ -5,6 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dropis: neparduoti produktai pigiau, rezervuok ir atsiimk</title>
 <meta name="description" content="Kepyklų, kavinių, valgyklų, restoranų, parduotuvių ir kitų verslų neparduoti produktai pigiau. Rezervuok internetu ir atsiimk vietoje.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dropis">
+<meta property="og:locale" content="lt_LT">
+<meta property="og:url" content="https://dropis.vercel.app/">
+<meta property="og:title" content="Dropis – skanus maistas bent perpus pigiau">
+<meta property="og:description" content="Kepyklų, kavinių ir parduotuvių skanumynai, kurie kitaip būtų išmesti. Rezervuok internetu, atsiimk pakeliui ir sutaupyk.">
+<meta property="og:image" content="https://dropis.vercel.app/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dropis – skanus maistas bent perpus pigiau">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dropis – skanus maistas bent perpus pigiau">
+<meta name="twitter:description" content="Kepyklų, kavinių ir parduotuvių skanumynai, kurie kitaip būtų išmesti. Rezervuok, atsiimk ir sutaupyk.">
+<meta name="twitter:image" content="https://dropis.vercel.app/img/og.png">
+<meta name="theme-color" content="#22C55E">
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -747,7 +764,10 @@
     if (v === 'profilis') loadProfilePage();
     if (v === 'admin') loadAdmin();
   }
-  window.addEventListener('hashchange', route);
+  window.addEventListener('hashchange', () => {
+    route();
+    try { const v = location.hash.replace('#', '').split('?')[0] || 'pradzia'; window.va('pageview', { route: '/' + v, path: '/' + v }); } catch (e) {}
+  });
 
   document.querySelectorAll('[data-role="pardavejas"]').forEach(a => a.addEventListener('click', () => {
     setTimeout(() => { const r = document.querySelector('input[name="role"][value="pardavejas"]'); if (r) { r.checked = true; r.dispatchEvent(new Event('change')); } showTab(false); }, 50);
