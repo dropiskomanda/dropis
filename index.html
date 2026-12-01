@@ -577,11 +577,6 @@
         <span class="muted" style="font-size:14px">Nebūtina. Rodysime tavo ženkliukus, taškus ir kiek maisto išgelbėjai.</span>
         <div id="pLoyalBox"></div>
       </div>
-      <div style="margin-bottom:24px">
-        <h3 style="margin-bottom:12px">🔔 Sekamos įmonės</h3>
-        <label class="consent" style="font-size:15px;color:var(--text);margin-bottom:10px"><input type="checkbox" id="pFavMail"> ✉️ Siųsti el. laišką, kai sekama įmonė įkelia naują pasiūlymą</label>
-        <div class="list" id="pFavs"></div>
-      </div>
     </div>
     <div id="pReviewsBox" style="margin-bottom:24px">
       <h3 style="margin-bottom:12px">Atsiliepimai</h3>
@@ -1151,7 +1146,6 @@
     if (on) favs.delete(sid); else favs.add(sid);
     document.querySelectorAll(`[data-follow="${CSS.escape(sid)}"]`).forEach(x => { const v = !on; x.classList.toggle('ghost', !v); x.setAttribute('aria-pressed', v); x.textContent = v ? '🔔 Seki įmonę' : '🔔 Sekti įmonę'; });
     toast(on ? 'Nebeseki įmonės' : `🔔 Seki ${f.dataset.name || 'įmonę'}! Pranešime, kai įkels naują pasiūlymą.`, 3500);
-    if (!$('v-profilis').classList.contains('hidden')) renderFavs();
   });
 
   const fullAddr = (o) => { const a = o.address || '', c = o.city || ''; return !c || a.toLowerCase().includes(c.toLowerCase()) ? a : (a ? a + ', ' + c : c); };
@@ -1255,7 +1249,6 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge gray">${catName[o.category] || ''}</span>${o.vegan ? '<span class="badge veg">🌱 Veganiška</span>' : (o.vegetarian ? '<span class="badge veg">🥗 Vegetariška</span>' : '')}${isNow(o) ? '<span class="badge hot">⏰ Atsiimk dabar</span>' : ''}${partner ? '<span class="badge">🎁 Galima su kuponu</span>' : ''}<span class="badge ${sold ? 'gray' : ''}">${sold ? 'Neliko' : 'Liko ' + left}</span></div>
         <h1 style="font-size:clamp(28px,4vw,40px);margin:0">${esc(o.title)}</h1>
         <div style="display:flex;align-items:center;gap:10px"><div class="muted">${esc(o.business_name)}${o.city ? ' · ' + esc(o.city) : ''}${km != null ? ` · <span class="dist">${fmtKm(km)} nuo tavęs</span>` : ''}</div>${own ? '' : heartBtn(o.id, true)}</div>
-        ${own ? '' : `<div>${followBtn(o.seller_id, o.business_name)} <span class="muted" style="font-size:13px">Gausi pranešimą, kai ši įmonė įkels naują pasiūlymą</span></div>`}
         ${ratingHtml(o.seller_id) ? `<div>${ratingHtml(o.seller_id)} <span class="muted">pirkėjų įvertinimas</span></div>` : ''}
         <div><span class="bigprice">${eur(o.price)}</span>${o.value ? `<span class="old" style="font-size:18px">${eur(o.value)}</span>` : ''}${off ? `<span class="off">−${off} %</span>` : ''}</div>
         ${action}
@@ -1928,8 +1921,6 @@
       $('pLoyal').checked = !!profile.loyalty_opt_in;
       renderLoyalty();
       renderReferral();
-      renderFavs();
-      $('pFavMail').checked = profile.email_favorites !== false;
     }
     if (profile.role !== 'pardavejas') {
       const { data: rv } = await db.from('reviews').select('*').eq('subject_id', user.id).order('created_at', { ascending: false }).limit(50);
@@ -1968,19 +1959,6 @@
         <div class="kv"><span>Kaina</span><span><b>${eur(p)}</b>${v ? `<span class="old">${eur(v)}</span>` : ''}${off !== null ? ` <span class="badge">−${off} %</span>` : ''}</span></div>
       </div>`;
     }).join('');
-  }
-
-  $('pFavMail').onchange = async () => {
-    const v = $('pFavMail').checked;
-    const { error } = await db.from('profiles').update({ email_favorites: v }).eq('id', user.id);
-    if (error) { $('pFavMail').checked = !v; toast('Nepavyko išsaugoti', 2500); return; }
-    profile.email_favorites = v; toast(v ? '✉️ Laiškai apie sekamas įmones įjungti' : 'Laiškai apie sekamas įmones išjungti', 2500);
-  };
-  async function renderFavs() {
-    const { data } = await db.from('favorites').select('seller_id, business_name').eq('buyer_id', user.id).order('created_at', { ascending: false });
-    favs = new Set((data || []).map(f => f.seller_id));
-    $('pFavs').innerHTML = (data && data.length) ? data.map(f => `<div class="res" style="flex-direction:row;justify-content:space-between;align-items:center"><b>${esc(f.business_name || 'Įmonė')}</b>${followBtn(f.seller_id, f.business_name)}</div>`).join('')
-      : '<div class="empty" style="padding:16px">Dar nesieki nė vienos įmonės. Pasiūlymo puslapyje paspausk „🔔 Sekti įmonę“, ir gausi pranešimą, kai ji įkels naują pasiūlymą.</div>';
   }
 
   async function renderReferral() {
