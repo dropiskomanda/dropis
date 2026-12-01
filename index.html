@@ -204,6 +204,20 @@
   .detail .thumbs button { width:72px; height:72px; }
   .bigprice { font-size:36px; font-weight:800; letter-spacing:-1px; }
   .off { background:var(--green); color:#04210F; font-weight:800; border-radius:8px; padding:3px 9px; font-size:15px; margin-left:8px; }
+  .viewtog { display:inline-flex; background:#EEF1EC; border-radius:12px; padding:4px; gap:4px; }
+  .viewtog button { border:0; background:transparent; border-radius:9px; padding:8px 14px; font:600 15px Inter, sans-serif; cursor:pointer; color:var(--muted); min-height:40px; }
+  .viewtog button.on { background:#fff; color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  #homeMap { height:min(65vh, 560px); border-radius:18px; border:1px solid var(--line); }
+  .pricepin { background:#22C55E; color:#04210F; font:800 14px Inter, sans-serif; padding:6px 10px; border-radius:99px; border:2px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.25); white-space:nowrap; transform:translate(-50%, -100%); display:inline-block; position:relative; }
+  .pricepin::after { content:''; position:absolute; left:50%; bottom:-7px; transform:translateX(-50%); border:6px solid transparent; border-top-color:#22C55E; border-bottom:0; }
+  .pricepin.sold { background:#D1D5DB; color:#374151; }
+  .pricepin.sold::after { border-top-color:#D1D5DB; }
+  .pricepin .n { background:#04210F; color:#fff; border-radius:99px; padding:0 6px; margin-left:5px; font-size:12px; }
+  .mepin { width:18px; height:18px; border-radius:50%; background:#2563EB; border:3px solid #fff; box-shadow:0 0 0 6px rgba(37,99,235,.25); }
+  .mpop { display:flex; flex-direction:column; gap:8px; min-width:210px; font-family:Inter, sans-serif; }
+  .mpop a.it { display:flex; justify-content:space-between; gap:10px; text-decoration:none; color:#0F1A12; border:1px solid #E3E8E1; border-radius:10px; padding:8px 10px; }
+  .mpop a.it:hover { border-color:#22C55E; background:#F0FFF5; }
+  .leaflet-div-icon.clear { background:none; border:0; }
   #offerMap { height:220px; border-radius:16px; border:1px solid var(--line); margin-top:6px; }
   .ownerbar { background:#FFF8E8; border:1px solid #F3D9A4; border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:10px; }
   .home-hero { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; margin-bottom:22px; }
@@ -301,7 +315,11 @@
     <div class="chips" id="chips" role="tablist" aria-label="Kategorijos"></div>
     <div class="msg" id="offersMsg" role="status"></div>
     <div id="homeRows"></div>
-    <h2 id="allTitle" style="font-size:22px;margin:0 0 12px">Visi pasiūlymai</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px">
+      <h2 id="allTitle" style="font-size:22px;margin:0">Visi pasiūlymai</h2>
+      <div class="viewtog" role="tablist" aria-label="Rodymo būdas"><button type="button" class="on" id="vList" aria-pressed="true">📋 Sąrašas</button><button type="button" id="vMap" aria-pressed="false">🗺️ Žemėlapis</button></div>
+    </div>
+    <div id="homeMapWrap" class="hidden"><div id="homeMap" aria-label="Pasiūlymų žemėlapis"></div><p class="muted" id="homeMapNote" style="font-size:13px;margin:8px 0 0"></p></div>
     <div class="offers" id="offersList"></div>
 
     <section class="block">
@@ -962,6 +980,8 @@
       rows.innerHTML = sec.map(([t, d, arr]) => `<section class="rowsec"><h2>${t}</h2><p class="muted">${d}</p><div class="hrow">${arr.map(o => offerCard(o, mine)).join('')}</div></section>`).join('');
     }
     $('allTitle').textContent = selChip === '@megstami' ? '❤️ Mėgstami' : selChip ? (CHIPS.find(c => c[0] === selChip) || [, ''])[1] : 'Visi pasiūlymai';
+    lastShown = shown;
+    if (homeView === 'map') renderHomeMap();
     list.innerHTML = shown.length ? shown.map(o => offerCard(o, mine)).join('') : `<div class="empty">${diet && !data.length ? 'Pasiūlymų pagal pasirinktą dietą dabar nėra.' : timeFilter ? 'Pasirinktu atsiėmimo laiku pasiūlymų nėra. Pabandyk kitą laiką.' : !selChip ? ($('fDay').value === '0' ? 'Šiandien pasiūlymų nėra. Pažiūrėk, kas siūloma rytoj.' : 'Rytojui pasiūlymų dar nėra.') : selChip === '@megstami' ? (favs.size ? 'Tavo mėgstamos įmonės šiuo metu pasiūlymų neturi. Kai įkels, gausi pranešimą 🔔' : 'Dar neturi mėgstamų. Paspausk ♡ pasiūlymo kampe, ir įmonė atsiras čia.') : selChip ? 'Šioje kategorijoje pasiūlymų dabar nėra.' : empty}</div>`;
     document.querySelectorAll('#v-home [data-reserve]').forEach(b => b.onclick = () => {
       const m = b.nextElementSibling; reserve(Number(b.dataset.reserve), b, m);
@@ -996,6 +1016,49 @@
     if (selChip === '@megstami' && !$('v-home').classList.contains('hidden')) loadOffers();
     if (!$('v-profilis').classList.contains('hidden')) renderFavs();
   });
+
+  // ---------- Pasiūlymų žemėlapis ----------
+  let homeView = 'list', lastShown = [], homeMap = null, homeLayer = null;
+  function setHomeView(v) {
+    homeView = v;
+    $('vList').classList.toggle('on', v === 'list'); $('vList').setAttribute('aria-pressed', v === 'list');
+    $('vMap').classList.toggle('on', v === 'map'); $('vMap').setAttribute('aria-pressed', v === 'map');
+    $('homeMapWrap').classList.toggle('hidden', v !== 'map');
+    $('offersList').classList.toggle('hidden', v === 'map');
+    $('homeRows').classList.toggle('hidden', v === 'map');
+    if (v === 'map') renderHomeMap();
+  }
+  $('vList').onclick = () => setHomeView('list');
+  $('vMap').onclick = () => setHomeView('map');
+  function renderHomeMap() {
+    if (typeof L === 'undefined') return;
+    if (!homeMap) {
+      homeMap = L.map('homeMap', { scrollWheelZoom: true, zoomControl: true });
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(homeMap);
+      homeLayer = L.layerGroup().addTo(homeMap);
+    }
+    setTimeout(() => homeMap.invalidateSize(), 50);
+    homeLayer.clearLayers();
+    const groups = new Map();
+    lastShown.filter(o => o.lat != null && o.lng != null).forEach(o => {
+      const k = o.seller_id + '|' + o.lat.toFixed(5) + '|' + o.lng.toFixed(5);
+      if (!groups.has(k)) groups.set(k, []); groups.get(k).push(o);
+    });
+    const pts = [];
+    groups.forEach(arr => {
+      const avail = arr.filter(o => o.quantity_left > 0);
+      const min = Math.min(...(avail.length ? avail : arr).map(o => Number(o.price)));
+      const html = `<span class="pricepin ${avail.length ? '' : 'sold'}">${avail.length ? eur(min) : 'Neliko'}${arr.length > 1 ? `<span class="n">${arr.length}</span>` : ''}</span>`;
+      const m = L.marker([arr[0].lat, arr[0].lng], { icon: L.divIcon({ className: 'leaflet-div-icon clear', html, iconSize: [0, 0] }), title: arr[0].business_name });
+      m.bindPopup(`<div class="mpop"><b style="font-size:15px">${esc(arr[0].business_name)}</b>${arr[0].address ? `<span style="font-size:12px;color:#5B665E">${esc(arr[0].address)}${arr[0].city ? ', ' + esc(arr[0].city) : ''}</span>` : ''}${arr.map(o => `<a class="it" href="#pasiulymas?id=${o.id}"><span><b style="font-size:13px">${esc(o.title)}</b><br><span style="font-size:12px;color:#5B665E">${esc(when(o.pickup_start, o.pickup_end))}</span></span><span style="text-align:right;white-space:nowrap"><b>${eur(o.price)}</b>${o.value ? `<br><s style="font-size:12px;color:#8A948C">${eur(o.value)}</s>` : ''}${o.quantity_left < 1 ? '<br><span style="font-size:11px;color:#B91C1C">Neliko</span>' : ''}</span></a>`).join('')}</div>`, { maxWidth: 300 });
+      m.addTo(homeLayer); pts.push([arr[0].lat, arr[0].lng]);
+    });
+    if (curLoc) { L.marker([curLoc.lat, curLoc.lng], { icon: L.divIcon({ className: 'leaflet-div-icon clear', html: '<div class="mepin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), title: 'Tu esi čia', zIndexOffset: -100 }).addTo(homeLayer); pts.push([curLoc.lat, curLoc.lng]); }
+    if (pts.length > 1) homeMap.fitBounds(pts, { padding: [50, 50], maxZoom: 15 });
+    else if (pts.length === 1) homeMap.setView(pts[0], 14);
+    else homeMap.setView([55.17, 23.88], 7);
+    $('homeMapNote').textContent = groups.size ? `Vietų žemėlapyje: ${groups.size}. Paspausk ant kainos, kad pamatytum pasiūlymus.` : 'Pagal pasirinktus filtrus pasiūlymų nėra.';
+  }
 
   let offerMap = null;
   async function loadOfferPage(id) {
