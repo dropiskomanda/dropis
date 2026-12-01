@@ -303,7 +303,7 @@
       <h3>Naujas pasiūlymas</h3>
       <div class="cols2">
         <div class="field"><label for="oTitle">Pavadinimas</label><input id="oTitle" placeholder="pvz., Kepinių staigmenos maišelis" maxlength="80"></div>
-        <div class="field"><label for="oCat">Kategorija</label><select id="oCat"><option value="patiekalai">Patiekalai</option><option value="kepiniai" selected>Kepiniai</option><option value="bakaleja">Bakalėja</option><option value="saldumynai">Saldumynai ir užkandžiai</option><option value="geles">Gėlės</option><option value="kita">Kita</option></select></div>
+        <div class="field"><label for="oCat">Kategorija</label><select id="oCat"><option value="patiekalai">Patiekalai</option><option value="kepiniai" selected>Kepiniai</option><option value="bakaleja">Parduotuvių produktai</option><option value="saldumynai">Saldumynai ir užkandžiai</option><option value="geles">Gėlės</option><option value="kita">Kita</option></select></div>
       </div>
       <div class="row-btns" style="gap:18px">
         <label class="consent" style="font-size:15px;color:var(--text)"><input type="checkbox" id="oVegan"> 🌱 Veganiška</label>
@@ -481,7 +481,7 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   const say = (el, text, ok) => { el.textContent = text || ''; el.className = 'msg ' + (ok ? 'ok' : 'bad'); };
   const eur = (n) => n == null ? '' : Number(n).toFixed(2).replace('.', ',') + ' €';
-  const catName = { patiekalai: 'Patiekalai', kepiniai: 'Kepiniai', bakaleja: 'Bakalėja', saldumynai: 'Saldumynai ir užkandžiai', geles: 'Gėlės', kita: 'Kita', maistas: 'Maistas' };
+  const catName = { patiekalai: 'Patiekalai', kepiniai: 'Kepiniai', bakaleja: 'Parduotuvių produktai', saldumynai: 'Saldumynai ir užkandžiai', geles: 'Gėlės', kita: 'Kita', maistas: 'Maistas' };
   const toNum = (v) => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : Math.round(n * 100) / 100; };
 
   function when(start, end) {
@@ -619,7 +619,7 @@
 
   // ---------- Pasiūlymai (visiems) ----------
   const CHIPS = [
-    ['', 'Visi', '✨'], ['patiekalai', 'Patiekalai', '🍲'], ['kepiniai', 'Kepiniai', '🥐'], ['bakaleja', 'Bakalėja', '🛒'],
+    ['', 'Visi', '✨'], ['patiekalai', 'Patiekalai', '🍲'], ['kepiniai', 'Kepiniai', '🥐'], ['bakaleja', 'Parduotuvių produktai', '🛒'],
     ['saldumynai', 'Saldumynai ir užkandžiai', '🍬'], ['geles', 'Gėlės', '💐'], ['kita', 'Kita', '🎁'],
     ['@dabar', 'Atsiimk dabar', '⏰'], ['@vegan', 'Veganiška', '🌱'], ['@veg', 'Vegetariška', '🥗'],
     ['@herojai', 'Vietiniai herojai', '⭐'], ['@ypatingi', 'Ypatingi pasiūlymai', '🔥']
