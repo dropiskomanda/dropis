@@ -71,6 +71,36 @@
   @media (max-width:480px) { .pwrules { grid-template-columns:1fr; } }
   .linkbtn { background:none; border:0; color:var(--green-d); font:600 14px Inter, sans-serif; cursor:pointer; padding:0; text-decoration:underline; }
   .hero { padding:56px 0; display:grid; gap:40px; grid-template-columns:1.2fr 1fr; align-items:center; }
+  .promo { flex:1 1 100%; box-sizing:border-box; background:#22C55E; border-radius:28px; padding:clamp(22px,4vw,44px) clamp(22px,4.5vw,56px); display:grid; grid-template-columns:1.5fr 1fr; gap:24px; align-items:center; overflow:hidden; color:#04210F; }
+  .promo-logo { font-weight:800; font-size:clamp(56px,9vw,118px); line-height:.9; letter-spacing:-.04em; text-shadow:5px 5px 0 #16A34A; display:inline-flex; align-items:flex-end; }
+  .promo-dot { width:.2em; height:.2em; border-radius:50%; background:#fff; margin-left:.04em; margin-bottom:.06em; box-shadow:3px 3px 0 #16A34A; animation:promoBounce 1.6s cubic-bezier(.3,0,.5,1) infinite; transform-origin:50% 100%; }
+  @keyframes promoBounce {
+    0%, 100% { transform:translateY(0) scale(1.12,.86); }
+    12% { transform:translateY(0) scale(1,1); }
+    50% { transform:translateY(-.28em) scale(.96,1.04); animation-timing-function:cubic-bezier(.5,0,.7,1); }
+    88% { transform:translateY(0) scale(1,1); }
+  }
+  .home-hero .promo-h { font-size:clamp(24px,3.4vw,42px); line-height:1.12; margin:18px 0 14px; color:#04210F; font-weight:800; letter-spacing:-.01em; max-width:15em; }
+  .promo-cats { font-size:clamp(15px,1.6vw,20px); font-weight:500; margin-bottom:16px; }
+  .promo-tick { background:#04210F; color:#fff; border-radius:999px; overflow:hidden; width:min(100%,330px); padding:10px 0; font-weight:700; font-size:clamp(15px,1.6vw,19px); -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent); mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent); }
+  .promo-track { display:flex; width:max-content; animation:promoTick 9s linear infinite; }
+  .promo-track span { white-space:nowrap; padding-left:.3em; }
+  @keyframes promoTick { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+  .promo-r { display:flex; justify-content:center; padding-top:10px; }
+  .promo-tag { position:relative; background:#fff; border-radius:24px; padding:44px 24px 22px; width:min(100%,300px); display:flex; flex-direction:column; align-items:center; text-align:center; box-shadow:10px 12px 0 #16A34A; transform-origin:50% 14px; animation:promoSwing 3.6s ease-in-out infinite; }
+  .promo-tag .hole { position:absolute; top:12px; left:50%; width:22px; height:22px; margin-left:-11px; border-radius:50%; background:#22C55E; }
+  .promo-tag .t { font-size:clamp(18px,1.9vw,24px); font-weight:800; }
+  .promo-tag .w { color:#5B665E; font-size:15px; }
+  .promo-tag .o { color:#8A948C; font-size:20px; font-weight:700; margin-top:12px; }
+  .promo-tag .p { font-size:clamp(40px,5vw,60px); font-weight:800; line-height:1.05; letter-spacing:-.02em; }
+  .promo-tag .d { background:#22C55E; border-radius:999px; padding:6px 26px; font-weight:800; font-size:18px; margin-top:8px; }
+  @keyframes promoSwing { 0%, 100% { transform:rotate(5deg); } 50% { transform:rotate(1.5deg); } }
+  @media (max-width:760px) {
+    .promo { grid-template-columns:1fr; }
+    .promo-r { padding-top:0; }
+    .promo-tag { width:min(100%,250px); padding-top:40px; }
+  }
+  @media (prefers-reduced-motion:reduce) { .promo-dot, .promo-track, .promo-tag { animation:none; } }
   .pill { display:inline-block; background:var(--green-l); color:var(--green-d); border-radius:999px; padding:6px 14px; font-size:14px; font-weight:600; }
   h1 { font-size:clamp(36px, 5.5vw, 64px); line-height:1.02; letter-spacing:-2px; margin:16px 0; font-weight:800; }
   h1 em { font-style:normal; color:var(--green-d); }
@@ -316,11 +346,24 @@
   <!-- PRADŽIA -->
   <div id="v-home" class="view">
     <div class="home-hero">
-      <div>
-        <span class="pill">Kepyklos · Kavinės · Valgyklos · Restoranai · Parduotuvės</span>
-        <h1>Neišparduotas maistas – <em>perpus pigiau</em></h1>
-        <p class="muted" style="margin:0;max-width:560px">Rezervuok internetu, atsiimk nurodytu laiku ir sutaupyk. O geri produktai neišmetami.</p>
-      </div>
+      <section class="promo" aria-label="Dropis">
+        <div class="promo-l">
+          <div class="promo-logo" aria-hidden="true">Dropis<span class="promo-dot"></span></div>
+          <h1 class="promo-h">Neišparduotas maistas – perpus pigiau.</h1>
+          <div class="promo-cats">Kepyklos · Kavinės · Valgyklos · Parduotuvės</div>
+          <div class="promo-tick" aria-label="Rezervuok · Atsiimk · Sutaupyk"><div class="promo-track" aria-hidden="true"><span>Rezervuok · Atsiimk · Sutaupyk ·&nbsp;</span><span>Rezervuok · Atsiimk · Sutaupyk ·&nbsp;</span></div></div>
+        </div>
+        <div class="promo-r" aria-hidden="true">
+          <div class="promo-tag">
+            <span class="hole"></span>
+            <b class="t">Kepinių maišelis</b>
+            <span class="w">Šiandien 18:00–19:30</span>
+            <s class="o">11,00 €</s>
+            <span class="p">3,99 €</span>
+            <span class="d">−64 %</span>
+          </div>
+        </div>
+      </section>
       <div class="filters" style="margin:0">
         <select id="fDist" aria-label="Atstumas"><option value="2">Iki 2 km</option><option value="5">Iki 5 km</option><option value="10" selected>Iki 10 km</option><option value="25">Iki 25 km</option><option value="">Visa Lietuva</option></select>
         <span class="fg"><label class="muted" for="fDiet" style="align-self:center;font-weight:600">Dieta</label><select id="fDiet" aria-label="Dieta"><option value="" selected>Nėra</option><option value="veg">🥗 Vegetariška</option><option value="vegan">🌱 Veganiška</option></select></span>
