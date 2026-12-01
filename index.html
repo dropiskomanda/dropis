@@ -849,7 +849,7 @@
 
   // ---------- Pasiūlymai (visiems) ----------
   const CHIPS = [
-    ['', 'Visi', '✨'], ['@megstami', 'Mėgstami', '❤️'], ['patiekalai', 'Patiekalai', '🍲'], ['kepiniai', 'Kepiniai', '🥐'], ['bakaleja', 'Parduotuvių produktai', '🛒'],
+    ['', 'Visi', '✨'], ['patiekalai', 'Patiekalai', '🍲'], ['kepiniai', 'Kepiniai', '🥐'], ['bakaleja', 'Parduotuvių produktai', '🛒'],
     ['saldumynai', 'Saldumynai ir užkandžiai', '🍬'], ['kita', 'Kita', '🎁'],
     ['@dabar', 'Atsiimk dabar', '⏰'],
     ['@herojai', 'Vietiniai herojai', '⭐'], ['@ypatingi', 'Ypatingi pasiūlymai', '🔥']
@@ -961,7 +961,7 @@
       ].filter(x => x[2].length);
       rows.innerHTML = sec.map(([t, d, arr]) => `<section class="rowsec"><h2>${t}</h2><p class="muted">${d}</p><div class="hrow">${arr.map(o => offerCard(o, mine)).join('')}</div></section>`).join('');
     }
-    $('allTitle').textContent = selChip ? (CHIPS.find(c => c[0] === selChip) || [, ''])[1] : 'Visi pasiūlymai';
+    $('allTitle').textContent = selChip === '@megstami' ? '❤️ Mėgstami' : selChip ? (CHIPS.find(c => c[0] === selChip) || [, ''])[1] : 'Visi pasiūlymai';
     list.innerHTML = shown.length ? shown.map(o => offerCard(o, mine)).join('') : `<div class="empty">${diet && !data.length ? 'Pasiūlymų pagal pasirinktą dietą dabar nėra.' : timeFilter ? 'Pasirinktu atsiėmimo laiku pasiūlymų nėra. Pabandyk kitą laiką.' : !selChip ? ($('fDay').value === '0' ? 'Šiandien pasiūlymų nėra. Pažiūrėk, kas siūloma rytoj.' : 'Rytojui pasiūlymų dar nėra.') : selChip === '@megstami' ? (favs.size ? 'Tavo mėgstamos įmonės šiuo metu pasiūlymų neturi. Kai įkels, gausi pranešimą 🔔' : 'Dar neturi mėgstamų. Paspausk ♡ pasiūlymo kampe, ir įmonė atsiras čia.') : selChip ? 'Šioje kategorijoje pasiūlymų dabar nėra.' : empty}</div>`;
     document.querySelectorAll('#v-home [data-reserve]').forEach(b => b.onclick = () => {
       const m = b.nextElementSibling; reserve(Number(b.dataset.reserve), b, m);
