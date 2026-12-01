@@ -166,6 +166,9 @@
   .badge.veg { background:#E8F7E0; color:#2E6B12; }
   .badge.hero { background:#FFF3C4; color:#7A5600; }
   .badge.hot { background:#FFE3D6; color:#9A3412; }
+  .rate { display:flex; gap:4px; align-items:center; flex-wrap:wrap; }
+  .rate button { width:44px; height:44px; border:0; background:none; font-size:30px; line-height:1; cursor:pointer; color:#D5DAD2; padding:0; }
+  .rate button.on { color:#F5B301; }
   footer { padding:30px 0 40px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-top:40px; }
   .view { padding:36px 0; }
   .hidden { display:none !important; }
@@ -203,6 +206,7 @@
         <label class="muted" for="fFrom" style="align-self:center;font-weight:600">Nuo</label><select id="fFrom" aria-label="Atsiėmimas nuo"><option selected>06:00</option><option>06:30</option><option>07:00</option><option>07:30</option><option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option><option>22:30</option><option>23:00</option><option>23:30</option></select>
         <label class="muted" for="fTo" style="align-self:center;font-weight:600">iki</label><select id="fTo" aria-label="Atsiėmimas iki"><option>06:00</option><option>06:30</option><option>07:00</option><option>07:30</option><option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option><option>22:30</option><option>23:00</option><option selected>23:30</option></select>
         <button type="button" class="btn ghost small hidden" id="fClear">Išvalyti</button>
+        <label class="muted" for="fSort" style="align-self:center;font-weight:600">Rikiuoti</label><select id="fSort" aria-label="Rikiuoti"><option value="rel">Tinkamiausi</option><option value="dist">Arčiausiai</option><option value="price">Pigiausi</option><option value="rating">Geriausiai įvertinti</option></select>
       </div>
     </div>
     <div class="chips" id="chips" role="tablist" aria-label="Kategorijos"></div>
@@ -645,7 +649,22 @@
   }
   renderChips();
   $('fDist').onchange = loadOffers;
-  ['fDay', 'fFrom', 'fTo'].forEach(id => $(id).onchange = loadOffers);
+  ['fDay', 'fFrom', 'fTo', 'fSort'].forEach(id => $(id).onchange = loadOffers);
+  let sRatings = {};
+  const ratingHtml = (sid) => { const r = sRatings[sid]; return r ? `<span class="stars" style="font-size:15px">★</span> <b>${Number(r.avg_stars).toFixed(1).replace('.', ',')}</b> <span class="muted">(${r.reviews_count})</span>` : ''; };
+  function relScore(o) {
+    const r = sRatings[o.seller_id];
+    return (o.km != null ? 3 / (1 + o.km) : 0.6) + discount(o) / 50 + (isNow(o) ? 1 : 0)
+      + (r ? (Number(r.avg_stars) - 3) / 2 : 0) + (heroes.has(o.seller_id) ? 0.5 : 0) - (o.quantity_left < 1 ? 5 : 0);
+  }
+  function sortOffers(arr) {
+    const by = $('fSort').value, a = [...arr];
+    if (by === 'dist') a.sort((x, y) => (x.km ?? 1e9) - (y.km ?? 1e9));
+    else if (by === 'price') a.sort((x, y) => Number(x.price) - Number(y.price));
+    else if (by === 'rating') a.sort((x, y) => (Number((sRatings[y.seller_id] || {}).avg_stars) || 0) - (Number((sRatings[x.seller_id] || {}).avg_stars) || 0) || ((sRatings[y.seller_id] || {}).reviews_count || 0) - ((sRatings[x.seller_id] || {}).reviews_count || 0));
+    else a.sort((x, y) => relScore(y) - relScore(x));
+    return a;
+  }
   $('fClear').onclick = () => { $('fFrom').value = '06:00'; $('fTo').value = '23:30'; loadOffers(); };
   function dayKey(add) { const d = new Date(); d.setDate(d.getDate() + add); return d.toDateString(); }
   function pickupMatch(o) {
@@ -679,7 +698,7 @@
     ].join('');
     return `<div class="offer"><a class="olink" href="#pasiulymas?id=${o.id}">
       <div class="cover"><img src="${esc(ph[0])}" alt="${esc(o.title)}" loading="lazy">${ph.length > 1 ? `<span class="phcount">${ph.length} nuotr.</span>` : ''}</div>
-      <div class="top"><div><h3>${esc(o.title)}</h3><div class="muted">${esc(o.business_name)}${o.city ? ' · ' + esc(o.city) : ''}</div>${o.km != null ? `<div class="dist">${fmtKm(o.km)} nuo tavęs</div>` : ''}</div>
+      <div class="top"><div><h3>${esc(o.title)}</h3><div class="muted">${esc(o.business_name)}${o.city ? ' · ' + esc(o.city) : ''}</div>${ratingHtml(o.seller_id) ? `<div style="font-size:14px">${ratingHtml(o.seller_id)}</div>` : ''}${o.km != null ? `<div class="dist">${fmtKm(o.km)} nuo tavęs</div>` : ''}</div>
       <span class="badge ${sold ? 'gray' : ''}">${sold ? 'Neliko' : 'Liko ' + left}</span></div>
       ${tags.trim() ? `<div class="tagrow">${tags}</div>` : ''}
       <div class="kv"><span>Atsiėmimas</span><span>${esc(when(o.pickup_start, o.pickup_end))}</span></div>
@@ -691,9 +710,10 @@
     const list = $('offersList'), msg = $('offersMsg'), rows = $('homeRows');
     say(msg, 'Kraunama…', true);
     const q = db.from('offers').select('*').eq('active', true).gt('pickup_end', new Date().toISOString()).order('pickup_start');
-    const [{ data: raw, error }, { data: hz }] = await Promise.all([q, db.rpc('local_heroes')]);
+    const [{ data: raw, error }, { data: hz }, { data: rt }] = await Promise.all([q, db.rpc('local_heroes'), db.rpc('seller_ratings')]);
     if (error) { say(msg, 'Nepavyko užkrauti pasiūlymų.'); return; }
     heroes = new Set((hz || []).map(h => h.seller_id));
+    sRatings = {}; (rt || []).forEach(x => sRatings[x.seller_id] = x);
     say(msg, curLoc ? '' : 'Pasirink vietą viršuje, kad matytum artimiausius pasiūlymus.', true);
     let data = raw.map(o => ({ ...o, km: (curLoc && o.lat != null) ? kmBetween(curLoc.lat, curLoc.lng, o.lat, o.lng) : null }));
     const maxKm = Number($('fDist').value) || null;
@@ -710,6 +730,7 @@
     const filters = { '@dabar': isNow, '@vegan': o => o.vegan, '@veg': o => o.vegetarian || o.vegan, '@herojai': o => heroes.has(o.seller_id), '@ypatingi': isSpecial };
     let shown = data;
     if (selChip) shown = data.filter(filters[selChip] || (o => o.category === selChip));
+    shown = sortOffers(shown);
     const empty = curLoc && maxKm ? 'Šiame atstume pasiūlymų nėra. Pabandyk padidinti atstumą.' : 'Šiuo metu pasiūlymų nėra. Užsuk vėliau!';
 
     // Skyriai tik kai pasirinkta „Visi“
@@ -738,6 +759,7 @@
     const { data: o } = await db.from('offers').select('*').eq('id', id).maybeSingle();
     if (!o) { box.innerHTML = '<div class="empty">Šis pasiūlymas nebegalioja arba buvo ištrintas. <a href="#">Žiūrėti kitus</a></div>'; return; }
     const own = user && o.seller_id === user.id;
+    if (!sRatings[o.seller_id]) { const { data: rt } = await db.rpc('seller_ratings'); (rt || []).forEach(x => sRatings[x.seller_id] = x); }
     const ph = (o.photos && o.photos.length) ? o.photos : [coverUrl(o.cover)];
     const left = o.quantity_left, sold = left < 1, over = new Date(o.pickup_end) < new Date();
     const km = (curLoc && o.lat != null) ? kmBetween(curLoc.lat, curLoc.lng, o.lat, o.lng) : null;
@@ -766,6 +788,7 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge gray">${catName[o.category] || ''}</span>${o.vegan ? '<span class="badge veg">🌱 Veganiška</span>' : (o.vegetarian ? '<span class="badge veg">🥗 Vegetariška</span>' : '')}${isNow(o) ? '<span class="badge hot">⏰ Atsiimk dabar</span>' : ''}<span class="badge ${sold ? 'gray' : ''}">${sold ? 'Neliko' : 'Liko ' + left}</span></div>
         <h1 style="font-size:clamp(28px,4vw,40px);margin:0">${esc(o.title)}</h1>
         <div class="muted">${esc(o.business_name)}${o.city ? ' · ' + esc(o.city) : ''}${km != null ? ` · <span class="dist">${fmtKm(km)} nuo tavęs</span>` : ''}</div>
+        ${ratingHtml(o.seller_id) ? `<div>${ratingHtml(o.seller_id)} <span class="muted">pirkėjų įvertinimas</span></div>` : ''}
         <div><span class="bigprice">${eur(o.price)}</span>${o.value ? `<span class="old" style="font-size:18px">${eur(o.value)}</span>` : ''}${off ? `<span class="off">−${off} %</span>` : ''}</div>
         ${action}
         <div class="msg" id="rm-${o.id}"></div>
@@ -806,6 +829,8 @@
     say(msg, 'Kraunama…', true);
     const { data, error } = await db.from('reservations').select('*, offers(*)').eq('buyer_id', user.id).order('created_at', { ascending: false });
     if (error) return say(msg, 'Nepavyko užkrauti rezervacijų.');
+    const { data: mineR } = await db.from('seller_reviews').select('reservation_id, stars').eq('buyer_id', user.id);
+    const rated = {}; (mineR || []).forEach(x => rated[x.reservation_id] = x.stars);
     say(msg, '');
     if (!data.length) { list.innerHTML = '<div class="empty">Dar neturi rezervacijų. <a href="#pasiulymai">Žiūrėti pasiūlymus</a></div>'; return; }
     list.innerHTML = data.map(r => {
@@ -822,9 +847,17 @@
           <p class="muted" style="margin:0;font-size:13px">Perbrauk tik būdamas vietoje, darbuotojo akivaizdoje.</p>
           <button class="btn danger small" data-cancel="${r.id}" style="align-self:flex-start">Atšaukti rezervaciją</button>` : ''}
         ${r.status === 'atsiimta' && r.picked_up_at ? `<div class="muted">Atsiimta ${new Date(r.picked_up_at).toLocaleString('lt-LT')}</div>` : ''}
+        ${r.status === 'atsiimta' ? `<div><b style="font-size:14px">${rated[r.id] ? 'Tavo įvertinimas' : 'Įvertink pardavėją'}</b><div class="rate" data-rate="${r.id}">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" class="${(rated[r.id] || 0) >= n ? 'on' : ''}" aria-label="${n} žvaigždutės">★</button>`).join('')}</div></div>` : ''}
         <div class="msg" id="mr-${r.id}"></div></div>`;
     }).join('');
     list.querySelectorAll('[data-swipe]').forEach(setupSwipe);
+    list.querySelectorAll('[data-rate]').forEach(box => box.querySelectorAll('button').forEach(b => b.onclick = async () => {
+      const n = Number(b.dataset.n), id = Number(box.dataset.rate);
+      const { error } = await db.rpc('rate_seller', { p_reservation_id: id, p_stars: n });
+      if (error) return say($('mr-' + id), translate(error));
+      box.querySelectorAll('button').forEach(x => x.classList.toggle('on', Number(x.dataset.n) <= n));
+      say($('mr-' + id), 'Ačiū už įvertinimą!', true);
+    }));
     list.querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => {
       if (!confirmCancel(b)) return;
       const { error } = await db.rpc('cancel_reservation', { p_id: Number(b.dataset.cancel) });
