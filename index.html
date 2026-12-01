@@ -41,7 +41,7 @@
   a { color:var(--green-d); }
   .wrap { max-width:1100px; margin:0 auto; padding:0 20px; }
   header { background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:10; }
-  .bar { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 0; flex-wrap:wrap; }
+  .bar { display:flex; justify-content:space-between; align-items:center; gap:12px; padding-top:14px; padding-bottom:14px; flex-wrap:wrap; }
   .logo { font-weight:800; font-size:28px; letter-spacing:-1px; text-decoration:none; color:var(--text); }
   .logo span { color:var(--green); }
   nav { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
@@ -99,7 +99,8 @@
   .badge.red { background:#FDECEC; color:var(--err); }
   .price { font-size:24px; font-weight:800; }
   .old { color:var(--muted); text-decoration:line-through; font-size:14px; margin-left:6px; }
-  .filters { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+  .filters { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; align-items:center; }
+  .filters .fg { display:inline-flex; align-items:center; gap:8px; }
   select, input, textarea { font:16px Inter, sans-serif; color:var(--text); }
   .filters select { height:44px; border-radius:12px; border:1px solid var(--line); background:#fff; padding:0 12px; }
   .panel { background:var(--card); border:1px solid var(--line); border-radius:24px; padding:24px; display:flex; flex-direction:column; gap:16px; max-width:620px; }
@@ -318,12 +319,11 @@
       </div>
       <div class="filters" style="margin:0">
         <select id="fDist" aria-label="Atstumas"><option value="2">Iki 2 km</option><option value="5">Iki 5 km</option><option value="10" selected>Iki 10 km</option><option value="25">Iki 25 km</option><option value="">Visa Lietuva</option></select>
-        <label class="muted" for="fDiet" style="align-self:center;font-weight:600">Dieta</label><select id="fDiet" aria-label="Dieta"><option value="" selected>Nėra</option><option value="veg">🥗 Vegetariška</option><option value="vegan">🌱 Veganiška</option></select>
+        <span class="fg"><label class="muted" for="fDiet" style="align-self:center;font-weight:600">Dieta</label><select id="fDiet" aria-label="Dieta"><option value="" selected>Nėra</option><option value="veg">🥗 Vegetariška</option><option value="vegan">🌱 Veganiška</option></select></span>
         <select id="fDay" aria-label="Atsiėmimo diena"><option value="0" selected>Šiandien</option><option value="1">Rytoj</option></select>
-        <label class="muted" for="fFrom" style="align-self:center;font-weight:600">Nuo</label><select id="fFrom" aria-label="Atsiėmimas nuo"><option selected>06:00</option><option>06:30</option><option>07:00</option><option>07:30</option><option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option><option>22:30</option><option>23:00</option><option>23:30</option></select>
-        <label class="muted" for="fTo" style="align-self:center;font-weight:600">iki</label><select id="fTo" aria-label="Atsiėmimas iki"><option>06:00</option><option>06:30</option><option>07:00</option><option>07:30</option><option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option><option>22:30</option><option>23:00</option><option selected>23:30</option></select>
+        <span class="fg"><label class="muted" for="fFrom" style="align-self:center;font-weight:600">Nuo</label><select id="fFrom" aria-label="Atsiėmimas nuo"><option selected>06:00</option><option>06:30</option><option>07:00</option><option>07:30</option><option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option><option>22:30</option><option>23:00</option><option>23:30</option></select><label class="muted" for="fTo" style="align-self:center;font-weight:600">iki</label><select id="fTo" aria-label="Atsiėmimas iki"><option>06:00</option><option>06:30</option><option>07:00</option><option>07:30</option><option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option><option>22:30</option><option>23:00</option><option selected>23:30</option></select></span>
         <button type="button" class="btn ghost small hidden" id="fClear">Išvalyti</button>
-        <label class="muted" for="fSort" style="align-self:center;font-weight:600">Rikiuoti</label><select id="fSort" aria-label="Rikiuoti"><option value="dist" selected>Arčiausiai</option><option value="price">Pigiausi</option><option value="rating">Geriausiai įvertinti</option></select>
+        <span class="fg"><label class="muted" for="fSort" style="align-self:center;font-weight:600">Rikiuoti</label><select id="fSort" aria-label="Rikiuoti"><option value="dist" selected>Arčiausiai</option><option value="price">Pigiausi</option><option value="rating">Geriausiai įvertinti</option></select></span>
       </div>
     </div>
     <div style="display:flex;justify-content:flex-end;margin:0 0 10px"><div class="viewtog" role="tablist" aria-label="Rodymo būdas"><button type="button" class="on" id="vList" aria-pressed="true">📋 Sąrašu</button><button type="button" id="vMap" aria-pressed="false">🗺️ Žemėlapyje</button></div></div>
@@ -1155,6 +1155,8 @@
     if (!$('v-profilis').classList.contains('hidden')) renderFavs();
   });
 
+  const fullAddr = (o) => { const a = o.address || '', c = o.city || ''; return !c || a.toLowerCase().includes(c.toLowerCase()) ? a : (a ? a + ', ' + c : c); };
+
   // ---------- Pasiūlymų žemėlapis ----------
   let homeView = 'list', lastShown = [], homeMap = null, homeLayer = null;
   function setHomeView(v) {
@@ -1188,7 +1190,7 @@
       const min = Math.min(...(avail.length ? avail : arr).map(o => Number(o.price)));
       const html = `<span class="pricepin ${avail.length ? '' : 'sold'}">${avail.length ? eur(min) : 'Neliko'}${arr.length > 1 ? `<span class="n">${arr.length}</span>` : ''}</span>`;
       const m = L.marker([arr[0].lat, arr[0].lng], { icon: L.divIcon({ className: 'leaflet-div-icon clear', html, iconSize: [0, 0] }), title: arr[0].business_name });
-      m.bindPopup(`<div class="mpop"><b style="font-size:15px">${esc(arr[0].business_name)}</b>${arr[0].address ? `<span style="font-size:12px;color:#5B665E">${esc(arr[0].address)}${arr[0].city ? ', ' + esc(arr[0].city) : ''}</span>` : ''}${arr.map(o => `<a class="it" href="#pasiulymas?id=${o.id}"><span><b style="font-size:13px">${esc(o.title)}</b><br><span style="font-size:12px;color:#5B665E">${esc(when(o.pickup_start, o.pickup_end))}</span></span><span style="text-align:right;white-space:nowrap"><b>${eur(o.price)}</b>${o.value ? `<br><s style="font-size:12px;color:#8A948C">${eur(o.value)}</s>` : ''}${o.quantity_left < 1 ? '<br><span style="font-size:11px;color:#B91C1C">Neliko</span>' : ''}</span></a>`).join('')}</div>`, { maxWidth: 300 });
+      m.bindPopup(`<div class="mpop"><b style="font-size:15px">${esc(arr[0].business_name)}</b>${arr[0].address ? `<span style="font-size:12px;color:#5B665E">${esc(fullAddr(arr[0]))}</span>` : ''}${arr.map(o => `<a class="it" href="#pasiulymas?id=${o.id}"><span><b style="font-size:13px">${esc(o.title)}</b><br><span style="font-size:12px;color:#5B665E">${esc(when(o.pickup_start, o.pickup_end))}</span></span><span style="text-align:right;white-space:nowrap"><b>${eur(o.price)}</b>${o.value ? `<br><s style="font-size:12px;color:#8A948C">${eur(o.value)}</s>` : ''}${o.quantity_left < 1 ? '<br><span style="font-size:11px;color:#B91C1C">Neliko</span>' : ''}</span></a>`).join('')}</div>`, { maxWidth: 300 });
       m.addTo(homeLayer); pts.push([arr[0].lat, arr[0].lng]);
     });
     if (curLoc) { L.marker([curLoc.lat, curLoc.lng], { icon: L.divIcon({ className: 'leaflet-div-icon clear', html: '<div class="mepin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), title: 'Tu esi čia', zIndexOffset: -100 }).addTo(homeLayer); pts.push([curLoc.lat, curLoc.lng]); }
@@ -1274,7 +1276,7 @@
         ${o.description ? `<div><h3 style="font-size:17px">Kas gali būti viduje?</h3><p class="muted" style="margin:6px 0 0;white-space:pre-line">${esc(o.description)}</p></div>` : '<p class="muted" style="margin:0">Staigmena: tikslus turinys priklauso nuo to, kas liko dienos pabaigoje.</p>'}
         <div class="card" style="display:flex;flex-direction:column;gap:8px">
           <div class="kv"><span>Atsiėmimas</span><span style="font-weight:700">${esc(when(o.pickup_start, o.pickup_end))}</span></div>
-          ${o.address ? `<div class="kv"><span>Adresas</span><span>${esc(o.address)}${o.city ? ', ' + esc(o.city) : ''}</span></div>` : ''}
+          ${o.address ? `<div class="kv"><span>Adresas</span><span>${esc(fullAddr(o))}</span></div>` : ''}
           <div class="muted" style="font-size:13px">Pardavėjas ir atsakingas už produktą: <b>${esc(o.seller_legal_name || o.business_name)}</b>${o.seller_company_code ? ', įm. k. ' + esc(o.seller_company_code) : ''}. Dropis yra tik tarpininkas. <a href="#taisykles">Plačiau</a></div>
           ${o.lat != null ? '<div id="offerMap" aria-label="Atsiėmimo vieta žemėlapyje"></div>' : ''}
         </div>
@@ -1512,7 +1514,7 @@
       const active = r.status === 'rezervuota';
       return `<div class="res">
         <div class="top" style="display:flex;justify-content:space-between;gap:10px">
-          <div><h3>${esc(o.title)}</h3><div class="muted">${esc(o.business_name)}${o.address ? ' · ' + esc(o.address) : ''}${o.city ? ', ' + esc(o.city) : ''}</div></div>
+          <div><h3>${esc(o.title)}</h3><div class="muted">${esc(o.business_name)}${(o.address || o.city) ? ' · ' + esc(fullAddr(o)) : ''}</div></div>
           <span class="badge ${(r.status === 'atsaukta' || r.status === 'neatsiimta') ? 'red' : r.status === 'atsiimta' ? 'gray' : ''}">${statusName[r.status]}</span></div>
         <div class="kv"><span>Atsiėmimas</span><span>${o.pickup_start ? esc(when(o.pickup_start, o.pickup_end)) : ''}</span></div>
         <div class="kv"><span>Užsakymo kodas</span><span class="code">${esc(r.code)}</span></div>
