@@ -241,6 +241,7 @@
   @media (max-width: 820px) { .detail { grid-template-columns:1fr; } }
   .chips { display:flex; gap:8px; overflow-x:auto; padding:4px 2px 12px; margin:0 -20px 10px; padding-left:20px; padding-right:20px; scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
   .chips::-webkit-scrollbar { display:none; }
+  @media (min-width: 821px) { .chips { flex-wrap:wrap; overflow:visible; margin-left:0; margin-right:0; padding-left:0; padding-right:0; } }
   .chip { flex:0 0 auto; scroll-snap-align:start; display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 16px; border-radius:999px; border:1px solid var(--line); background:#fff; font:600 15px Inter, sans-serif; color:var(--text); cursor:pointer; white-space:nowrap; }
   .chip.on { background:var(--green); border-color:var(--green); color:#04210F; }
   .chip .em { font-size:17px; }
@@ -445,7 +446,7 @@
       <h3>Naujas pasiūlymas</h3>
       <div class="cols2">
         <div class="field"><label for="oTitle">Pavadinimas</label><input id="oTitle" placeholder="pvz., Kepinių staigmenos maišelis" maxlength="80"></div>
-        <div class="field"><label for="oCat">Kategorija</label><select id="oCat"><option value="patiekalai">Patiekalai</option><option value="kepiniai" selected>Kepiniai</option><option value="bakaleja">Parduotuvių produktai</option><option value="saldumynai">Saldumynai ir užkandžiai</option><option value="kita">Kita</option></select></div>
+        <div class="field"><label for="oCat">Kategorija</label><select id="oCat"><option value="patiekalai">Patiekalai</option><option value="kepiniai" selected>Kepiniai</option><option value="bakaleja">Parduotuvių produktai</option><option value="saldumynai">Saldumynai ir užkandžiai</option><option value="gerimai">Nealkoholiniai gėrimai</option><option value="kita">Kita</option></select></div>
       </div>
       <div class="field"><label for="oDiet">Dieta</label>
         <select id="oDiet" aria-label="Dieta"><option value="" selected>Nėra</option><option value="veg">🥗 Vegetariška</option><option value="vegan">🌱 Veganiška</option></select>
@@ -639,7 +640,7 @@
       <h3>Įmonėms</h3>
       <details><summary>Kiek kainuoja?</summary><p>Registracija nemokama. Apie bet kokius būsimus mokesčius ar komisinius pranešime iš anksto, ir jie galios tik tau su jais sutikus.</p></details>
       <details><summary>Kas gali parduoti maistą per Dropis?</summary><p>Tik įmonės ir individualią veiklą vykdantys asmenys, kurie teisėtai tvarko maistą: yra įregistravę arba patvirtinę savo veiklą Valstybinėje maisto ir veterinarijos tarnyboje (VMVT) ir laikosi maisto saugos reikalavimų.</p></details>
-      <details><summary>Ką galima siūlyti?</summary><p>Saugius, vartoti tinkamus produktus. Negalima siūlyti produktų, kurių „tinka vartoti iki“ data jau praėjo, sugedusių ar netinkamai laikytų produktų. Produktus, kurių „geriausias iki“ data praėjo, galima siūlyti tik jei jie saugūs ir apie tai aiškiai parašyta aprašyme.</p></details>
+      <details><summary>Ką galima siūlyti?</summary><p>Saugius, vartoti tinkamus produktus. Negalima siūlyti produktų, kurių „tinka vartoti iki“ data jau praėjo, sugedusių ar netinkamai laikytų produktų. Produktus, kurių „geriausias iki“ data praėjo, galima siūlyti tik jei jie saugūs ir apie tai aiškiai parašyta aprašyme. Alkoholinių gėrimų ir tabako gaminių siūlyti negalima.</p></details>
       <details><summary>Kas sumoka mokesčius?</summary><p>Pardavimus vykdo įmonė, todėl ji pati išrašo dokumentus (jei reikia), apskaito pajamas ir sumoka mokesčius.</p></details>
 
       <h2 id="taisykles">Naudojimosi taisyklės</h2>
@@ -760,7 +761,7 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   const say = (el, text, ok) => { el.textContent = text || ''; el.className = 'msg ' + (ok ? 'ok' : 'bad'); };
   const eur = (n) => n == null ? '' : Number(n).toFixed(2).replace('.', ',') + ' €';
-  const catName = { patiekalai: 'Patiekalai', kepiniai: 'Kepiniai', bakaleja: 'Parduotuvių produktai', saldumynai: 'Saldumynai ir užkandžiai', kita: 'Kita', maistas: 'Maistas' };
+  const catName = { patiekalai: 'Patiekalai', kepiniai: 'Kepiniai', bakaleja: 'Parduotuvių produktai', saldumynai: 'Saldumynai ir užkandžiai', gerimai: 'Nealkoholiniai gėrimai', kita: 'Kita', maistas: 'Maistas' };
   const toNum = (v) => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : Math.round(n * 100) / 100; };
 
   function when(start, end) {
@@ -986,7 +987,7 @@
   // ---------- Pasiūlymai (visiems) ----------
   const CHIPS = [
     ['', 'Visi', '✨'], ['patiekalai', 'Patiekalai', '🍲'], ['kepiniai', 'Kepiniai', '🥐'], ['bakaleja', 'Parduotuvių produktai', '🛒'],
-    ['saldumynai', 'Saldumynai ir užkandžiai', '🍬'], ['kita', 'Kita', '🎁'],
+    ['saldumynai', 'Saldumynai ir užkandžiai', '🍬'], ['gerimai', 'Nealkoholiniai gėrimai', '🥤'], ['kita', 'Kita', '🎁'],
     ['@dabar', 'Atsiimk dabar', '⏰'],
     ['@herojai', 'Vietiniai herojai', '⭐'], ['@ypatingi', 'Ypatingi pasiūlymai', '🔥']
   ];
@@ -1585,7 +1586,7 @@
   // ---------- Pardavėjo pasiūlymai ----------
   let requireComp = true;
   let pending = [];
-  const catCover = { patiekalai: 'submarinai', kepiniai: 'duona', bakaleja: 'kita', saldumynai: 'saldumynai', kita: 'kita' };
+  const catCover = { patiekalai: 'submarinai', kepiniai: 'duona', bakaleja: 'kita', saldumynai: 'saldumynai', gerimai: 'kita', kita: 'kita' };
   $('oCat').addEventListener('change', () => {
     const r = document.querySelector(`input[name="oCover"][value="${catCover[$('oCat').value]}"]`); if (r) r.checked = true;
   });
@@ -1706,7 +1707,7 @@
       : 'Prieš skelbdamas pasiūlymus, pateik <a href="#verslas">įmonės rekvizitus</a> patikrinimui.';
     $('offerForm').querySelector('button[type="submit"]').disabled = !(okBiz && okComp);
     const noFood = requireComp && profile && profile.sells_food === false;
-    ['patiekalai', 'kepiniai', 'bakaleja', 'saldumynai'].forEach(v => { $('oCat').querySelector(`option[value="${v}"]`).disabled = noFood; });
+    ['patiekalai', 'kepiniai', 'bakaleja', 'saldumynai', 'gerimai'].forEach(v => { $('oCat').querySelector(`option[value="${v}"]`).disabled = noFood; });
     if (noFood && $('oCat').value !== 'kita') $('oCat').value = 'kita';
     if (!$('oDate').value || $('oDate').value < todayStr(0)) setPickDay(new Date().getHours() >= 22 ? 1 : 0); else pickPreview();
     const box = $('sellerOffers');
