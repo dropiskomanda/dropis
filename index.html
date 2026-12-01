@@ -245,6 +245,7 @@
       </div>
       <div class="filters" style="margin:0">
         <select id="fDist" aria-label="Atstumas"><option value="2">Iki 2 km</option><option value="5">Iki 5 km</option><option value="10" selected>Iki 10 km</option><option value="25">Iki 25 km</option><option value="">Visa Lietuva</option></select>
+        <label class="muted" for="fDiet" style="align-self:center;font-weight:600">Dieta</label><select id="fDiet" aria-label="Dieta"><option value="" selected>Visi</option><option value="veg">🥗 Vegetariška</option><option value="vegan">🌱 Veganiška</option></select>
         <select id="fDay" aria-label="Atsiėmimo diena"><option value="0" selected>Šiandien</option><option value="1">Rytoj</option></select>
         <label class="muted" for="fFrom" style="align-self:center;font-weight:600">Nuo</label><select id="fFrom" aria-label="Atsiėmimas nuo"><option selected>06:00</option><option>06:30</option><option>07:00</option><option>07:30</option><option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option><option>22:30</option><option>23:00</option><option>23:30</option></select>
         <label class="muted" for="fTo" style="align-self:center;font-weight:600">iki</label><select id="fTo" aria-label="Atsiėmimas iki"><option>06:00</option><option>06:30</option><option>07:00</option><option>07:30</option><option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option><option>22:30</option><option>23:00</option><option selected>23:30</option></select>
@@ -788,7 +789,7 @@
   const CHIPS = [
     ['', 'Visi', '✨'], ['@megstami', 'Mėgstami', '❤️'], ['patiekalai', 'Patiekalai', '🍲'], ['kepiniai', 'Kepiniai', '🥐'], ['bakaleja', 'Parduotuvių produktai', '🛒'],
     ['saldumynai', 'Saldumynai ir užkandžiai', '🍬'], ['kita', 'Kita', '🎁'],
-    ['@dabar', 'Atsiimk dabar', '⏰'], ['@vegan', 'Veganiška', '🌱'], ['@veg', 'Vegetariška', '🥗'],
+    ['@dabar', 'Atsiimk dabar', '⏰'],
     ['@herojai', 'Vietiniai herojai', '⭐'], ['@ypatingi', 'Ypatingi pasiūlymai', '🔥']
   ];
   let selChip = '';
@@ -801,7 +802,7 @@
   }
   renderChips();
   $('fDist').onchange = loadOffers;
-  ['fDay', 'fFrom', 'fTo', 'fSort'].forEach(id => $(id).onchange = loadOffers);
+  ['fDay', 'fFrom', 'fTo', 'fSort', 'fDiet'].forEach(id => $(id).onchange = loadOffers);
   let sRatings = {};
   const ratingHtml = (sid) => { const r = sRatings[sid]; return r ? `<span class="stars" style="font-size:15px">★</span> <b>${Number(r.avg_stars).toFixed(1).replace('.', ',')}</b> <span class="muted">(${r.reviews_count})</span>` : ''; };
   function relScore(o) {
@@ -845,7 +846,6 @@
     const tags = [
       isNow(o) ? '<span class="badge hot">⏰ Atsiimk dabar</span>' : '',
       heroes.has(o.seller_id) ? '<span class="badge hero">⭐ Vietinis herojus</span>' : '',
-      o.vegan ? '<span class="badge veg">🌱 Veganiška</span>' : (o.vegetarian ? '<span class="badge veg">🥗 Vegetariška</span>' : ''),
       discount(o) >= 50 ? `<span class="badge hot">🔥 −${discount(o)} %</span>` : ''
     ].join('');
     return `<div class="offer">${heartBtn(o.seller_id, o.business_name)}<a class="olink" href="#pasiulymas?id=${o.id}">
@@ -874,13 +874,16 @@
     const timeFilter = $('fFrom').value !== '06:00' || $('fTo').value !== '23:30';
     $('fClear').classList.toggle('hidden', !timeFilter);
     data = data.filter(pickupMatch);
+    const diet = $('fDiet').value;
+    if (diet === 'vegan') data = data.filter(o => o.vegan);
+    else if (diet === 'veg') data = data.filter(o => o.vegetarian || o.vegan);
     const mine = new Set();
     await loadFavs();
     if (user && profile && profile.role === 'pirkejas') {
       const { data: r } = await db.from('reservations').select('offer_id,status').eq('buyer_id', user.id);
       (r || []).filter(x => x.status !== 'atsaukta').forEach(x => mine.add(x.offer_id));
     }
-    const filters = { '@megstami': o => favs.has(o.seller_id), '@dabar': isNow, '@vegan': o => o.vegan, '@veg': o => o.vegetarian || o.vegan, '@herojai': o => heroes.has(o.seller_id), '@ypatingi': isSpecial };
+    const filters = { '@megstami': o => favs.has(o.seller_id), '@dabar': isNow, '@herojai': o => heroes.has(o.seller_id), '@ypatingi': isSpecial };
     let shown = data;
     if (selChip) shown = data.filter(filters[selChip] || (o => o.category === selChip));
     shown = sortOffers(shown);
@@ -897,7 +900,7 @@
       rows.innerHTML = sec.map(([t, d, arr]) => `<section class="rowsec"><h2>${t}</h2><p class="muted">${d}</p><div class="hrow">${arr.map(o => offerCard(o, mine)).join('')}</div></section>`).join('');
     }
     $('allTitle').textContent = selChip ? (CHIPS.find(c => c[0] === selChip) || [, ''])[1] : 'Visi pasiūlymai';
-    list.innerHTML = shown.length ? shown.map(o => offerCard(o, mine)).join('') : `<div class="empty">${timeFilter ? 'Pasirinktu atsiėmimo laiku pasiūlymų nėra. Pabandyk kitą laiką.' : !selChip ? ($('fDay').value === '0' ? 'Šiandien pasiūlymų nėra. Pažiūrėk, kas siūloma rytoj.' : 'Rytojui pasiūlymų dar nėra.') : selChip === '@megstami' ? (favs.size ? 'Tavo mėgstamos įmonės šiuo metu pasiūlymų neturi. Kai įkels, gausi pranešimą 🔔' : 'Dar neturi mėgstamų. Paspausk ♡ pasiūlymo kampe, ir įmonė atsiras čia.') : selChip ? 'Šioje kategorijoje pasiūlymų dabar nėra.' : empty}</div>`;
+    list.innerHTML = shown.length ? shown.map(o => offerCard(o, mine)).join('') : `<div class="empty">${diet && !data.length ? 'Pasiūlymų pagal pasirinktą dietą dabar nėra.' : timeFilter ? 'Pasirinktu atsiėmimo laiku pasiūlymų nėra. Pabandyk kitą laiką.' : !selChip ? ($('fDay').value === '0' ? 'Šiandien pasiūlymų nėra. Pažiūrėk, kas siūloma rytoj.' : 'Rytojui pasiūlymų dar nėra.') : selChip === '@megstami' ? (favs.size ? 'Tavo mėgstamos įmonės šiuo metu pasiūlymų neturi. Kai įkels, gausi pranešimą 🔔' : 'Dar neturi mėgstamų. Paspausk ♡ pasiūlymo kampe, ir įmonė atsiras čia.') : selChip ? 'Šioje kategorijoje pasiūlymų dabar nėra.' : empty}</div>`;
     document.querySelectorAll('#v-home [data-reserve]').forEach(b => b.onclick = () => {
       const m = b.nextElementSibling; reserve(Number(b.dataset.reserve), b, m);
     });
