@@ -397,6 +397,7 @@
       <form id="loginForm" class="hidden" novalidate style="display:flex;flex-direction:column;gap:14px">
         <div class="field"><label for="liEmail">El. paštas</label><input id="liEmail" type="email" autocomplete="email"></div>
         <div class="field"><label for="liPass">Slaptažodis</label><input id="liPass" type="password" autocomplete="current-password"></div>
+        <label class="consent" style="font-size:16px;color:var(--text)"><input type="checkbox" id="liRemember" checked> Prisiminti mane šiame įrenginyje</label>
         <button class="btn" type="submit">Prisijungti</button>
         <button class="linkbtn" type="button" id="forgotBtn">Pamiršai slaptažodį?</button>
         <div class="msg" id="loginMsg" role="status"></div>
@@ -721,7 +722,14 @@
 <script>
   const SUPABASE_URL = 'https://vcsdbmewuqiatjppzmlp.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_-NEwUKDDd6WQhd-LvtG1Bw_V9Ag5-WV';
-  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  // „Prisiminti mane“: pažymėjus – prisijungimas išsaugomas ilgam (localStorage), nepažymėjus – tik iki naršyklės uždarymo (sessionStorage)
+  const remember = () => { try { return localStorage.getItem('dropis_remember') !== '0'; } catch (e) { return true; } };
+  const authStore = {
+    getItem: (k) => { try { return localStorage.getItem(k) ?? sessionStorage.getItem(k); } catch (e) { return null; } },
+    setItem: (k, v) => { try { if (remember()) { localStorage.setItem(k, v); sessionStorage.removeItem(k); } else { sessionStorage.setItem(k, v); localStorage.removeItem(k); } } catch (e) {} },
+    removeItem: (k) => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) {} }
+  };
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: authStore } });
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
@@ -851,6 +859,7 @@
     e.preventDefault();
     const msg = $('loginMsg');
     say(msg, 'Jungiamasi…', true);
+    try { localStorage.setItem('dropis_remember', $('liRemember').checked ? '1' : '0'); } catch (_) {}
     const { error } = await db.auth.signInWithPassword({ email: $('liEmail').value.trim(), password: $('liPass').value });
     if (error) return say(msg, translate(error));
     say(msg, '');
