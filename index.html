@@ -183,6 +183,16 @@
   .bdg { border:1px solid var(--line); border-radius:16px; padding:14px; text-align:center; background:#fff; }
   .bdg .ic { font-size:32px; }
   .bdg.off { opacity:.35; filter:grayscale(1); }
+  .refbox { background:linear-gradient(135deg,#F0FFF5,#fff); border-color:#9BE7B4; }
+  .reflink { display:flex; gap:8px; flex-wrap:wrap; }
+  .reflink input { flex:1 1 220px; min-width:0; }
+  .ladder { display:flex; flex-direction:column; gap:8px; }
+  .step { display:flex; gap:12px; align-items:center; border:1px solid var(--line); border-radius:14px; padding:12px; background:#fff; }
+  .step .ic { font-size:26px; width:36px; text-align:center; flex:none; }
+  .step.done { border-color:#22C55E; background:#EFFFF4; }
+  .step .st { margin-left:auto; font-size:20px; flex:none; }
+  .refbar { height:10px; border-radius:99px; background:#E5E7EB; overflow:hidden; }
+  .refbar i { display:block; height:100%; background:var(--green, #16A34A); border-radius:99px; }
   footer { padding:30px 0 40px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-top:40px; }
   .view { padding:36px 0; }
   .hidden { display:none !important; }
@@ -271,6 +281,7 @@
       </div>
 
       <form id="signupForm" novalidate style="display:flex;flex-direction:column;gap:14px">
+        <div class="msg ok hidden" id="refBanner"></div>
         <div class="roles" role="radiogroup" aria-label="Paskyros tipas">
           <label><input type="radio" name="role" value="pirkejas" checked><span><b>Pirkėjas</b><small>Rezervuoju ir atsiimu</small></span></label>
           <label><input type="radio" name="role" value="pardavejas"><span><b>Įmonė</b><small>Parduodu savo likučius</small></span></label>
@@ -440,6 +451,7 @@
     </form>
 
     <div id="pBuyerExtras">
+      <div class="optbox refbox" style="margin-bottom:20px" id="pRef"></div>
       <div class="optbox" style="margin-bottom:20px">
         <label class="consent" style="font-size:16px;color:var(--text);font-weight:700"><input type="checkbox" id="pLoyal"> 🏆 Dalyvauti lojalumo programoje</label>
         <span class="muted" style="font-size:14px">Nebūtina. Rodysime tavo ženkliukus, taškus ir kiek maisto išgelbėjai.</span>
@@ -545,7 +557,7 @@
     if (l.includes('already registered')) return 'Toks el. paštas jau užregistruotas. Prisijunk.';
     if (l.includes('rate limit')) return 'Per daug bandymų. Pabandyk po kelių minučių.';
     if (l.includes('password')) return 'Slaptažodis per silpnas: naudok bent 8 simbolius.';
-    if (/[ąčęėįšųūž]/i.test(m) || m.startsWith('Reikia') || m.startsWith('Atsiimti') || m.startsWith('Visi') || m.startsWith('Pasiūlymas') || m.startsWith('Šį') || m.startsWith('Ši') || m.startsWith('Rezerv')) return m;
+    if (/[ąčęėįšųūž]/i.test(m) || m.startsWith('Reikia') || m.startsWith('Atsiimti') || m.startsWith('Visi') || m.startsWith('Pasiūlymas') || m.startsWith('Šį') || m.startsWith('Ši') || m.startsWith('Rezerv') || m.startsWith('Neturi')) return m;
     return 'Įvyko klaida. Pabandyk dar kartą.';
   }
 
@@ -599,7 +611,10 @@
   }));
 
   // ---------- Registracija / prisijungimas ----------
+  function getRef() { try { return localStorage.getItem('dropis_ref'); } catch (e) { return null; } }
   function showTab(login) {
+    const rf = getRef(); $('refBanner').classList.toggle('hidden', !rf);
+    if (rf) $('refBanner').textContent = '🎁 Tave pakvietė ' + rf + '! Užsiregistruok kaip pirkėjas ir atsiimk pirmą užsakymą.';
     $('signupForm').classList.toggle('hidden', login);
     $('loginForm').classList.toggle('hidden', !login);
     $('newPassForm').classList.add('hidden');
@@ -628,7 +643,7 @@
     if (free === false) return say(msg, 'Toks slapyvardis jau užimtas. Sugalvok kitą.');
     const { data, error } = await db.auth.signUp({ email, password, options: {
       emailRedirectTo: window.location.origin + '/?patvirtinta=1',
-      data: { role, first_name: first, last_name: last, nickname: nick, city: $('suCity').value, business: role === 'pardavejas' ? $('suBiz').value.trim() : null } } });
+      data: { role, ref: getRef() || null, first_name: first, last_name: last, nickname: nick, city: $('suCity').value, business: role === 'pardavejas' ? $('suBiz').value.trim() : null } } });
     if (error) return say(msg, translate(error));
     if (data.session) say(msg, 'Paskyra sukurta!', true);
     else { say(msg, 'Beveik baigta! Patikrink el. paštą (ir Spam / Reklamos skiltis) ir paspausk patvirtinimo nuorodą.', true); $('signupForm').reset(); $('bizField').classList.add('hidden'); }
@@ -798,6 +813,13 @@
       const { data: r } = await db.from('reservations').select('id').eq('buyer_id', user.id).eq('offer_id', id).neq('status', 'atsaukta');
       has = !!(r && r.length);
     }
+    let myRef = null, partner = false;
+    { const { data: pp } = await db.rpc('prize_partners'); partner = (pp || []).some(x => (x.prize_partners || x) === o.seller_id); }
+    if (user && profile && profile.role === 'pirkejas') { const { data: mr } = await db.rpc('my_referrals'); myRef = mr; }
+    const earlyUntil = isSpecial(o) ? new Date(new Date(o.created_at).getTime() + 30 * 60000) : null;
+    const early = earlyUntil && earlyUntil > new Date();
+    const earlyBlocked = early && !(myRef && myRef.qualified >= 3);
+    const hhmm = (d) => d.toLocaleTimeString('lt-LT', { hour: '2-digit', minute: '2-digit' });
     let subDays = null;
     if (user && profile && profile.role === 'pirkejas') {
       const { data: sb } = await db.from('subscriptions').select('weekdays').eq('buyer_id', user.id).eq('seller_id', o.seller_id).maybeSingle();
@@ -821,14 +843,17 @@
     }
     else if (sold) action = '<button class="btn" disabled>Visi rezervuoti</button>';
     else if (user && profile && profile.role === 'pardavejas') action = '<button class="btn" disabled>Rezervuoja tik pirkėjai</button>';
-    else action = '<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti</button>';
+    else if (earlyBlocked) action = `<div class="optbox refbox"><b>🔥 Ankstyva prieiga</b><span class="muted" style="font-size:14px">Pirmas 30 min. šį ypatingą pasiūlymą gali rezervuoti tik pakvietę 3 draugus. Visiems – nuo <b>${hhmm(earlyUntil)}</b>.</span><button class="btn" disabled>Rezervuoti galėsi nuo ${hhmm(earlyUntil)}</button><a href="${user ? '#profilis' : '#registracija?nauja'}" style="font-weight:700">🎁 Kviesk draugus ir rezervuok pirmas →</a></div>`;
+    else action = (early ? '<div class="badge hot" style="align-self:flex-start">🔥 Tu turi ankstyvą prieigą!</div>' : '') +
+      ((partner && myRef && myRef.active_coupons > 0) ? '<label class="consent" style="font-size:16px;color:var(--text);font-weight:700"><input type="checkbox" id="dCoupon" checked> 🎁 Naudoti kuponą: maišelis nemokamai</label>' : '') +
+      '<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti</button>';
     box.innerHTML = `<div class="detail">
       <div>
         <div class="cover"><img src="${esc(ph[0])}" alt="${esc(o.title)}" id="dCover"></div>
         ${ph.length > 1 ? `<div class="thumbs" style="margin-top:10px">${ph.map((u, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-src="${esc(u)}" aria-label="Nuotrauka ${i + 1}"><img src="${esc(u)}" alt=""></button>`).join('')}</div>` : ''}
       </div>
       <div style="display:flex;flex-direction:column;gap:14px">
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge gray">${catName[o.category] || ''}</span>${o.vegan ? '<span class="badge veg">🌱 Veganiška</span>' : (o.vegetarian ? '<span class="badge veg">🥗 Vegetariška</span>' : '')}${isNow(o) ? '<span class="badge hot">⏰ Atsiimk dabar</span>' : ''}<span class="badge ${sold ? 'gray' : ''}">${sold ? 'Neliko' : 'Liko ' + left}</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge gray">${catName[o.category] || ''}</span>${o.vegan ? '<span class="badge veg">🌱 Veganiška</span>' : (o.vegetarian ? '<span class="badge veg">🥗 Vegetariška</span>' : '')}${isNow(o) ? '<span class="badge hot">⏰ Atsiimk dabar</span>' : ''}${partner ? '<span class="badge">🎁 Galima su kuponu</span>' : ''}<span class="badge ${sold ? 'gray' : ''}">${sold ? 'Neliko' : 'Liko ' + left}</span></div>
         <h1 style="font-size:clamp(28px,4vw,40px);margin:0">${esc(o.title)}</h1>
         <div class="muted">${esc(o.business_name)}${o.city ? ' · ' + esc(o.city) : ''}${km != null ? ` · <span class="dist">${fmtKm(km)} nuo tavęs</span>` : ''}</div>
         ${ratingHtml(o.seller_id) ? `<div>${ratingHtml(o.seller_id)} <span class="muted">pirkėjų įvertinimas</span></div>` : ''}
@@ -884,7 +909,8 @@
   async function reserve(id, btn, msgEl) {
     if (!user) { location.hash = '#registracija?nauja'; return; }
     btn.disabled = true;
-    const { error } = await db.rpc('reserve_offer', { p_offer_id: id });
+    const cp = $('dCoupon');
+    const { error } = await db.rpc('reserve_offer', { p_offer_id: id, p_coupon: !!(cp && cp.checked && btn.id === 'dReserve') });
     if (error) { say(msgEl || $('rm-' + id), translate(error)); btn.disabled = false; return; }
     location.hash = '#rezervacijos';
   }
@@ -910,7 +936,7 @@
           <span class="badge ${r.status === 'atsaukta' ? 'red' : r.status === 'atsiimta' ? 'gray' : ''}">${statusName[r.status]}</span></div>
         <div class="kv"><span>Atsiėmimas</span><span>${o.pickup_start ? esc(when(o.pickup_start, o.pickup_end)) : ''}</span></div>
         <div class="kv"><span>Užsakymo kodas</span><span class="code">${esc(r.code)}</span></div>
-        <div class="kv"><span>Mokėti vietoje</span><span style="font-weight:700">${eur(o.price)}</span></div>
+        <div class="kv"><span>Mokėti vietoje</span><span style="font-weight:700">${r.coupon_id ? '0 € <span class="badge">🎁 Kuponas</span>' : eur(o.price)}</span></div>
         ${active ? `<div class="swipe" data-swipe="${r.id}" data-what="${esc(o.title)} · ${esc(o.business_name)}"><span>Perbrauk, kad atsiimtum →</span><div class="knob" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#04210F" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg></div></div>
           <p class="muted" style="margin:0;font-size:13px">Perbrauk tik būdamas vietoje, darbuotojo akivaizdoje.</p>
           <button class="btn danger small" data-cancel="${r.id}" style="align-self:flex-start">Atšaukti rezervaciją</button>` : ''}
@@ -1152,7 +1178,7 @@
     list.innerHTML = data.map(r => {
       const o = r.offers || {};
       return `<div class="res">
-        <div style="display:flex;justify-content:space-between;gap:10px"><div><span class="code">${esc(r.code)}</span><div class="muted">${esc(o.title)} · ${o.pickup_start ? esc(when(o.pickup_start, o.pickup_end)) : ''}</div><div style="font-size:14px">Pirkėjas: <b>${esc(r.buyer_nickname || 'Pirkėjas')}</b> ${ratingTxt(ratings[r.buyer_id])}</div></div>
+        <div style="display:flex;justify-content:space-between;gap:10px"><div><span class="code">${esc(r.code)}</span><div class="muted">${esc(o.title)} · ${o.pickup_start ? esc(when(o.pickup_start, o.pickup_end)) : ''}</div><div style="font-size:14px">Pirkėjas: <b>${esc(r.buyer_nickname || 'Pirkėjas')}</b> ${ratingTxt(ratings[r.buyer_id])}</div>${r.coupon_id ? '<div class="badge" style="margin-top:6px">🎁 Dropis kuponas – atiduoti nemokamai</div>' : ''}</div>
         <span class="badge ${r.status === 'atsaukta' ? 'red' : r.status === 'atsiimta' ? 'gray' : ''}">${statusName[r.status]}</span></div>
         ${r.status === 'rezervuota' ? `<button class="btn small" data-give="${r.id}" style="align-self:flex-start">Pažymėti, kad atiduota</button>` : ''}
         <div class="msg" id="sr-${r.id}"></div></div>`;
@@ -1273,6 +1299,7 @@
     if (profile.role !== 'pardavejas') {
       $('pLoyal').checked = !!profile.loyalty_opt_in;
       renderLoyalty();
+      renderReferral();
       const { data: subs } = await db.from('subscriptions').select('*').eq('buyer_id', user.id).order('created_at');
       const dn = ['', 'Pr', 'An', 'Tr', 'Kt', 'Pn', 'Š', 'S'];
       $('pSubs').innerHTML = (subs && subs.length) ? subs.map(x => `<div class="res" style="flex-direction:row;justify-content:space-between;align-items:center"><div><b>${esc(x.business_name || 'Įmonė')}</b><div class="muted" style="font-size:14px">${x.weekdays.slice().sort().map(d => dn[d]).join(', ')}</div></div><button class="btn ghost small" data-unsub="${x.id}">Išjungti</button></div>`).join('')
@@ -1316,6 +1343,48 @@
         <div class="kv"><span>Kaina</span><span><b>${eur(p)}</b>${v ? `<span class="old">${eur(v)}</span>` : ''}${off !== null ? ` <span class="badge">−${off} %</span>` : ''}</span></div>
       </div>`;
     }).join('');
+  }
+
+  async function renderReferral() {
+    const box = $('pRef');
+    const { data: d } = await db.rpc('my_referrals');
+    if (!d) { box.innerHTML = ''; return; }
+    const q = d.qualified || 0;
+    const link = d.nickname ? location.origin + '/?k=' + encodeURIComponent(d.nickname) : '';
+    const steps = [
+      [1, '👤', '1 draugas', 'Eilėje į išparduotus pasiūlymus tu esi <b>pirmas</b>'],
+      [3, '👥', '3 draugai', '🔥 Ypatingus pasiūlymus rezervuoji <b>30 min. anksčiau</b> už visus'],
+      [5, '🎉', '5 draugai', '<b>Nemokamas staigmenos maišelis</b> (už kas 5 draugus)']
+    ];
+    const next = steps.find(s => q < s[0]);
+    const canClaim = d.coupons_earned > d.coupons_issued;
+    box.innerHTML = `<b style="font-size:20px">🎁 Kviesk draugus ir gauk prizų!</b>
+      <span class="muted" style="font-size:14px">Draugas užsiregistruoja per tavo nuorodą. Kai jis <b>atsiima pirmą užsakymą</b>, jis įskaitomas tau.</span>
+      ${link ? `<div class="reflink"><input id="refLink" readonly value="${esc(link)}" aria-label="Tavo kvietimo nuoroda"><button class="btn small" type="button" id="refShare">Dalintis</button><button class="btn ghost small" type="button" id="refCopy">Kopijuoti</button></div>`
+        : '<div class="msg">Nusistatyk slapyvardį viršuje, kad gautum savo kvietimo nuorodą.</div>'}
+      <div class="kv"><span>Įskaityta draugų: <b style="color:var(--text)">${q}</b></span><span class="muted">užsiregistravo ${d.invited}</span></div>
+      ${next ? `<div class="refbar" aria-hidden="true"><i style="width:${Math.min(100, Math.round(q / next[0] * 100))}%"></i></div><span class="muted" style="font-size:14px">Iki kito prizo liko ${next[0] - q} draug${next[0] - q === 1 ? 'as' : 'ai'}</span>` : ''}
+      <div class="ladder">${steps.map(([n, ic, t, txt]) => `<div class="step ${q >= n ? 'done' : ''}"><div class="ic">${ic}</div><div><b>${t}</b><div style="font-size:14px">${txt}</div></div><div class="st">${q >= n ? '✅' : '🔒'}</div></div>`).join('')}
+        <div class="step ${d.tickets ? 'done' : ''}"><div class="ic">🎟️</div><div><b>Kiekvienas draugas</b><div style="font-size:14px">Bilietas į <b>mėnesio loteriją</b>${d.prize ? `: laimėk <b>${esc(d.prize)}</b>${d.sponsor ? ' nuo ' + esc(d.sponsor) : ''}` : ''}</div><div class="muted" style="font-size:13px">Šį mėnesį turi bilietų: <b>${d.tickets}</b></div></div></div>
+      </div>
+      ${canClaim ? (d.month_left > 0 ? '<button class="btn" type="button" id="refClaim">🎉 Atsiimti nemokamą maišelį</button>' : '<div class="msg">Šio mėnesio prizai išdalinti, kitas etapas nuo 1 d.</div>') : ''}
+      ${d.active_coupons ? `<div class="msg ok">🎁 Turi kuponų: <b>${d.active_coupons}</b>. Rezervuok pasiūlymą su ženklu „🎁 Galima su kuponu“ ir pažymėk „Naudoti kuponą“.</div>` : ''}
+      ${d.last_winner ? `<span class="muted" style="font-size:13px">🏆 Paskutinės loterijos laimėtojas: <b>${esc(d.last_winner.nickname || '')}</b>${d.last_winner.prize ? ' (' + esc(d.last_winner.prize) + ')' : ''}</span>` : ''}
+      <div class="msg" id="refMsg"></div>`;
+    if ($('refCopy')) $('refCopy').onclick = async () => {
+      try { await navigator.clipboard.writeText(link); } catch (e) { $('refLink').select(); document.execCommand('copy'); }
+      toast('Nuoroda nukopijuota!', 2500);
+    };
+    if ($('refShare')) $('refShare').onclick = async () => {
+      const text = 'Prisijunk prie Dropis ir pirk maistą bei gėles iki 70 % pigiau! 🥐💐';
+      if (navigator.share) { try { await navigator.share({ title: 'Dropis', text, url: link }); } catch (e) {} }
+      else { try { await navigator.clipboard.writeText(text + ' ' + link); } catch (e) {} toast('Nuoroda nukopijuota – įklijuok draugui!', 3000); }
+    };
+    if ($('refClaim')) $('refClaim').onclick = async () => {
+      const { error } = await db.rpc('claim_coupon');
+      if (error) return say($('refMsg'), translate(error));
+      toast('🎉 Kuponas tavo! Naudok jį rezervuodamas.'); renderReferral();
+    };
   }
 
   async function renderLoyalty() {
@@ -1598,6 +1667,20 @@
     document.body.appendChild(t); setTimeout(() => t.remove(), ms || 6000);
   }
   const qs = new URLSearchParams(location.search);
+  if (qs.has('k')) {
+    const k = (qs.get('k') || '').trim().slice(0, 20);
+    if (k) { try { localStorage.setItem('dropis_ref', k); } catch (e) {} setTimeout(() => toast('🎁 ' + k + ' pakvietė tave į Dropis! Užsiregistruok ir pirk iki 70 % pigiau.'), 400); }
+    qs.delete('k');
+    history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '') + location.hash);
+  }
+  async function applyRef() {
+    if (!user || !profile || profile.role !== 'pirkejas' || profile.referred_by) return;
+    const k = getRef() || (user.user_metadata || {}).ref;
+    if (!k) return;
+    const { data } = await db.rpc('set_referrer', { p_code: k });
+    try { localStorage.removeItem('dropis_ref'); } catch (e) {}
+    if (data) toast('🎁 Pakvietimas įskaitytas! Atsiimk pirmą užsakymą.');
+  }
   if (qs.has('patvirtinta')) {
     qs.delete('patvirtinta');
     history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '') + location.hash);
@@ -1616,6 +1699,7 @@
     }
     setTimeout(async () => {
       await loadProfile();
+      applyRef();
       if (event === 'SIGNED_IN' && location.hash.startsWith('#registracija')) location.hash = '#';
       route();
     }, 0);
