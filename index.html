@@ -68,6 +68,14 @@
   .tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#EEF1EC; border-radius:14px; padding:5px; }
   .tabs button { min-height:44px; border:0; border-radius:10px; background:transparent; color:var(--muted); font:600 15px Inter, sans-serif; cursor:pointer; }
   .tabs button.on { background:#fff; color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .seg { display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .segr { border:2px solid var(--line); border-radius:99px; padding:8px 14px; font-weight:600; cursor:pointer; display:inline-flex; gap:6px; align-items:center; }
+  .segr input { position:absolute; opacity:0; pointer-events:none; }
+  .segr:has(input:checked) { border-color:var(--green); background:var(--green-l); }
+  .segr:has(input:focus-visible) { outline:2px solid var(--green); outline-offset:2px; }
+  .seg .seglab { font-weight:600; margin-right:2px; }
+  .seg button { border:2px solid var(--line); background:#fff; border-radius:99px; padding:8px 14px; font:inherit; font-weight:600; cursor:pointer; min-height:40px; }
+  .seg button.on { border-color:var(--green); background:var(--green-l); }
   .roles { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .roles label { display:flex; gap:10px; border:2px solid var(--line); border-radius:14px; padding:14px; cursor:pointer; }
   .roles label:has(input:checked) { border-color:var(--green); background:var(--green-l); }
@@ -245,7 +253,7 @@
       </div>
       <div class="filters" style="margin:0">
         <select id="fDist" aria-label="Atstumas"><option value="2">Iki 2 km</option><option value="5">Iki 5 km</option><option value="10" selected>Iki 10 km</option><option value="25">Iki 25 km</option><option value="">Visa Lietuva</option></select>
-        <label class="muted" for="fDiet" style="align-self:center;font-weight:600">Dieta</label><select id="fDiet" aria-label="Dieta"><option value="" selected>Visi</option><option value="veg">🥗 Vegetariška</option><option value="vegan">🌱 Veganiška</option></select>
+        <div class="seg" role="radiogroup" aria-label="Dieta" id="fDietSeg"><span class="muted seglab">Dieta</span><button type="button" data-diet="" class="on" aria-pressed="true">Nėra</button><button type="button" data-diet="veg" aria-pressed="false">🥗 Vegetariška</button><button type="button" data-diet="vegan" aria-pressed="false">🌱 Veganiška</button></div><input type="hidden" id="fDiet" value="">
         <select id="fDay" aria-label="Atsiėmimo diena"><option value="0" selected>Šiandien</option><option value="1">Rytoj</option></select>
         <label class="muted" for="fFrom" style="align-self:center;font-weight:600">Nuo</label><select id="fFrom" aria-label="Atsiėmimas nuo"><option selected>06:00</option><option>06:30</option><option>07:00</option><option>07:30</option><option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option><option>22:30</option><option>23:00</option><option>23:30</option></select>
         <label class="muted" for="fTo" style="align-self:center;font-weight:600">iki</label><select id="fTo" aria-label="Atsiėmimas iki"><option>06:00</option><option>06:30</option><option>07:00</option><option>07:30</option><option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option><option>22:30</option><option>23:00</option><option selected>23:30</option></select>
@@ -367,9 +375,13 @@
         <div class="field"><label for="oTitle">Pavadinimas</label><input id="oTitle" placeholder="pvz., Kepinių staigmenos maišelis" maxlength="80"></div>
         <div class="field"><label for="oCat">Kategorija</label><select id="oCat"><option value="patiekalai">Patiekalai</option><option value="kepiniai" selected>Kepiniai</option><option value="bakaleja">Parduotuvių produktai</option><option value="saldumynai">Saldumynai ir užkandžiai</option><option value="kita">Kita</option></select></div>
       </div>
-      <div class="row-btns" style="gap:18px">
-        <label class="consent" style="font-size:15px;color:var(--text)"><input type="checkbox" id="oVegan"> 🌱 Veganiška</label>
-        <label class="consent" style="font-size:15px;color:var(--text)"><input type="checkbox" id="oVeg"> 🥗 Vegetariška</label>
+      <div class="field"><span>Dieta</span>
+        <div class="seg" role="radiogroup" aria-label="Dieta">
+          <label class="segr"><input type="radio" name="oDiet" value="" checked> Nėra</label>
+          <label class="segr"><input type="radio" name="oDiet" value="veg"> 🥗 Vegetariška</label>
+          <label class="segr"><input type="radio" name="oDiet" value="vegan"> 🌱 Veganiška</label>
+        </div>
+        <span class="muted" style="font-size:13px">Pažymėk tik jei tikrai tinka: <b>vegetariška</b> – be mėsos ir žuvies, <b>veganiška</b> – be jokių gyvūninės kilmės produktų (be pieno, kiaušinių, medaus). Jei paliksi „Nėra“, pasiūlymas bus rodomas žmonėms be šių dietų.</span>
       </div>
       <div class="field"><label for="oDesc">Kas gali būti viduje? (nebūtina)</label><textarea id="oDesc" maxlength="500" placeholder="pvz., dienos duona, bandelės, pyragėliai"></textarea></div>
       <div class="field"><span>Pasirink paveikslėlį</span><div class="covers" role="radiogroup" aria-label="Paveikslėlis"><label title="Submarinai"><input type="radio" name="oCover" value="submarinai"><img src="https://images.unsplash.com/photo-1554433607-66b5efe9d304?auto=format&fit=crop&w=800&h=600&q=70" alt="Submarinai" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/pietus.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Submarinai</span></label><label title="Bandelės"><input type="radio" name="oCover" value="bandeles"><img src="https://images.unsplash.com/photo-1694632288834-17d86b340745?auto=format&fit=crop&w=800&h=600&q=70" alt="Bandelės" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/kepiniai.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Bandelės</span></label><label title="Duona ir batonai"><input type="radio" name="oCover" value="duona" checked><img src="https://images.unsplash.com/photo-1768203633104-cad5a3802958?auto=format&fit=crop&w=800&h=600&q=70" alt="Duona ir batonai" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/kepiniai.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Duona ir batonai</span></label><label title="Mėsos gaminiai"><input type="radio" name="oCover" value="mesa"><img src="https://images.unsplash.com/photo-1792407041690-97759515268b?auto=format&fit=crop&w=800&h=600&q=70" alt="Mėsos gaminiai" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/bakaleja.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Mėsos gaminiai</span></label><label title="Užkandžiai"><input type="radio" name="oCover" value="uzkandziai"><img src="https://images.unsplash.com/photo-1528751014936-863e6e7a319c?auto=format&fit=crop&w=800&h=600&q=70" alt="Užkandžiai" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/kava.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Užkandžiai</span></label><label title="Saldumynai"><input type="radio" name="oCover" value="saldumynai"><img src="https://images.unsplash.com/photo-1534119428213-bd2626145164?auto=format&fit=crop&w=800&h=600&q=70" alt="Saldumynai" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/desertai.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Saldumynai</span></label><label title="Staigmena"><input type="radio" name="oCover" value="kita"><img src="https://images.unsplash.com/photo-1616429368325-d5d7542b0ec3?auto=format&fit=crop&w=800&h=600&q=70" alt="Staigmena" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/kita.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Staigmena</span></label></div></div>
@@ -802,7 +814,12 @@
   }
   renderChips();
   $('fDist').onchange = loadOffers;
-  ['fDay', 'fFrom', 'fTo', 'fSort', 'fDiet'].forEach(id => $(id).onchange = loadOffers);
+  ['fDay', 'fFrom', 'fTo', 'fSort'].forEach(id => $(id).onchange = loadOffers);
+  $('fDietSeg').querySelectorAll('[data-diet]').forEach(b => b.onclick = () => {
+    $('fDiet').value = b.dataset.diet;
+    $('fDietSeg').querySelectorAll('[data-diet]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+    loadOffers();
+  });
   let sRatings = {};
   const ratingHtml = (sid) => { const r = sRatings[sid]; return r ? `<span class="stars" style="font-size:15px">★</span> <b>${Number(r.avg_stars).toFixed(1).replace('.', ',')}</b> <span class="muted">(${r.reviews_count})</span>` : ''; };
   function relScore(o) {
@@ -1289,12 +1306,12 @@
     say(msg, 'Skelbiama…', true);
     const { error } = await db.from('offers').insert({
       seller_id: user.id, title, description: $('oDesc').value.trim() || null, category: $('oCat').value,
-      vegan: $('oVegan').checked, vegetarian: $('oVegan').checked || $('oVeg').checked,
+      vegan: document.querySelector('input[name="oDiet"]:checked').value === 'vegan', vegetarian: document.querySelector('input[name="oDiet"]:checked').value !== '',
       price, value, quantity_total: qty, pickup_start: start.toISOString(), pickup_end: end.toISOString(), photos: urls,
       cover: (document.querySelector('input[name="oCover"]:checked') || {}).value || 'kita' });
     if (error) { console.error('offer insert', error); return say(msg, /[ąčęėįšųūž]/i.test(error.message || '') ? error.message : 'Nepavyko paskelbti (' + (error.code || '') + ': ' + (error.message || 'nežinoma klaida') + ')'); }
     say(msg, 'Pasiūlymas paskelbtas!', true);
-    $('oTitle').value = ''; $('oDesc').value = ''; $('oPrice').value = ''; $('oValue').value = ''; $('oVegan').checked = false; $('oVeg').checked = false;
+    $('oTitle').value = ''; $('oDesc').value = ''; $('oPrice').value = ''; $('oValue').value = ''; document.querySelector('input[name="oDiet"][value=""]').checked = true;
     pending.forEach(p => URL.revokeObjectURL(p.url)); pending = []; renderPending();
     loadSellerOffers();
   });
