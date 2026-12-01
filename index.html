@@ -169,6 +169,20 @@
   .rate { display:flex; gap:4px; align-items:center; flex-wrap:wrap; }
   .rate button { width:44px; height:44px; border:0; background:none; font-size:30px; line-height:1; cursor:pointer; color:#D5DAD2; padding:0; }
   .rate button.on { color:#F5B301; }
+  .bell { position:relative; }
+  .bell .cnt { position:absolute; top:4px; right:4px; min-width:18px; height:18px; border-radius:999px; background:#E8573C; color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; padding:0 4px; }
+  .notif { display:block; padding:12px 14px; border-radius:14px; border:1px solid var(--line); text-decoration:none; color:var(--text); }
+  .notif.new { background:var(--green-l); border-color:#BDEFCF; }
+  .notif small { display:block; color:var(--muted); margin-top:4px; }
+  .days { display:flex; gap:6px; flex-wrap:wrap; }
+  .days label { display:inline-flex; align-items:center; justify-content:center; min-width:48px; min-height:44px; border-radius:12px; border:1px solid var(--line); cursor:pointer; font-weight:700; background:#fff; }
+  .days label:has(input:checked) { background:var(--green); border-color:var(--green); color:#04210F; }
+  .days input { position:absolute; opacity:0; }
+  .optbox { border:1px solid var(--line); border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:10px; background:#fff; }
+  .badges { display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:10px; }
+  .bdg { border:1px solid var(--line); border-radius:16px; padding:14px; text-align:center; background:#fff; }
+  .bdg .ic { font-size:32px; }
+  .bdg.off { opacity:.35; filter:grayscale(1); }
   footer { padding:30px 0 40px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-top:40px; }
   .view { padding:36px 0; }
   .hidden { display:none !important; }
@@ -425,6 +439,17 @@
       <div class="msg" id="pMsg" role="status"></div>
     </form>
 
+    <div id="pBuyerExtras">
+      <div class="optbox" style="margin-bottom:20px">
+        <label class="consent" style="font-size:16px;color:var(--text);font-weight:700"><input type="checkbox" id="pLoyal"> 🏆 Dalyvauti lojalumo programoje</label>
+        <span class="muted" style="font-size:14px">Nebūtina. Rodysime tavo ženkliukus, taškus ir kiek maisto išgelbėjai.</span>
+        <div id="pLoyalBox"></div>
+      </div>
+      <div style="margin-bottom:24px">
+        <h3 style="margin-bottom:12px">🔁 Mano nuolatinės rezervacijos</h3>
+        <div class="list" id="pSubs"></div>
+      </div>
+    </div>
     <div id="pReviewsBox" style="margin-bottom:24px">
       <h3 style="margin-bottom:12px">Atsiliepimai</h3>
       <div class="list" id="pReviews"></div>
@@ -454,6 +479,10 @@
 </main>
 
 <div class="shade hidden" id="locShade"></div>
+<aside class="drawer hidden" id="notifDrawer" aria-label="Pranešimai">
+  <div class="drawer-head"><h3 style="font-size:22px">Pranešimai</h3><button type="button" class="iconbtn" id="notifClose" aria-label="Uždaryti"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="list" id="notifList"></div>
+</aside>
 <aside class="drawer hidden" id="locDrawer" aria-label="Vietos pasirinkimas">
   <div class="drawer-head"><h3 style="font-size:22px">Tavo vieta</h3><button type="button" class="iconbtn" id="locClose" aria-label="Uždaryti"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <label class="searchbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="locSearch" placeholder="Ieškoti pagal miestą ar gatvę" aria-label="Ieškoti pagal miestą ar gatvę" autocomplete="off"></label>
@@ -539,8 +568,8 @@
     else links = [['#', 'Visi pasiūlymai'], ['#rezervacijos', 'Mano rezervacijos'], ['#profilis', 'Profilis']];
     const cur = (location.hash === '#pasiulymai' || !location.hash) ? '#' : location.hash;
     $('nav').innerHTML = links.map(([h, t]) => `<a href="${h}" class="${h === cur ? 'on' : ''}">${t}</a>`).join('') +
-      (user ? `<button type="button" id="logoutBtn">Atsijungti</button>` : '');
-    if (user) $('logoutBtn').onclick = async () => { await db.auth.signOut(); location.hash = '#'; };
+      (user ? `<button type="button" class="bell" id="bellBtn" aria-label="Pranešimai">🔔<span class="cnt hidden" id="bellCnt"></span></button><button type="button" id="logoutBtn">Atsijungti</button>` : '');
+    if (user) { $('logoutBtn').onclick = async () => { await db.auth.signOut(); location.hash = '#'; }; $('bellBtn').onclick = openNotifs; refreshBell(); }
   }
 
   const views = ['home', 'pasiulymas', 'registracija', 'rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis'];
@@ -686,7 +715,7 @@
     const left = o.quantity_left, sold = left < 1, has = mine.has(o.id);
     let btn;
     if (has) btn = `<a class="btn ghost" href="#rezervacijos">Jau rezervuota ✓</a>`;
-    else if (sold) btn = `<button class="btn" disabled>Visi rezervuoti</button>`;
+    else if (sold) btn = (user && profile && profile.role === 'pardavejas') ? `<button class="btn" disabled>Visi rezervuoti</button>` : `<a class="btn ghost" href="#pasiulymas?id=${o.id}">🔔 Pranešk, kai atsiras</a>`;
     else if (user && profile && profile.role === 'pardavejas') btn = `<button class="btn" disabled>Rezervuoja tik pirkėjai</button>`;
     else btn = `<button class="btn" data-reserve="${o.id}">Rezervuoti</button>`;
     const ph = (o.photos && o.photos.length) ? o.photos : [coverUrl(o.cover)];
@@ -769,6 +798,11 @@
       const { data: r } = await db.from('reservations').select('id').eq('buyer_id', user.id).eq('offer_id', id).neq('status', 'atsaukta');
       has = !!(r && r.length);
     }
+    let subDays = null;
+    if (user && profile && profile.role === 'pirkejas') {
+      const { data: sb } = await db.from('subscriptions').select('weekdays').eq('buyer_id', user.id).eq('seller_id', o.seller_id).maybeSingle();
+      subDays = sb ? sb.weekdays : null;
+    }
     let action;
     if (own) action = `<div class="ownerbar"><b>Tai tavo pasiūlymas. Taip jį mato pirkėjai.</b>
         <div class="kv"><span>Rezervuota</span><span style="font-weight:700">${o.quantity_total - o.quantity_left} iš ${o.quantity_total}</span></div>
@@ -776,6 +810,15 @@
         <button class="btn danger small" id="dDel">Ištrinti</button></div></div>`;
     else if (!o.active || over) action = '<button class="btn" disabled>Pasiūlymas nebegalioja</button>';
     else if (has) action = '<a class="btn ghost" href="#rezervacijos">Jau rezervuota ✓ Žiūrėti rezervaciją</a>';
+    else if (sold && !(user && profile && profile.role === 'pardavejas')) {
+      let pos = 0;
+      if (user) { const { data: p } = await db.rpc('waitlist_position', { p_offer_id: id }); pos = p || 0; }
+      action = pos ? `<div class="optbox"><b>🔔 Tu eilėje: ${pos} vieta</b><span class="muted" style="font-size:14px">Kai atsiras maišelis, gausi pranešimą.</span><button class="btn ghost small" id="wLeave" style="align-self:flex-start">Išeiti iš eilės</button></div>`
+        : `<div class="optbox"><b>Visi maišeliai rezervuoti</b><span class="muted" style="font-size:14px">Jei kas nors atšauks rezervaciją, galime tau pranešti.</span>
+          <label class="consent" style="font-size:15px;color:var(--text)"><input type="radio" name="wMode" value="0" checked> Tik pranešti man</label>
+          <label class="consent" style="font-size:15px;color:var(--text)"><input type="radio" name="wMode" value="1"> Automatiškai rezervuoti man</label>
+          <button class="btn" id="wJoin">🔔 Pranešk, kai atsiras</button></div>`;
+    }
     else if (sold) action = '<button class="btn" disabled>Visi rezervuoti</button>';
     else if (user && profile && profile.role === 'pardavejas') action = '<button class="btn" disabled>Rezervuoja tik pirkėjai</button>';
     else action = '<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti</button>';
@@ -792,6 +835,11 @@
         <div><span class="bigprice">${eur(o.price)}</span>${o.value ? `<span class="old" style="font-size:18px">${eur(o.value)}</span>` : ''}${off ? `<span class="off">−${off} %</span>` : ''}</div>
         ${action}
         <div class="msg" id="rm-${o.id}"></div>
+        ${(!own && !(user && profile && profile.role === 'pardavejas')) ? `<div class="optbox" id="subBox"><b>🔁 Nuolatinė rezervacija iš ${esc(o.business_name)}</b>
+          <span class="muted" style="font-size:14px">Nebūtina. Pasirink dienas: kai ${esc(o.business_name)} tą dieną įkels pasiūlymą, jis bus rezervuotas tau automatiškai.</span>
+          <div class="days">${['Pr', 'An', 'Tr', 'Kt', 'Pn', 'Š', 'S'].map((d, i) => `<label><input type="checkbox" value="${i + 1}" ${(subDays || []).includes(i + 1) ? 'checked' : ''}>${d}</label>`).join('')}</div>
+          <div class="row-btns"><button class="btn small" id="subSave">${(subDays || []).length ? 'Atnaujinti' : 'Įjungti'}</button>${(subDays || []).length ? '<button class="btn ghost small" id="subOff">Išjungti</button>' : ''}</div>
+          <div class="msg" id="subMsg"></div></div>` : ''}
         ${o.description ? `<div><h3 style="font-size:17px">Kas gali būti viduje?</h3><p class="muted" style="margin:6px 0 0;white-space:pre-line">${esc(o.description)}</p></div>` : '<p class="muted" style="margin:0">Staigmena: tikslus turinys priklauso nuo to, kas liko dienos pabaigoje.</p>'}
         <div class="card" style="display:flex;flex-direction:column;gap:8px">
           <div class="kv"><span>Atsiėmimas</span><span style="font-weight:700">${esc(when(o.pickup_start, o.pickup_end))}</span></div>
@@ -804,6 +852,26 @@
       $('dCover').src = b.dataset.src; box.querySelectorAll('.thumbs button').forEach(x => x.classList.toggle('on', x === b));
     });
     if ($('dReserve')) $('dReserve').onclick = () => reserve(o.id, $('dReserve'));
+    if ($('wJoin')) $('wJoin').onclick = async () => {
+      if (!user) { location.hash = '#registracija?nauja'; return; }
+      const auto = document.querySelector('input[name="wMode"]:checked').value === '1';
+      const { error } = await db.rpc('join_waitlist', { p_offer_id: o.id, p_auto: auto });
+      if (error) return say($('rm-' + o.id), translate(error));
+      loadOfferPage(o.id);
+    };
+    if ($('wLeave')) $('wLeave').onclick = async () => { await db.from('waitlist').delete().eq('offer_id', o.id).eq('buyer_id', user.id); loadOfferPage(o.id); };
+    const saveSub = async (days) => {
+      if (!user) { location.hash = '#registracija?nauja'; return; }
+      const { error } = await db.rpc('set_subscription', { p_seller: o.seller_id, p_weekdays: days });
+      if (error) return say($('subMsg'), translate(error));
+      toast(days.length ? 'Nuolatinė rezervacija įjungta' : 'Nuolatinė rezervacija išjungta'); loadOfferPage(o.id);
+    };
+    if ($('subSave')) $('subSave').onclick = () => {
+      const days = [...$('subBox').querySelectorAll('.days input:checked')].map(x => Number(x.value));
+      if (!days.length) return say($('subMsg'), 'Pasirink bent vieną dieną.');
+      saveSub(days);
+    };
+    if ($('subOff')) $('subOff').onclick = () => saveSub([]);
     if ($('dStop')) $('dStop').onclick = async () => { await db.from('offers').update({ active: false }).eq('id', o.id); loadOfferPage(o.id); };
     if ($('dDel')) $('dDel').onclick = () => deleteOffer(o.id, $('dDel'), $('rm-' + o.id), () => { location.hash = '#pardavimas'; });
     if (o.lat != null && typeof L !== 'undefined') {
@@ -1201,6 +1269,16 @@
     const r0 = rt && rt[0];
     $('pRating').innerHTML = r0 && r0.reviews_count ? `<span class="stars">★★★★★</span> <b>${Number(r0.avg_stars).toFixed(1).replace('.', ',')}</b> <span class="muted">· ${r0.reviews_count} atsiliepim${r0.reviews_count === 1 ? 'as' : 'ai'}</span>` : '<span class="muted">Atsiliepimų dar nėra</span>';
     $('pReviewsBox').classList.toggle('hidden', profile.role === 'pardavejas');
+    $('pBuyerExtras').classList.toggle('hidden', profile.role === 'pardavejas');
+    if (profile.role !== 'pardavejas') {
+      $('pLoyal').checked = !!profile.loyalty_opt_in;
+      renderLoyalty();
+      const { data: subs } = await db.from('subscriptions').select('*').eq('buyer_id', user.id).order('created_at');
+      const dn = ['', 'Pr', 'An', 'Tr', 'Kt', 'Pn', 'Š', 'S'];
+      $('pSubs').innerHTML = (subs && subs.length) ? subs.map(x => `<div class="res" style="flex-direction:row;justify-content:space-between;align-items:center"><div><b>${esc(x.business_name || 'Įmonė')}</b><div class="muted" style="font-size:14px">${x.weekdays.slice().sort().map(d => dn[d]).join(', ')}</div></div><button class="btn ghost small" data-unsub="${x.id}">Išjungti</button></div>`).join('')
+        : '<div class="empty" style="padding:16px">Neturi nuolatinių rezervacijų. Jas gali įjungti bet kurio pasiūlymo puslapyje.</div>';
+      $('pSubs').querySelectorAll('[data-unsub]').forEach(b => b.onclick = async () => { await db.from('subscriptions').delete().eq('id', Number(b.dataset.unsub)); loadProfilePage(); });
+    }
     if (profile.role !== 'pardavejas') {
       const { data: rv } = await db.from('reviews').select('*').eq('subject_id', user.id).order('created_at', { ascending: false }).limit(50);
       $('pReviews').innerHTML = (rv && rv.length) ? rv.map(x => `<div class="res" style="gap:4px"><div class="kv"><span class="stars">${'★'.repeat(x.stars)}${'☆'.repeat(5 - x.stars)}</span><span class="muted">${new Date(x.created_at).toLocaleDateString('lt-LT')}</span></div><div>${esc(x.text || '')}</div>${x.author_name ? `<div class="muted" style="font-size:14px">— ${esc(x.author_name)}</div>` : ''}</div>`).join('')
@@ -1239,6 +1317,29 @@
       </div>`;
     }).join('');
   }
+
+  async function renderLoyalty() {
+    const box = $('pLoyalBox');
+    if (!profile.loyalty_opt_in) { box.innerHTML = ''; return; }
+    const { data } = await db.from('reservations').select('status, offers(price, value)').eq('buyer_id', user.id).eq('status', 'atsiimta');
+    const n = (data || []).length;
+    const saved = (data || []).reduce((a, r) => a + Math.max(0, Number((r.offers || {}).value || 0) - Number((r.offers || {}).price || 0)), 0);
+    const kg = n * 1, co2 = Math.round(n * 2.5 * 10) / 10, pts = n * 10;
+    const list = [['🌱', 'Pirmas išgelbėtas maišelis', n >= 1], ['🥖', '5 maišeliai', n >= 5], ['🏅', 'Išgelbėjau 10 kg maisto', kg >= 10], ['🦸', '25 maišeliai', n >= 25], ['💰', 'Tikras taupuolis (50 € sutaupyta)', saved >= 50], ['🏆', 'Dropis legenda (50 maišelių)', n >= 50]];
+    box.innerHTML = `<div class="stats" style="margin:6px 0 14px">
+        <div class="stat"><b class="g">${pts}</b><span>Taškai</span></div>
+        <div class="stat"><b>${n}</b><span>Išgelbėta maišelių</span></div>
+        <div class="stat"><b>~${kg} kg</b><span>Išgelbėta maisto</span></div>
+        <div class="stat"><b>~${String(co2).replace('.', ',')} kg</b><span>Mažiau CO₂</span></div></div>
+      <div class="badges">${list.map(([ic, t, on]) => `<div class="bdg ${on ? '' : 'off'}"><div class="ic">${ic}</div><div style="font-weight:700;font-size:14px">${t}</div></div>`).join('')}</div>
+      <p class="muted" style="font-size:12px;margin:10px 0 0">Kg ir CO₂ skaičiuojami apytiksliai (~1 kg maisto maišelyje). Taškai: 10 už kiekvieną atsiimtą užsakymą.</p>`;
+  }
+  $('pLoyal').onchange = async () => {
+    const v = $('pLoyal').checked;
+    const { error } = await db.from('profiles').update({ loyalty_opt_in: v }).eq('id', user.id);
+    if (error) { $('pLoyal').checked = !v; return; }
+    profile.loyalty_opt_in = v; renderLoyalty();
+  };
 
   $('pForm').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -1447,6 +1548,25 @@
     if (mapOpts && mapOpts.onSave) await mapOpts.onSave(pt);
   };
   renderLocLabel();
+
+  // ---------- Pranešimai ----------
+  async function refreshBell() {
+    if (!user || !$('bellCnt')) return;
+    const { count } = await db.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', user.id).eq('read', false);
+    $('bellCnt').textContent = count > 9 ? '9+' : (count || '');
+    $('bellCnt').classList.toggle('hidden', !count);
+  }
+  async function openNotifs() {
+    $('locShade').classList.remove('hidden'); $('notifDrawer').classList.remove('hidden');
+    const { data } = await db.from('notifications').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(50);
+    $('notifList').innerHTML = (data && data.length) ? data.map(n => `<a class="notif ${n.read ? '' : 'new'}" href="${esc(n.link || '#')}">${esc(n.text)}<small>${new Date(n.created_at).toLocaleString('lt-LT')}</small></a>`).join('') : '<div class="empty">Pranešimų dar nėra.</div>';
+    $('notifList').querySelectorAll('a').forEach(a => a.onclick = closeNotifs);
+    if (data && data.some(n => !n.read)) { await db.from('notifications').update({ read: true }).eq('user_id', user.id).eq('read', false); refreshBell(); }
+  }
+  function closeNotifs() { $('notifDrawer').classList.add('hidden'); $('locShade').classList.add('hidden'); }
+  $('notifClose').onclick = closeNotifs;
+  $('locShade').addEventListener('click', closeNotifs);
+  setInterval(() => { if (document.visibilityState === 'visible') refreshBell(); }, 60000);
 
   // ---------- Paskyros ištrinimas ----------
   $('delOpen').onclick = () => { $('delForm').classList.remove('hidden'); $('delPass').focus(); };
