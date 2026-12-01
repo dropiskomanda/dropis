@@ -485,7 +485,7 @@
 
   <!-- PARDAVĖJO PASIŪLYMAI -->
   <div id="v-pardavimas" class="view hidden">
-    <h2>Mano pasiūlymai</h2>
+    <h2>Įkelti pasiūlymą</h2>
     <div id="needProfile" class="card hidden" style="margin-bottom:16px;border-color:#F3D9A4;background:#FFF8E8">
       Prieš įkeldamas pasiūlymą, užpildyk <a href="#verslas">verslo duomenis</a>: pavadinimą ir adresą, kur pirkėjai atsiims užsakymus.
     </div>
@@ -838,7 +838,7 @@
     const r = profile && profile.role;
     let links;
     if (!user) links = [['#', 'Visi pasiūlymai'], ['#registracija?prisijungti', 'Prisijungti'], ['#registracija?nauja', 'Registruotis']];
-    else if (r === 'pardavejas') links = [['#', 'Visi pasiūlymai'], ['#pardavimas', 'Mano pasiūlymai'], ['#uzsakymai', 'Gauti užsakymai'], ['#verslas', 'Verslo duomenys'], ['#profilis', 'Profilis']];
+    else if (r === 'pardavejas') links = [['#', 'Visi pasiūlymai'], ['#pardavimas', 'Įkelti pasiūlymą'], ['#uzsakymai', 'Gauti užsakymai'], ['#verslas', 'Verslo duomenys'], ['#profilis', 'Profilis']];
     else links = [['#', 'Visi pasiūlymai'], ['#megstami', '❤️ Mėgstami'], ['#rezervacijos', 'Mano rezervacijos'], ['#profilis', 'Profilis']];
     if (profile && profile.is_admin) links.push(['#admin', '⚙️ Valdymo skydas']);
     const cur = (location.hash === '#pasiulymai' || !location.hash) ? '#' : location.hash;
