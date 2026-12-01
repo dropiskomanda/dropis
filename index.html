@@ -582,10 +582,6 @@
         <label class="consent" style="font-size:15px;color:var(--text);margin-bottom:10px"><input type="checkbox" id="pFavMail"> ✉️ Siųsti el. laišką, kai sekama įmonė įkelia naują pasiūlymą</label>
         <div class="list" id="pFavs"></div>
       </div>
-      <div style="margin-bottom:24px">
-        <h3 style="margin-bottom:12px">🔁 Mano nuolatinės rezervacijos</h3>
-        <div class="list" id="pSubs"></div>
-      </div>
     </div>
     <div id="pReviewsBox" style="margin-bottom:24px">
       <h3 style="margin-bottom:12px">Atsiliepimai</h3>
@@ -1230,11 +1226,6 @@
     const early = earlyUntil && earlyUntil > new Date();
     const earlyBlocked = early && !(myRef && myRef.qualified >= 3);
     const hhmm = (d) => d.toLocaleTimeString('lt-LT', { hour: '2-digit', minute: '2-digit' });
-    let subDays = null;
-    if (user && profile && profile.role === 'pirkejas') {
-      const { data: sb } = await db.from('subscriptions').select('weekdays').eq('buyer_id', user.id).eq('seller_id', o.seller_id).maybeSingle();
-      subDays = sb ? sb.weekdays : null;
-    }
     let action;
     if (own) action = `<div class="ownerbar"><b>Tai tavo pasiūlymas. Taip jį mato pirkėjai.</b>
         <div class="kv"><span>Rezervuota</span><span style="font-weight:700">${o.quantity_total - o.quantity_left} iš ${o.quantity_total}</span></div>
@@ -1269,11 +1260,6 @@
         <div><span class="bigprice">${eur(o.price)}</span>${o.value ? `<span class="old" style="font-size:18px">${eur(o.value)}</span>` : ''}${off ? `<span class="off">−${off} %</span>` : ''}</div>
         ${action}
         <div class="msg" id="rm-${o.id}"></div>
-        ${(!own && !(user && profile && profile.role === 'pardavejas')) ? `<div class="optbox" id="subBox"><b>🔁 Nuolatinė rezervacija iš ${esc(o.business_name)}</b>
-          <span class="muted" style="font-size:14px">Nebūtina. Pasirink dienas: kai ${esc(o.business_name)} tą dieną įkels pasiūlymą, jis bus rezervuotas tau automatiškai.</span>
-          <div class="days">${['Pr', 'An', 'Tr', 'Kt', 'Pn', 'Š', 'S'].map((d, i) => `<label><input type="checkbox" value="${i + 1}" ${(subDays || []).includes(i + 1) ? 'checked' : ''}>${d}</label>`).join('')}</div>
-          <div class="row-btns"><button class="btn small" id="subSave">${(subDays || []).length ? 'Atnaujinti' : 'Įjungti'}</button>${(subDays || []).length ? '<button class="btn ghost small" id="subOff">Išjungti</button>' : ''}</div>
-          <div class="msg" id="subMsg"></div></div>` : ''}
         ${o.description ? `<div><h3 style="font-size:17px">Kas gali būti viduje?</h3><p class="muted" style="margin:6px 0 0;white-space:pre-line">${esc(o.description)}</p></div>` : '<p class="muted" style="margin:0">Staigmena: tikslus turinys priklauso nuo to, kas liko dienos pabaigoje.</p>'}
         <div class="card" style="display:flex;flex-direction:column;gap:8px">
           <div class="kv"><span>Atsiėmimas</span><span style="font-weight:700">${esc(when(o.pickup_start, o.pickup_end))}</span></div>
@@ -1293,18 +1279,6 @@
       loadOfferPage(o.id);
     };
     if ($('wLeave')) $('wLeave').onclick = async () => { await db.from('waitlist').delete().eq('offer_id', o.id).eq('buyer_id', user.id); loadOfferPage(o.id); };
-    const saveSub = async (days) => {
-      if (!user) { location.hash = '#registracija?nauja'; return; }
-      const { error } = await db.rpc('set_subscription', { p_seller: o.seller_id, p_weekdays: days });
-      if (error) return say($('subMsg'), translate(error));
-      toast(days.length ? 'Nuolatinė rezervacija įjungta' : 'Nuolatinė rezervacija išjungta'); loadOfferPage(o.id);
-    };
-    if ($('subSave')) $('subSave').onclick = () => {
-      const days = [...$('subBox').querySelectorAll('.days input:checked')].map(x => Number(x.value));
-      if (!days.length) return say($('subMsg'), 'Pasirink bent vieną dieną.');
-      saveSub(days);
-    };
-    if ($('subOff')) $('subOff').onclick = () => saveSub([]);
     if ($('dStop')) $('dStop').onclick = async () => { await db.from('offers').update({ active: false }).eq('id', o.id); loadOfferPage(o.id); };
     if ($('dDel')) $('dDel').onclick = () => deleteOffer(o.id, $('dDel'), $('rm-' + o.id), () => { location.hash = '#pardavimas'; });
     if (o.lat != null && typeof L !== 'undefined') {
@@ -1956,11 +1930,6 @@
       renderReferral();
       renderFavs();
       $('pFavMail').checked = profile.email_favorites !== false;
-      const { data: subs } = await db.from('subscriptions').select('*').eq('buyer_id', user.id).order('created_at');
-      const dn = ['', 'Pr', 'An', 'Tr', 'Kt', 'Pn', 'Š', 'S'];
-      $('pSubs').innerHTML = (subs && subs.length) ? subs.map(x => `<div class="res" style="flex-direction:row;justify-content:space-between;align-items:center"><div><b>${esc(x.business_name || 'Įmonė')}</b><div class="muted" style="font-size:14px">${x.weekdays.slice().sort().map(d => dn[d]).join(', ')}</div></div><button class="btn ghost small" data-unsub="${x.id}">Išjungti</button></div>`).join('')
-        : '<div class="empty" style="padding:16px">Neturi nuolatinių rezervacijų. Jas gali įjungti bet kurio pasiūlymo puslapyje.</div>';
-      $('pSubs').querySelectorAll('[data-unsub]').forEach(b => b.onclick = async () => { await db.from('subscriptions').delete().eq('id', Number(b.dataset.unsub)); loadProfilePage(); });
     }
     if (profile.role !== 'pardavejas') {
       const { data: rv } = await db.from('reviews').select('*').eq('subject_id', user.id).order('created_at', { ascending: false }).limit(50);
