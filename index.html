@@ -239,9 +239,9 @@
   .home-hero { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; margin-bottom:22px; }
   .home-hero h1 { font-size:clamp(30px, 4.5vw, 48px); margin:10px 0 6px; }
   @media (max-width: 820px) { .detail { grid-template-columns:1fr; } }
-  .chips { display:flex; gap:8px; overflow-x:auto; padding:4px 2px 12px; margin:0 -20px 10px; padding-left:20px; padding-right:20px; scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+  .chips { display:flex; gap:8px; overflow-x:auto; padding:4px 2px 12px; margin:0 0 10px; scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
   .chips::-webkit-scrollbar { display:none; }
-  @media (min-width: 821px) { .chips { flex-wrap:wrap; overflow:visible; margin-left:0; margin-right:0; padding-left:0; padding-right:0; } }
+  @media (min-width: 600px) { .chips { flex-wrap:wrap; overflow:visible; } }
   .chip { flex:0 0 auto; scroll-snap-align:start; display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 16px; border-radius:999px; border:1px solid var(--line); background:#fff; font:600 15px Inter, sans-serif; color:var(--text); cursor:pointer; white-space:nowrap; }
   .chip.on { background:var(--green); border-color:var(--green); color:#04210F; }
   .chip .em { font-size:17px; }
