@@ -236,6 +236,14 @@
   .mpop a.it { display:flex; justify-content:space-between; gap:10px; text-decoration:none; color:#0F1A12; border:1px solid #E3E8E1; border-radius:10px; padding:8px 10px; }
   .mpop a.it:hover { border-color:#22C55E; background:#F0FFF5; }
   .leaflet-div-icon.clear { background:none; border:0; }
+  .bizhead { display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+  .bizhead .avatar { width:88px; height:88px; font-size:32px; }
+  .bizstats { display:flex; gap:10px; flex-wrap:wrap; }
+  .bizstats .card { padding:12px 16px; border-radius:14px; }
+  .bizstats b { font-size:20px; display:block; }
+  .bizlink { color:inherit; text-decoration:underline; text-decoration-color:rgba(0,0,0,.25); text-underline-offset:3px; cursor:pointer; }
+  .bizlink:hover { color:var(--green-d); }
+  #bizMap { height:220px; border-radius:16px; border:1px solid var(--line); }
   #offerMap { height:220px; border-radius:16px; border:1px solid var(--line); margin-top:6px; }
   .ownerbar { background:#FFF8E8; border:1px solid #F3D9A4; border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:10px; }
   .home-hero { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; margin-bottom:22px; }
@@ -382,6 +390,12 @@
     <div id="offerPage"></div>
   </div>
 
+  <!-- ĮMONĖS PUSLAPIS -->
+  <div id="v-imone" class="view hidden">
+    <a href="#" class="linkbtn" style="display:inline-block;margin-bottom:16px">← Visi pasiūlymai</a>
+    <div id="bizPage"></div>
+  </div>
+
   <!-- REGISTRACIJA / PRISIJUNGIMAS -->
   <div id="v-registracija" class="view hidden">
     <div class="panel" style="margin:0 auto">
@@ -510,7 +524,10 @@
         <div class="field"><label for="bCity">Miestas</label><select id="bCity"><option>Akmenė</option><option>Alytus</option><option>Anykščiai</option><option>Ariogala</option><option>Baltoji Vokė</option><option>Birštonas</option><option>Biržai</option><option>Daugai</option><option>Druskininkai</option><option>Dūkštas</option><option>Dusetos</option><option>Eišiškės</option><option>Elektrėnai</option><option>Ežerėlis</option><option>Gargždai</option><option>Garliava</option><option>Gelgaudiškis</option><option>Grigiškės</option><option>Ignalina</option><option>Jieznas</option><option>Jonava</option><option>Joniškėlis</option><option>Joniškis</option><option>Jurbarkas</option><option>Kaišiadorys</option><option>Kalvarija</option><option>Kaunas</option><option>Kavarskas</option><option>Kazlų Rūda</option><option>Kėdainiai</option><option>Kelmė</option><option>Kybartai</option><option>Klaipėda</option><option>Kretinga</option><option>Kudirkos Naumiestis</option><option>Kupiškis</option><option>Kuršėnai</option><option>Lazdijai</option><option>Lentvaris</option><option>Linkuva</option><option>Marijampolė</option><option>Mažeikiai</option><option>Molėtai</option><option>Naujoji Akmenė</option><option>Nemenčinė</option><option>Neringa</option><option>Obeliai</option><option>Pabradė</option><option>Pagėgiai</option><option>Pakruojis</option><option>Palanga</option><option>Pandėlys</option><option>Panemunė</option><option>Panevėžys</option><option>Pasvalys</option><option>Plungė</option><option>Priekulė</option><option>Prienai</option><option>Radviliškis</option><option>Ramygala</option><option>Raseiniai</option><option>Rietavas</option><option>Rokiškis</option><option>Rūdiškės</option><option>Salantai</option><option>Seda</option><option>Simnas</option><option>Skaudvilė</option><option>Skuodas</option><option>Smalininkai</option><option>Subačius</option><option>Šakiai</option><option>Šalčininkai</option><option>Šeduva</option><option>Šiauliai</option><option>Šilalė</option><option>Šilutė</option><option>Širvintos</option><option>Švenčionėliai</option><option>Švenčionys</option><option>Tauragė</option><option>Telšiai</option><option>Tytuvėnai</option><option>Trakai</option><option>Troškūnai</option><option>Ukmergė</option><option>Utena</option><option>Užventis</option><option>Vabalninkas</option><option>Varėna</option><option>Varniai</option><option>Veisiejai</option><option>Venta</option><option>Viekšniai</option><option>Vievis</option><option>Vilkaviškis</option><option>Vilkija</option><option>Vilnius</option><option>Virbalis</option><option>Visaginas</option><option>Zarasai</option><option>Žagarė</option><option>Žiežmariai</option><option>Kitas</option></select></div>
         <div class="field"><label for="bPhone">Telefonas (nebūtina)</label><input id="bPhone" maxlength="30" inputmode="tel"></div>
       </div>
-      <button class="btn" type="submit">Išsaugoti</button>
+      <div class="field"><label for="bHours">Darbo laikas</label><textarea id="bHours" maxlength="300" rows="3" placeholder="I–V 7:00–19:00&#10;VI 8:00–15:00&#10;VII nedirbame"></textarea></div>
+      <div class="field"><label for="bAbout">Apie jus (nebūtina)</label><textarea id="bAbout" maxlength="600" rows="4" placeholder="pvz., Šeimos kepykla nuo 2010 m. Kepame kasdien iš natūralių produktų."></textarea></div>
+      <p class="muted" style="margin:0;font-size:14px">Nuotrauką (logotipą) gali įkelti <a href="#profilis">profilyje</a>. Ji bus rodoma tavo įmonės puslapyje.</p>
+      <div class="row-btns" style="align-items:center"><button class="btn" type="submit">Išsaugoti</button><a class="btn ghost" id="bView" href="#">👀 Peržiūrėti mano puslapį</a></div>
       <div class="msg" id="bizMsg" role="status"></div>
     </form>
 
@@ -810,7 +827,7 @@
     }
   }
 
-  const views = ['home', 'pasiulymas', 'registracija', 'rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis', 'taisykles', 'admin'];
+  const views = ['home', 'pasiulymas', 'imone', 'registracija', 'rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis', 'taisykles', 'admin'];
   function route() {
     if (recoveryMode) { showRecovery(); return; }
     const [h, q] = location.hash.replace('#', '').split('?');
@@ -823,11 +840,13 @@
     if (v === 'admin' && user && !(profile && profile.is_admin)) v = 'home';
     if (v === 'registracija' && user && q !== 'kita') v = profile && profile.role === 'pardavejas' ? 'pardavimas' : 'home';
     views.forEach(x => $('v-' + x).classList.toggle('hidden', x !== v));
+    if (v !== 'imone') document.title = 'Dropis – neišparduotas maistas perpus pigiau';
     renderNav();
     window.scrollTo(0, 0);
     if (v === 'registracija') showTab(q === 'prisijungti' || q === 'kita' || (!q && getAccs().length > 0));
     if (v === 'home') { $('guestInfo').classList.toggle('hidden', !!user); loadOffers(); }
     if (v === 'pasiulymas') loadOfferPage(Number(new URLSearchParams(q || '').get('id')));
+    if (v === 'imone') loadBizPage(new URLSearchParams(q || '').get('id'));
     if (v === 'rezervacijos') loadMyRes();
     if (v === 'pardavimas') loadSellerOffers();
     if (v === 'uzsakymai') loadSellerRes();
@@ -1047,7 +1066,7 @@
     ].join('');
     return `<div class="offer${sold ? ' sold' : ''}">${heartBtn(o.id)}<a class="olink" href="#pasiulymas?id=${o.id}">
       <div class="cover"><img src="${esc(ph[0])}" alt="${esc(o.title)}" loading="lazy">${ph.length > 1 ? `<span class="phcount">${ph.length} nuotr.</span>` : ''}</div>
-      <div class="top"><div><h3>${esc(o.title)}</h3><div class="muted">${esc(o.business_name)}${o.city ? ' · ' + esc(o.city) : ''}</div>${ratingHtml(o.seller_id) ? `<div style="font-size:14px">${ratingHtml(o.seller_id)}</div>` : ''}${o.km != null ? `<div class="dist">${fmtKm(o.km)} nuo tavęs</div>` : ''}</div>
+      <div class="top"><div><h3>${esc(o.title)}</h3><div class="muted"><span class="bizlink" data-biz="${esc(o.seller_id)}" role="link" tabindex="0">${esc(o.business_name)}</span>${o.city ? ' · ' + esc(o.city) : ''}</div>${ratingHtml(o.seller_id) ? `<div style="font-size:14px">${ratingHtml(o.seller_id)}</div>` : ''}${o.km != null ? `<div class="dist">${fmtKm(o.km)} nuo tavęs</div>` : ''}</div>
       <span class="badge ${sold ? 'gray' : ''}">${sold ? 'Neliko' : 'Liko ' + left}</span></div>
       ${tags.trim() ? `<div class="tagrow">${tags}</div>` : ''}
       <div class="kv"><span>Atsiėmimas</span><span>${esc(when(o.pickup_start, o.pickup_end))}</span></div>
@@ -1127,6 +1146,16 @@
     const on = favs.has(sid);
     return `<button type="button" class="btn ${on ? '' : 'ghost'} small" data-follow="${esc(sid)}" data-name="${esc(name || '')}" aria-pressed="${on}">${on ? '🔔 Seki įmonę' : '🔔 Sekti įmonę'}</button>`;
   }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-biz]');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    location.hash = '#imone?id=' + b.dataset.biz;
+  });
+  document.addEventListener('keydown', (e) => {
+    const b = e.target.closest && e.target.closest('[data-biz]');
+    if (b && e.key === 'Enter') { e.preventDefault(); location.hash = '#imone?id=' + b.dataset.biz; }
+  });
   document.addEventListener('click', async (e) => {
     const h = e.target.closest('[data-fav-offer]'), f = e.target.closest('[data-follow]');
     if (!h && !f) return;
@@ -1199,6 +1228,68 @@
     $('homeMapNote').textContent = groups.size ? `Vietų žemėlapyje: ${groups.size}. Paspausk ant kainos, kad pamatytum pasiūlymus.` : 'Pagal pasirinktus filtrus pasiūlymų nėra.';
   }
 
+  // ---------- Įmonės puslapis ----------
+  let bizMap = null;
+  async function loadBizPage(id) {
+    const box = $('bizPage');
+    if (bizMap) { bizMap.remove(); bizMap = null; }
+    if (!id) { box.innerHTML = '<div class="empty">Įmonė nerasta.</div>'; return; }
+    box.innerHTML = '<div class="msg ok">Kraunama…</div>';
+    const [{ data: b }, { data: offs }] = await Promise.all([
+      db.rpc('seller_page', { p_id: id }),
+      db.from('offers').select('*').eq('seller_id', id).eq('active', true).gt('pickup_end', new Date().toISOString()).order('pickup_start')]);
+    if (!b) { box.innerHTML = '<div class="empty">Ši įmonė nerasta arba nebeveikia. <a href="#">Žiūrėti kitus pasiūlymus</a></div>'; return; }
+    await loadFavs();
+    const mine = new Set();
+    if (user && profile && profile.role === 'pirkejas') {
+      const { data: r } = await db.from('reservations').select('offer_id,status').eq('buyer_id', user.id);
+      (r || []).filter(x => x.status !== 'atsaukta').forEach(x => mine.add(x.offer_id));
+    }
+    const list = (offs || []).map(o => ({ ...o, km: (curLoc && o.lat != null) ? kmBetween(curLoc.lat, curLoc.lng, o.lat, o.lng) : null }))
+      .sort((a, c) => (a.quantity_left < 1) - (c.quantity_left < 1) || new Date(a.pickup_start) - new Date(c.pickup_start));
+    const own = user && user.id === b.id;
+    const name = b.business || 'Įmonė';
+    const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+    const since = new Date(b.since).toLocaleDateString('lt-LT', { year: 'numeric', month: 'long' });
+    document.title = name + ' – Dropis';
+    box.innerHTML = `<div style="display:flex;flex-direction:column;gap:20px">
+      <div class="bizhead">
+        <div class="avatar">${b.avatar_url ? `<img src="${esc(b.avatar_url)}" alt="${esc(name)}">` : esc(name.slice(0, 1).toUpperCase())}</div>
+        <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+          <h1 style="font-size:clamp(26px,4vw,38px);margin:0">${esc(name)}</h1>
+          <div class="muted">${b.address ? '📍 ' + esc(fullAddr({ address: b.address, city: b.city })) : esc(b.city || '')}</div>
+          ${b.count ? `<div><span class="stars" style="font-size:16px">★</span> <b>${Number(b.avg).toFixed(1).replace('.', ',')}</b> <span class="muted">(${b.count} atsiliepimai)</span></div>` : '<div class="muted">Atsiliepimų dar nėra</div>'}
+          <div>${own ? '<a class="btn ghost small" href="#verslas">✏️ Redaguoti puslapį</a>' : followBtn(b.id, name)}</div>
+        </div>
+      </div>
+      <div class="bizstats">
+        <div class="card"><b>${b.saved}</b><span class="muted" style="font-size:13px">išgelbėta maišelių 🌍</span></div>
+        <div class="card"><b>${b.followers}</b><span class="muted" style="font-size:13px">seka įmonę 🔔</span></div>
+        <div class="card"><b>${list.filter(o => o.quantity_left > 0).length}</b><span class="muted" style="font-size:13px">pasiūlymai dabar</span></div>
+      </div>
+      ${b.about ? `<div class="card"><h3 style="font-size:17px;margin:0 0 6px">Apie mus</h3><p class="muted" style="margin:0;white-space:pre-line">${esc(b.about)}</p></div>` : ''}
+      <div class="detail" style="align-items:start">
+        <div class="card" style="display:flex;flex-direction:column;gap:8px">
+          <h3 style="font-size:17px;margin:0">🕒 Darbo laikas</h3>
+          <div class="muted" style="white-space:pre-line">${b.hours ? esc(b.hours) : 'Įmonė darbo laiko nenurodė.'}</div>
+          ${b.phone ? `<div class="kv"><span>Telefonas</span><a href="tel:${esc(b.phone.replace(/\s/g, ''))}">${esc(b.phone)}</a></div>` : ''}
+          <div class="muted" style="font-size:13px">Pardavėjas: <b>${esc(b.company_name || name)}</b>${b.company_code ? ', įm. k. ' + esc(b.company_code) : ''}. Dropis nuo ${since}.</div>
+        </div>
+        ${b.lat != null ? '<div id="bizMap" aria-label="Įmonės vieta žemėlapyje"></div>' : '<div></div>'}
+      </div>
+      <div><h2 style="margin:0 0 12px">Pasiūlymai</h2>
+        <div class="offers" id="bizOffers">${list.length ? list.map(o => offerCard(o, mine)).join('') : `<div class="empty">Šiuo metu pasiūlymų nėra. ${own ? '' : 'Sek įmonę 🔔 – pranešime, kai įkels naują.'}</div>`}</div></div>
+      <div><h2 style="margin:0 0 12px">Atsiliepimai</h2>
+        ${b.reviews.length ? `<div class="list">${b.reviews.map(r => `<div class="card" style="display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(r.buyer_nickname || 'Pirkėjas')}</b><span class="stars">${stars(r.stars)}</span></div>${r.text ? `<div>${esc(r.text)}</div>` : ''}<div class="muted" style="font-size:12px">${new Date(r.created_at).toLocaleDateString('lt-LT')}</div></div>`).join('')}</div>` : '<div class="empty">Atsiliepimų dar nėra.</div>'}</div>
+    </div>`;
+    box.querySelectorAll('[data-reserve]').forEach(x => x.onclick = () => reserve(Number(x.dataset.reserve), x, x.nextElementSibling));
+    if (b.lat != null) {
+      bizMap = L.map('bizMap', { scrollWheelZoom: false }).setView([b.lat, b.lng], 15);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(bizMap);
+      L.marker([b.lat, b.lng]).addTo(bizMap);
+    }
+  }
+
   let offerMap = null;
   async function loadOfferPage(id) {
     const box = $('offerPage');
@@ -1254,7 +1345,7 @@
       <div style="display:flex;flex-direction:column;gap:14px">
         <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge gray">${catName[o.category] || ''}</span>${o.vegan ? '<span class="badge veg">🌱 Veganiška</span>' : (o.vegetarian ? '<span class="badge veg">🥗 Vegetariška</span>' : '')}${isNow(o) ? '<span class="badge hot">⏰ Atsiimk dabar</span>' : ''}${partner ? '<span class="badge">🎁 Galima su kuponu</span>' : ''}<span class="badge ${sold ? 'gray' : ''}">${sold ? 'Neliko' : 'Liko ' + left}</span></div>
         <h1 style="font-size:clamp(28px,4vw,40px);margin:0">${esc(o.title)}</h1>
-        <div style="display:flex;align-items:center;gap:10px"><div class="muted">${esc(o.business_name)}${o.city ? ' · ' + esc(o.city) : ''}${km != null ? ` · <span class="dist">${fmtKm(km)} nuo tavęs</span>` : ''}</div>${own ? '' : heartBtn(o.id, true)}</div>
+        <div style="display:flex;align-items:center;gap:10px"><div class="muted"><a class="bizlink" href="#imone?id=${esc(o.seller_id)}" style="font-weight:700">${esc(o.business_name)} →</a>${o.city ? ' · ' + esc(o.city) : ''}${km != null ? ` · <span class="dist">${fmtKm(km)} nuo tavęs</span>` : ''}</div>${own ? '' : heartBtn(o.id, true)}</div>
         ${own ? '' : `<div>${followBtn(o.seller_id, o.business_name)} <span class="muted" style="font-size:13px">Gausi pranešimą, kai ši įmonė įkels naują pasiūlymą</span></div>`}
         ${ratingHtml(o.seller_id) ? `<div>${ratingHtml(o.seller_id)} <span class="muted">pirkėjų įvertinimas</span></div>` : ''}
         <div><span class="bigprice">${eur(o.price)}</span>${o.value ? `<span class="old" style="font-size:18px">${eur(o.value)}</span>` : ''}${off ? `<span class="off">−${off} %</span>` : ''}</div>
@@ -1825,6 +1916,9 @@
     $('bAddr').value = profile.address || '';
     $('bCity').value = profile.city || 'Vilnius';
     $('bPhone').value = profile.phone || '';
+    $('bHours').value = profile.business_hours || '';
+    $('bAbout').value = profile.business_about || '';
+    $('bView').href = '#imone?id=' + user.id;
     bizPoint = profile.lat != null ? { lat: profile.lat, lng: profile.lng } : null;
     $('bMapState').textContent = bizPoint ? '✓ Vieta pažymėta' : 'Vieta dar nepažymėta';
   }
@@ -1834,7 +1928,7 @@
   $('bizForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const msg = $('bizMsg');
-    const upd = { business: $('bName').value.trim(), address: $('bAddr').value.trim(), city: $('bCity').value, phone: $('bPhone').value.trim() || null };
+    const upd = { business: $('bName').value.trim(), address: $('bAddr').value.trim(), city: $('bCity').value, phone: $('bPhone').value.trim() || null, business_hours: $('bHours').value.trim() || null, business_about: $('bAbout').value.trim() || null };
     if (!upd.business || !upd.address) return say(msg, 'Įrašyk pavadinimą ir adresą.');
     if (!bizPoint) {
       say(msg, 'Ieškoma adreso žemėlapyje…', true);
