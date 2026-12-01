@@ -740,7 +740,7 @@
     let links;
     if (!user) links = [['#', 'Visi pasiūlymai'], ['#registracija?prisijungti', 'Prisijungti'], ['#registracija?nauja', 'Registruotis']];
     else if (r === 'pardavejas') links = [['#', 'Visi pasiūlymai'], ['#pardavimas', 'Mano pasiūlymai'], ['#uzsakymai', 'Gauti užsakymai'], ['#verslas', 'Verslo duomenys'], ['#profilis', 'Profilis']];
-    else links = [['#', 'Visi pasiūlymai'], ['#rezervacijos', 'Mano rezervacijos'], ['#profilis', 'Profilis']];
+    else links = [['#', 'Visi pasiūlymai'], ['#megstami', '❤️ Mėgstami'], ['#rezervacijos', 'Mano rezervacijos'], ['#profilis', 'Profilis']];
     if (profile && profile.is_admin) links.push(['#admin', '⚙️ Valdymo skydas']);
     const cur = (location.hash === '#pasiulymai' || !location.hash) ? '#' : location.hash;
     $('nav').innerHTML = links.map(([h, t]) => `<a href="${h}" class="${h === cur ? 'on' : ''}">${t}</a>`).join('') +
@@ -753,6 +753,8 @@
     const [h, q] = location.hash.replace('#', '').split('?');
     let v = h || 'home';
     if (v === 'pasiulymai') v = 'home';
+    if (v === 'megstami') { v = 'home'; selChip = '@megstami'; renderChips(); }
+    else if (v === 'home' && selChip === '@megstami' && !location.hash.startsWith('#megstami')) { selChip = ''; renderChips(); }
     if (!views.includes(v)) v = 'home';
     if (['rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis', 'admin'].includes(v) && !user) v = 'registracija';
     if (v === 'admin' && user && !(profile && profile.is_admin)) v = 'home';
