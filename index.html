@@ -198,6 +198,14 @@
   .step .st { margin-left:auto; font-size:20px; flex:none; }
   .refbar { height:10px; border-radius:99px; background:#E5E7EB; overflow:hidden; }
   .refbar i { display:block; height:100%; background:var(--green, #16A34A); border-radius:99px; }
+  .legal { max-width:760px; }
+  .legal h2 { margin:34px 0 10px; font-size:26px; }
+  .legal h3 { margin:22px 0 8px; font-size:19px; }
+  .legal p, .legal li { line-height:1.6; }
+  .legal ul { padding-left:20px; margin:6px 0; }
+  .legal details { border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin:8px 0; background:#fff; }
+  .legal summary { cursor:pointer; font-weight:700; }
+  .legal details p { margin:10px 0 0; }
   footer { padding:30px 0 40px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-top:40px; }
   .view { padding:36px 0; }
   .hidden { display:none !important; }
@@ -311,7 +319,7 @@
           <select id="suCity"><option>Vilnius</option><option>Kaunas</option><option>Klaipėda</option><option>Šiauliai</option><option>Panevėžys</option><option>Kitas</option></select>
         </div>
         <div class="field hidden" id="bizField"><label for="suBiz">Verslo pavadinimas</label><input id="suBiz" placeholder="pvz., Kepykla „Rytas“"></div>
-        <label class="consent"><input type="checkbox" id="suConsent"> <span>Sutinku su Dropis taisyklėmis ir privatumo politika.</span></label>
+        <label class="consent"><input type="checkbox" id="suConsent"> <span>Sutinku su Dropis <a href="#taisykles" target="_blank" rel="noopener">taisyklėmis ir privatumo politika</a>.</span></label>
         <button class="btn" type="submit">Susikurti paskyrą</button>
         <div class="msg" id="signupMsg" role="status"></div>
       </form>
@@ -429,7 +437,7 @@
       </div>
       <label class="consent"><input type="checkbox" id="cFood" checked> <span>Prekiausiu maistu (kepiniais, patiekalais, produktais)</span></label>
       <div class="field" id="cVmvtBox"><label for="cVmvt">VMVT maisto tvarkymo subjekto registracijos arba patvirtinimo nr.</label><input id="cVmvt" maxlength="40" placeholder="pvz., LT 12-34-56 arba registracijos Nr."></div>
-      <label class="consent"><input type="checkbox" id="cTrue"> <span>Patvirtinu, kad pateikti duomenys teisingi, sutinku su Dropis įmonių taisyklėmis, siūlysiu tik saugius ir ES bei Lietuvos teisės aktus atitinkančius produktus ir laikysiuosi maisto saugos reikalavimų. Žinau, kad už melagingus duomenis paskyra bus užblokuota.</span></label>
+      <label class="consent"><input type="checkbox" id="cTrue"> <span>Patvirtinu, kad pateikti duomenys teisingi, sutinku su <a href="#taisykles" target="_blank" rel="noopener">Dropis taisyklėmis</a> (esu atsakingas už savo produktų kokybę ir saugą), siūlysiu tik saugius ir ES bei Lietuvos teisės aktus atitinkančius produktus ir laikysiuosi maisto saugos reikalavimų. Žinau, kad už melagingus duomenis paskyra bus užblokuota.</span></label>
       <button class="btn" type="submit" style="align-self:flex-start">Pateikti patikrinimui</button>
       <div class="msg" id="compMsg" role="status"></div>
     </form>
@@ -497,8 +505,84 @@
     </div>
   </div>
 
+  <!-- D.U.K. IR TAISYKLĖS -->
+  <div id="v-taisykles" class="view hidden">
+    <div class="legal">
+      <h1>D.U.K. ir taisyklės</h1>
+      <p class="muted">Paskutinį kartą atnaujinta 2026-12-01</p>
+      <div class="optbox" style="margin:18px 0">
+        <b>Trumpai</b>
+        <span>Dropis yra <b>tarpininkas</b>: padedame pirkėjams rasti įmonių neparduotus produktus ir juos rezervuoti. <b>Pardavėjas yra įmonė</b>, todėl už produktų kokybę, saugą, galiojimo terminus ir atitiktį aprašymui atsako ji.</span>
+      </div>
+
+      <h2 id="duk">Dažniausiai užduodami klausimai</h2>
+      <h3>Pirkėjams</h3>
+      <details><summary>Kas yra Dropis?</summary><p>Dropis yra internetinė platforma, kurioje kepyklos, kavinės, parduotuvės ir gėlių salonai siūlo savo neparduotus produktus pigiau. Pirkėjas rezervuoja maišelį internetu ir atsiima jį įmonėje nurodytu laiku. Dropis produktų negamina, nelaiko ir neparduoda.</p></details>
+      <details><summary>Kas atsako už produkto kokybę ir saugą?</summary><p>Įmonė, kuri parduoda produktą. Ji privalo laikytis maisto saugos ir higienos reikalavimų, neparduoti produktų, kurių „tinka vartoti iki“ data jau praėjo, ir pateikti teisingą informaciją. Pirkimo–pardavimo sutartis sudaroma tarp tavęs ir įmonės.</p></details>
+      <details><summary>Kas bus maišelyje?</summary><p>Tai staigmena: tikslus turinys priklauso nuo to, kas įmonei liko tą dieną. Pasiūlymo aprašyme įmonė nurodo, kokių produktų gali būti ir kokia apytikslė jų vertė.</p></details>
+      <details><summary>Turiu alergiją. Ką daryti?</summary><p>Kadangi maišelio turinys iš anksto nežinomas, prieš atsiimdamas <b>paklausk įmonės darbuotojo apie alergenus</b>. Įmonė privalo suteikti informaciją apie alergenus. Jei produkte gali būti tau netinkamų medžiagų, jo nevartok.</p></details>
+      <details><summary>Kaip sumokėti?</summary><p>Šiuo metu mokama vietoje, atsiimant užsakymą, tiesiogiai įmonei. Dropis tavo pinigų nepriima.</p></details>
+      <details><summary>Ar galiu atšaukti rezervaciją?</summary><p>Taip, rezervaciją gali atšaukti skiltyje „Mano rezervacijos“, bet tik iki atsiėmimo laiko pradžios. Jei dažnai rezervuoji ir neatsiimi, paskyra gali būti apribota.</p></details>
+      <details><summary>Ar galiu grąžinti produktą?</summary><p>Teisė per 14 dienų atsisakyti internetu sudarytos sutarties netaikoma greitai gendančioms prekėms, pvz., maistui ar gėlėms. Tačiau jei produktas buvo sugedęs ar netinkamas vartoti, tavo, kaip vartotojo, teisės išlieka: kreipkis į įmonę ir reikalauk pakeisti produktą arba grąžinti pinigus.</p></details>
+      <details><summary>Gavau sugadintą produktą. Kur kreiptis?</summary><p>1) Pirmiausia kreipkis į įmonę: geriausia iškart vietoje arba kuo greičiau, su nuotrauka ir užsakymo kodu. 2) Parašyk ir mums [EL. PAŠTAS]: pasirūpinsime, kad įmonė sureaguotų, o pasikartojus skundams galime ją blokuoti. 3) Jei įmonė problemos neišsprendžia, gali kreiptis į Valstybinę vartotojų teisių apsaugos tarnybą (vvtat.lt), o dėl maisto saugos – į Valstybinę maisto ir veterinarijos tarnybą (vmvt.lt).</p></details>
+      <details><summary>Kas yra „Atsiimti“ perbraukimas?</summary><p>Tai patvirtinimas, kad gavai užsakymą. Perbrauk tik būdamas įmonėje, darbuotojo akivaizdoje, kai jau turi maišelį rankose.</p></details>
+      <details><summary>Kaip veikia kvietimų programa ir loterija?</summary><p>Dalyvauti nemokama. Draugas įskaitomas, kai užsiregistruoja per tavo nuorodą ir atsiima pirmą užsakymą. Prizus (nemokamus maišelius, loterijos prizus) dažniausiai dovanoja įmonės partnerės; jų kiekis per mėnesį ribotas. Loterijos laimėtojas išrenkamas atsitiktinai iš visų tą mėnesį surinktų bilietų. Netikromis paskyromis surinkti draugai neįskaitomi, o tokios paskyros gali būti užblokuotos.</p></details>
+      <h3>Įmonėms</h3>
+      <details><summary>Kiek kainuoja?</summary><p>Registracija nemokama. Apie bet kokius būsimus mokesčius ar komisinius pranešime iš anksto, ir jie galios tik tau su jais sutikus.</p></details>
+      <details><summary>Kas gali parduoti maistą Dropis?</summary><p>Tik įmonės ir individualią veiklą vykdantys asmenys, kurie teisėtai tvarko maistą: yra įregistravę arba patvirtinę savo veiklą Valstybinėje maisto ir veterinarijos tarnyboje (VMVT) ir laikosi maisto saugos reikalavimų.</p></details>
+      <details><summary>Ką galima siūlyti?</summary><p>Saugius, vartoti tinkamus produktus. Negalima siūlyti produktų, kurių „tinka vartoti iki“ data jau praėjo, sugedusių ar netinkamai laikytų produktų. Produktus, kurių „geriausias iki“ data praėjo, galima siūlyti tik jei jie saugūs ir apie tai aiškiai parašyta aprašyme.</p></details>
+      <details><summary>Kas sumoka mokesčius?</summary><p>Pardavimus vykdo įmonė, todėl ji pati išrašo dokumentus (jei reikia), apskaito pajamas ir sumoka mokesčius.</p></details>
+
+      <h2 id="taisykles">Naudojimosi taisyklės</h2>
+      <h3>1. Kas mes</h3>
+      <p>Dropis (dropis.lt) valdo [OPERATORIAUS PAVADINIMAS, JURIDINIO ASMENS KODAS, ADRESAS] (toliau – <b>Dropis</b>). Kontaktai: [EL. PAŠTAS].</p>
+      <p>Dropis teikia tarpininkavimo (informacinės visuomenės) paslaugą: suteikia įmonėms galimybę skelbti pasiūlymus, o pirkėjams – juos rasti ir rezervuoti. <b>Dropis nėra produktų pardavėjas, gamintojas ar tiekėjas.</b> Pirkimo–pardavimo sutartis sudaroma tiesiogiai tarp pirkėjo ir įmonės. Kiekviename pasiūlyme nurodoma, kokia įmonė yra pardavėjas.</p>
+      <h3>2. Paskyros</h3>
+      <p>2.1. Registruodamasis sutinki su šiomis taisyklėmis. Naudotis Dropis gali pilnamečiai asmenys, o nepilnamečiai nuo 14 metų – su tėvų ar globėjų sutikimu.</p>
+      <p>2.2. Turi pateikti teisingus duomenis ir saugoti savo slaptažodį. Už veiksmus, atliktus prisijungus prie tavo paskyros, atsakai tu.</p>
+      <p>2.3. Paskyrą gali bet kada ištrinti skiltyje „Profilis“.</p>
+      <h3>3. Įmonių pareigos ir atsakomybė</h3>
+      <p>Įmonė, skelbdama pasiūlymus Dropis:</p>
+      <ul>
+        <li>atsako už siūlomų produktų <b>kokybę, saugą, sudėtį, laikymo sąlygas, galiojimo terminus</b> ir atitiktį aprašymui;</li>
+        <li>laikosi maisto saugos, higienos ir ženklinimo reikalavimų, o maistą tvarko tik būdama tam įregistruota ar patvirtinta VMVT;</li>
+        <li>pirkėjo prašymu suteikia informaciją apie alergenus;</li>
+        <li>nesiūlo produktų, kurių „tinka vartoti iki“ data praėjusi, ir kitų nesaugių produktų;</li>
+        <li>teikia teisingą informaciją apie save, produktus, kainas ir atsiėmimo laiką bei atiduoda rezervuotus produktus;</li>
+        <li>kaip pardavėjas, vykdo visas vartotojų teisių apsaugos teisės aktuose numatytas pareigas ir nagrinėja pirkėjų pretenzijas;</li>
+        <li>pati apskaito pajamas, išrašo reikiamus dokumentus ir moka mokesčius;</li>
+        <li>atsako už įkeltas nuotraukas ir tekstus bei patvirtina, kad turi teisę juos naudoti.</li>
+      </ul>
+      <p>Jei dėl įmonės produktų ar veiksmų tretieji asmenys pareikštų reikalavimų Dropis, įmonė įsipareigoja atlyginti Dropis dėl to patirtus nuostolius.</p>
+      <h3>4. Pirkėjų pareigos</h3>
+      <ul>
+        <li>Atsiimti rezervuotą užsakymą nurodytu laiku arba laiku jį atšaukti.</li>
+        <li>„Atsiimti“ perbraukti tik būdamas įmonėje, gavęs produktą.</li>
+        <li>Atsiimant apžiūrėti produktą, o turint alergijų – paklausti įmonės apie sudėtį.</li>
+        <li>Nepiktnaudžiauti platforma: nekurti netikrų paskyrų, neperpardavinėti rezervacijų, neskelbti melagingų atsiliepimų.</li>
+      </ul>
+      <h3>5. Dropis atsakomybė</h3>
+      <p>5.1. Kadangi Dropis yra tarpininkas, <b>Dropis neatsako už įmonių siūlomų produktų kokybę, saugą, sudėtį, atitiktį aprašymui</b>, taip pat už įmonių veiksmus ar neveikimą (pvz., neatiduotą užsakymą). Pretenzijos dėl produkto teikiamos įmonei.</p>
+      <p>5.2. Dropis nepatikrina kiekvieno produkto, tačiau, gavęs pranešimą apie neteisėtą, nesaugų ar klaidinantį pasiūlymą, jį įvertina ir gali pašalinti pasiūlymą, apriboti ar užblokuoti įmonės paskyrą. Pranešti gali bet kas: [EL. PAŠTAS].</p>
+      <p>5.3. Dropis stengiasi, kad svetainė veiktų be trikdžių, bet negarantuoja nepertraukiamo veikimo ir neatsako už nuostolius dėl techninių sutrikimų, kuriuos lėmė nuo Dropis nepriklausančios aplinkybės.</p>
+      <p>5.4. Šios taisyklės neriboja vartotojų teisių, kurių pagal Lietuvos Respublikos teisės aktus negalima apriboti, ir Dropis atsakomybės už žalą, padarytą tyčia ar dėl didelio neatsargumo.</p>
+      <h3>6. Skundai ir ginčai</h3>
+      <p>6.1. Dėl produkto pirmiausia kreipkis į įmonę. Dėl Dropis paslaugos rašyk [EL. PAŠTAS]; atsakysime per 14 dienų.</p>
+      <p>6.2. Jei ginčo nepavyksta išspręsti, vartotojas turi teisę kreiptis į Valstybinę vartotojų teisių apsaugos tarnybą (Vilniaus g. 25, Vilnius, vvtat.lt), o dėl maisto saugos – į Valstybinę maisto ir veterinarijos tarnybą (vmvt.lt). Ginčai sprendžiami pagal Lietuvos Respublikos teisę.</p>
+      <h3>7. Asmens duomenys (privatumo politika)</h3>
+      <p>7.1. Dropis tvarko: vardą, pavardę, el. paštą, slapyvardį, profilio nuotrauką, pasirinktas vietas (jei jas išsaugai), rezervacijų istoriją ir atsiliepimus, o įmonių – ir rekvizitus. Duomenys tvarkomi paslaugai teikti (sutarties vykdymas), saugumui užtikrinti ir teisės aktų reikalavimams vykdyti.</p>
+      <p>7.2. Kiti naudotojai mato tik tavo <b>slapyvardį</b>, įvertinimą ir atsiliepimus. Įmonė, kurios maišelį rezervavai, mato tavo slapyvardį ir užsakymo kodą. Vardas, pavardė ir el. paštas viešai nerodomi.</p>
+      <p>7.3. Duomenys saugomi Europos Sąjungoje esančiuose serveriuose (Supabase, Airija). El. laiškai siunčiami per Resend. Duomenis saugome, kol turi paskyrą; ištrynus paskyrą, jie ištrinami, išskyrus tuos, kuriuos privalome saugoti pagal įstatymus.</p>
+      <p>7.4. Turi teisę susipažinti su savo duomenimis, juos ištaisyti, ištrinti, apriboti jų tvarkymą ir gauti jų kopiją. Rašyk [EL. PAŠTAS]. Taip pat gali pateikti skundą Valstybinei duomenų apsaugos inspekcijai (vdai.lrv.lt).</p>
+      <p>7.5. Vietą nustatome tik tavo leidimu ir tik tam, kad parodytume artimiausius pasiūlymus.</p>
+      <h3>8. Taisyklių keitimas</h3>
+      <p>Dropis gali keisti šias taisykles. Apie esminius pakeitimus pranešame iš anksto svetainėje arba el. paštu. Toliau naudodamasis Dropis po pakeitimų įsigaliojimo, sutinki su naujomis taisyklėmis.</p>
+    </div>
+  </div>
+
   <footer>
     <span>© Dropis, dropis.lt</span>
+    <span><a href="#taisykles">D.U.K. ir taisyklės</a></span>
     <span>Kontaktai: [EL. PAŠTAS]</span>
     <span>Nuotraukos: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></span>
   </footer>
@@ -598,7 +682,7 @@
     if (user) { $('logoutBtn').onclick = async () => { await db.auth.signOut(); location.hash = '#'; }; $('bellBtn').onclick = openNotifs; refreshBell(); }
   }
 
-  const views = ['home', 'pasiulymas', 'registracija', 'rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis'];
+  const views = ['home', 'pasiulymas', 'registracija', 'rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis', 'taisykles'];
   function route() {
     const [h, q] = location.hash.replace('#', '').split('?');
     let v = h || 'home';
@@ -883,7 +967,7 @@
         <div class="card" style="display:flex;flex-direction:column;gap:8px">
           <div class="kv"><span>Atsiėmimas</span><span style="font-weight:700">${esc(when(o.pickup_start, o.pickup_end))}</span></div>
           ${o.address ? `<div class="kv"><span>Adresas</span><span>${esc(o.address)}${o.city ? ', ' + esc(o.city) : ''}</span></div>` : ''}
-          ${o.seller_legal_name ? `<div class="muted" style="font-size:13px">Įmonė: ${esc(o.seller_legal_name)}${o.seller_company_code ? ', įm. k. ' + esc(o.seller_company_code) : ''}</div>` : ''}
+          <div class="muted" style="font-size:13px">Pardavėjas ir atsakingas už produktą: <b>${esc(o.seller_legal_name || o.business_name)}</b>${o.seller_company_code ? ', įm. k. ' + esc(o.seller_company_code) : ''}. Dropis yra tik tarpininkas. <a href="#taisykles">Plačiau</a></div>
           ${o.lat != null ? '<div id="offerMap" aria-label="Atsiėmimo vieta žemėlapyje"></div>' : ''}
         </div>
       </div></div>`;
