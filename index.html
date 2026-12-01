@@ -383,8 +383,8 @@
           <div class="field"><label for="suLast">Pavardė (niekam nerodoma)</label><input id="suLast" maxlength="60" autocomplete="family-name"></div>
         </div>
         <div class="field"><label for="suNick">Slapyvardis (rodomas viešai)</label><input id="suNick" maxlength="20" placeholder="pvz., taupuole_vilte"></div>
-        <div class="field"><label for="suEmail">El. paštas (niekam nerodomas)</label><input id="suEmail" type="email" autocomplete="email" placeholder="tavo@pastas.lt"></div>
-        <div class="field"><label for="suPass">Slaptažodis (bent 8 simboliai)</label><input id="suPass" type="password" autocomplete="new-password"></div>
+        <div class="field"><label for="suEmail">El. paštas (niekam nerodomas)</label><input id="suEmail" name="username" type="email" autocomplete="username" inputmode="email" placeholder="tavo@pastas.lt"></div>
+        <div class="field"><label for="suPass">Slaptažodis (bent 8 simboliai)</label><input id="suPass" name="new-password" type="password" autocomplete="new-password"></div>
         <div class="field"><label for="suCity">Miestas</label>
           <select id="suCity"><option>Vilnius</option><option>Kaunas</option><option>Klaipėda</option><option>Šiauliai</option><option>Panevėžys</option><option>Kitas</option></select>
         </div>
@@ -394,9 +394,9 @@
         <div class="msg" id="signupMsg" role="status"></div>
       </form>
 
-      <form id="loginForm" class="hidden" novalidate style="display:flex;flex-direction:column;gap:14px">
-        <div class="field"><label for="liEmail">El. paštas</label><input id="liEmail" type="email" autocomplete="email"></div>
-        <div class="field"><label for="liPass">Slaptažodis</label><input id="liPass" type="password" autocomplete="current-password"></div>
+      <form id="loginForm" class="hidden" method="post" action="#" autocomplete="on" novalidate style="display:flex;flex-direction:column;gap:14px">
+        <div class="field"><label for="liEmail">El. paštas</label><input id="liEmail" name="username" type="email" autocomplete="username" inputmode="email"></div>
+        <div class="field"><label for="liPass">Slaptažodis</label><input id="liPass" name="password" type="password" autocomplete="current-password"></div>
         <label class="consent" style="font-size:16px;color:var(--text)"><input type="checkbox" id="liRemember" checked> Prisiminti mane šiame įrenginyje</label>
         <button class="btn" type="submit">Prisijungti</button>
         <button class="linkbtn" type="button" id="forgotBtn">Pamiršai slaptažodį?</button>
@@ -826,6 +826,11 @@
     $('newPassForm').classList.add('hidden');
     $('tabSignup').classList.toggle('on', !login);
     $('tabLogin').classList.toggle('on', login);
+    if (login && !$('liEmail').value && window.PasswordCredential && navigator.credentials) {
+      navigator.credentials.get({ password: true, mediation: 'optional' }).then(c => {
+        if (c && c.id && c.password && !$('liEmail').value) { $('liEmail').value = c.id; $('liPass').value = c.password; say($('loginMsg'), '🔑 Užpildyta iš išsaugotų prisijungimų – spausk „Prisijungti“.', true); }
+      }).catch(() => {});
+    }
   }
   $('tabSignup').onclick = () => showTab(false);
   $('tabLogin').onclick = () => showTab(true);
@@ -860,8 +865,11 @@
     const msg = $('loginMsg');
     say(msg, 'Jungiamasi…', true);
     try { localStorage.setItem('dropis_remember', $('liRemember').checked ? '1' : '0'); } catch (_) {}
-    const { error } = await db.auth.signInWithPassword({ email: $('liEmail').value.trim(), password: $('liPass').value });
+    const em = $('liEmail').value.trim(), pw = $('liPass').value;
+    const { error } = await db.auth.signInWithPassword({ email: em, password: pw });
     if (error) return say(msg, translate(error));
+    // pasiūlyti naršyklei išsaugoti prisijungimą (Chrome, Android, Edge)
+    if ($('liRemember').checked && window.PasswordCredential) { try { await navigator.credentials.store(new PasswordCredential({ id: em, password: pw, name: em })); } catch (_) {} }
     say(msg, '');
   });
 
