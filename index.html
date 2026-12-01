@@ -1243,8 +1243,8 @@
     else if (sold && !(user && profile && profile.role === 'pardavejas')) {
       let pos = 0;
       if (user) { const { data: p } = await db.rpc('waitlist_position', { p_offer_id: id }); pos = p || 0; }
-      action = pos ? `<div class="optbox"><b>🔔 Tu eilėje: ${pos} vieta</b><span class="muted" style="font-size:14px">Kai atsiras maišelis, gausi pranešimą.</span><button class="btn ghost small" id="wLeave" style="align-self:flex-start">Išeiti iš eilės</button></div>`
-        : `<div class="optbox"><b>Visi maišeliai rezervuoti</b><span class="muted" style="font-size:14px">Jei kas nors atšauks rezervaciją, galime tau pranešti.</span>
+      action = pos ? `<div class="optbox"><b>🔔 Tu eilėje: ${pos} vieta</b><span class="muted" style="font-size:14px">Kai atsiras maišelis arba įmonė vėl paskelbs šį pasiūlymą, gausi pranešimą 🔔 ir el. laišką ✉️.</span><button class="btn ghost small" id="wLeave" style="align-self:flex-start">Išeiti iš eilės</button></div>`
+        : `<div class="optbox"><b>Visi maišeliai išparduoti</b><span class="muted" style="font-size:14px">Pasižymėk – kai atsiras laisvas maišelis arba įmonė papildys asortimentą, iškart gausi pranešimą ir el. laišką.</span>
           <label class="consent" style="font-size:15px;color:var(--text)"><input type="radio" name="wMode" value="0" checked> Tik pranešti man</label>
           <label class="consent" style="font-size:15px;color:var(--text)"><input type="radio" name="wMode" value="1"> Automatiškai rezervuoti man</label>
           <button class="btn" id="wJoin">🔔 Pranešk, kai atsiras</button></div>`;
@@ -1725,6 +1725,7 @@
         <div class="kv"><span>Rezervuota</span><span style="font-weight:700">${o.quantity_total - o.quantity_left} iš ${o.quantity_total}</span></div>
         <div class="row-btns">
           <button class="btn small" data-repeat="${o.id}">🔁 Kartoti</button>
+          ${!over ? `<button class="btn ghost small" data-add="${o.id}">➕ Papildyti</button>` : ''}
           <a class="btn ghost small" href="#pasiulymas?id=${o.id}">Peržiūrėti</a>
           ${o.active && !over ? `<button class="btn ghost small" data-stop="${o.id}">Sustabdyti</button>` : ''}
           <button class="btn danger small" data-del="${o.id}">Ištrinti</button>
@@ -1735,6 +1736,13 @@
     box.querySelectorAll('[data-stop]').forEach(b => b.onclick = async () => {
       const { error } = await db.from('offers').update({ active: false }).eq('id', Number(b.dataset.stop));
       if (!error) loadSellerOffers();
+    });
+    box.querySelectorAll('[data-add]').forEach(b => b.onclick = async () => {
+      const v = prompt('Kiek maišelių papildyti? Laukiantiems pirkėjams bus iškart pranešta.', '3'); if (v === null) return;
+      const n = parseInt(v, 10); if (!(n >= 1 && n <= 200)) return toast('Įvesk skaičių nuo 1 iki 200', 3000);
+      const { error } = await db.rpc('add_offer_quantity', { p_offer_id: Number(b.dataset.add), p_add: n });
+      if (error) return toast(translate(error), 4000);
+      toast(`➕ Papildyta ${n} maiš. Laukiantiems išsiųsti pranešimai.`, 3500); loadSellerOffers();
     });
     box.querySelectorAll('[data-repeat]').forEach(b => b.onclick = () => { const o = data.find(x => x.id === Number(b.dataset.repeat)); if (o) repeatOffer(o); });
     box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => deleteOffer(Number(b.dataset.del), b, $('so-' + b.dataset.del), loadSellerOffers));
