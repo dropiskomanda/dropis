@@ -48,6 +48,7 @@
   nav a, nav button { min-height:44px; display:inline-flex; align-items:center; padding:0 14px; border-radius:12px; text-decoration:none; color:var(--text); font:600 15px Inter, sans-serif; background:none; border:0; cursor:pointer; }
   nav a:hover, nav button:hover { background:var(--green-l); }
   nav a.on { background:var(--green-l); color:var(--green-d); }
+  @media (max-width:480px) { nav a, nav button { padding:0 10px; font-size:14px; } .logo { font-size:26px; } }
   .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:0 22px; border-radius:14px; background:var(--green); color:#04210F; font:700 16px Inter, sans-serif; text-decoration:none; border:0; cursor:pointer; }
   .btn:hover { filter:brightness(0.95); }
   .btn:disabled { opacity:.5; cursor:not-allowed; }
