@@ -46,6 +46,11 @@
   section.block { padding:50px 0; border-top:1px solid var(--line); }
   .grid3 { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:20px; }
+  .card.win { display:flex; flex-direction:column; gap:8px; }
+  .card.win .ic { font-size:36px; line-height:1; }
+  .card.win .who { align-self:flex-start; font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:#15803D; background:#EFFFF4; border-radius:99px; padding:4px 10px; }
+  .card.win h3 { margin:0; font-size:19px; }
+  .card.win p { margin:0; }
   .num { width:40px; height:40px; border-radius:12px; background:var(--green); color:#04210F; display:flex; align-items:center; justify-content:center; font-weight:800; margin-bottom:10px; }
   .muted { color:var(--muted); }
   .offers { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:16px; }
@@ -240,6 +245,15 @@
     <div class="offers" id="offersList"></div>
 
     <div id="guestInfo">
+    <section class="block">
+      <h2>Laimi visi</h2>
+      <div class="grid3">
+        <div class="card win"><div class="ic" aria-hidden="true">💰</div><span class="who">Tau</span><h3>Tas pats skanus maistas – perpus pigiau</h3><p class="muted">Šviežios bandelės, patiekalai ir gėlės iš vietinių kepyklų bei kavinių. Ne pasenę, tiesiog šiandien neparduoti.</p></div>
+        <div class="card win"><div class="ic" aria-hidden="true">🥐</div><span class="who">Verslui</span><h3>Uždirbkite iš to, ką būtumėte išmetę</h3><p class="muted">Vakare likę produktai virsta grynaisiais, o pirkėjai, atradę jus per Dropis, grįžta ir dieną. Jokio mokesčio už registraciją.</p></div>
+        <div class="card win"><div class="ic" aria-hidden="true">🌍</div><span class="who">Visiems</span><h3>Kiekvienas maišelis – mažiau atliekų</h3><p class="muted">Maistas, kuris būtų atsidūręs šiukšliadėžėje, pasiekia stalą. Tu sutaupai, verslas uždirba, o gamta atsikvėpia.</p></div>
+      </div>
+    </section>
+
     <section class="block">
       <h2>Kaip tai veikia</h2>
       <div class="grid3">
