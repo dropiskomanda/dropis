@@ -227,6 +227,8 @@
   .pricepin { background:#22C55E; color:#04210F; font:800 14px Inter, sans-serif; padding:6px 10px; border-radius:99px; border:2px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.25); white-space:nowrap; transform:translate(-50%, -100%); display:inline-block; position:relative; }
   .pricepin::after { content:''; position:absolute; left:50%; bottom:-7px; transform:translateX(-50%); border:6px solid transparent; border-top-color:#22C55E; border-bottom:0; }
   .pricepin.sold { background:#D1D5DB; color:#374151; }
+  .offer.sold .cover img { filter:grayscale(1); opacity:.6; }
+  .offer.sold .price, .offer.sold h3 { color:#6B7280; }
   .pricepin.sold::after { border-top-color:#D1D5DB; }
   .pricepin .n { background:#04210F; color:#fff; border-radius:99px; padding:0 6px; margin-left:5px; font-size:12px; }
   .mepin { width:18px; height:18px; border-radius:50%; background:#2563EB; border:3px solid #fff; box-shadow:0 0 0 6px rgba(37,99,235,.25); }
@@ -1047,7 +1049,7 @@
       heroes.has(o.seller_id) ? '<span class="badge hero">⭐ Vietinis herojus</span>' : '',
       discount(o) >= 50 ? `<span class="badge hot">🔥 −${discount(o)} %</span>` : ''
     ].join('');
-    return `<div class="offer">${heartBtn(o.id)}<a class="olink" href="#pasiulymas?id=${o.id}">
+    return `<div class="offer${sold ? ' sold' : ''}">${heartBtn(o.id)}<a class="olink" href="#pasiulymas?id=${o.id}">
       <div class="cover"><img src="${esc(ph[0])}" alt="${esc(o.title)}" loading="lazy">${ph.length > 1 ? `<span class="phcount">${ph.length} nuotr.</span>` : ''}</div>
       <div class="top"><div><h3>${esc(o.title)}</h3><div class="muted">${esc(o.business_name)}${o.city ? ' · ' + esc(o.city) : ''}</div>${ratingHtml(o.seller_id) ? `<div style="font-size:14px">${ratingHtml(o.seller_id)}</div>` : ''}${o.km != null ? `<div class="dist">${fmtKm(o.km)} nuo tavęs</div>` : ''}</div>
       <span class="badge ${sold ? 'gray' : ''}">${sold ? 'Neliko' : 'Liko ' + left}</span></div>
@@ -1142,7 +1144,7 @@
                            : await db.from('favorite_offers').insert({ buyer_id: user.id, offer_id: oid });
       if (error) { set(on); toast('Nepavyko. Pabandyk dar kartą.', 3000); return; }
       if (on) favOffers.delete(oid); else favOffers.add(oid);
-      toast(on ? 'Pašalinta iš mėgstamų' : '❤️ Pridėta prie mėgstamų', 2500);
+      toast(on ? 'Pašalinta iš mėgstamų' : '❤️ Pridėta prie mėgstamų. Kai atsiras maišelių, pranešime 🔔', 3500);
       if (selChip === '@megstami' && !$('v-home').classList.contains('hidden')) loadOffers();
       return;
     }
@@ -1243,10 +1245,8 @@
     else if (sold && !(user && profile && profile.role === 'pardavejas')) {
       let pos = 0;
       if (user) { const { data: p } = await db.rpc('waitlist_position', { p_offer_id: id }); pos = p || 0; }
-      action = pos ? `<div class="optbox"><b>🔔 Tu eilėje: ${pos} vieta</b><span class="muted" style="font-size:14px">Kai atsiras maišelis arba įmonė vėl paskelbs šį pasiūlymą, gausi pranešimą 🔔 ir el. laišką ✉️.</span><button class="btn ghost small" id="wLeave" style="align-self:flex-start">Išeiti iš eilės</button></div>`
-        : `<div class="optbox"><b>Visi maišeliai išparduoti</b><span class="muted" style="font-size:14px">Pasižymėk – kai atsiras laisvas maišelis arba įmonė papildys asortimentą, iškart gausi pranešimą ir el. laišką.</span>
-          <label class="consent" style="font-size:15px;color:var(--text)"><input type="radio" name="wMode" value="0" checked> Tik pranešti man</label>
-          <label class="consent" style="font-size:15px;color:var(--text)"><input type="radio" name="wMode" value="1"> Automatiškai rezervuoti man</label>
+      action = pos ? `<div class="optbox"><b>🔔 Pranešime tau</b><span class="muted" style="font-size:14px">Kai atsiras maišelis arba įmonė vėl paskelbs šį pasiūlymą, gausi pranešimą 🔔 ir el. laišką ✉️. Pranešimą gauna visi pasižymėję vienu metu – kas pirmas rezervuos, tas ir gaus.</span><button class="btn ghost small" id="wLeave" style="align-self:flex-start">Nebepranešti</button></div>`
+        : `<div class="optbox"><b>Visi maišeliai išparduoti</b><span class="muted" style="font-size:14px">Pasižymėk – kai atsiras laisvas maišelis arba įmonė papildys asortimentą, iškart gausi pranešimą ir el. laišką. Kas pirmas rezervuos, tas ir gaus.</span>
           <button class="btn" id="wJoin">🔔 Pranešk, kai atsiras</button></div>`;
     }
     else if (sold) action = '<button class="btn" disabled>Visi rezervuoti</button>';
@@ -1288,8 +1288,7 @@
     if ($('dReserve')) $('dReserve').onclick = () => reserve(o.id, $('dReserve'));
     if ($('wJoin')) $('wJoin').onclick = async () => {
       if (!user) { location.hash = '#registracija?nauja'; return; }
-      const auto = document.querySelector('input[name="wMode"]:checked').value === '1';
-      const { error } = await db.rpc('join_waitlist', { p_offer_id: o.id, p_auto: auto });
+      const { error } = await db.rpc('join_waitlist', { p_offer_id: o.id });
       if (error) return say($('rm-' + o.id), translate(error));
       loadOfferPage(o.id);
     };
