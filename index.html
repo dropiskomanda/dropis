@@ -1059,7 +1059,11 @@
   renderChips();
   $('fDist').onchange = loadOffers;
   ['fDay', 'fFrom', 'fTo', 'fSort', 'fDiet'].forEach(id => $(id).onchange = loadOffers);
-  let sRatings = {};
+  let sRatings = {}, popScore = {};
+  function sessionId() {
+    try { let v = localStorage.getItem('dropis_sid'); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('dropis_sid', v); } return v; }
+    catch (e) { return window.__sid || (window.__sid = Math.random().toString(36).slice(2) + Date.now().toString(36)); }
+  }
   const ratingHtml = (sid) => { const r = sRatings[sid]; return r ? `<span class="stars" style="font-size:15px">★</span> <b>${Number(r.avg_stars).toFixed(1).replace('.', ',')}</b> <span class="muted">(${r.reviews_count})</span>` : ''; };
   function relScore(o) {
     const r = sRatings[o.seller_id];
@@ -1118,7 +1122,8 @@
     const list = $('offersList'), msg = $('offersMsg'), rows = $('homeRows');
     say(msg, 'Kraunama…', true);
     const q = db.from('offers').select('*').eq('active', true).gt('pickup_end', new Date().toISOString()).order('pickup_start');
-    const [{ data: raw, error }, { data: hz }, { data: rt }] = await Promise.all([q, db.rpc('local_heroes'), db.rpc('seller_ratings')]);
+    const [{ data: raw, error }, { data: hz }, { data: rt }, { data: pop }] = await Promise.all([q, db.rpc('local_heroes'), db.rpc('seller_ratings'), db.rpc('popular_offers')]);
+    popScore = {}; (pop || []).forEach(x => popScore[x.offer_id] = x.score);
     if (error) { say(msg, 'Nepavyko užkrauti pasiūlymų.'); return; }
     heroes = new Set((hz || []).map(h => h.seller_id));
     sRatings = {}; (rt || []).forEach(x => sRatings[x.seller_id] = x);
@@ -1148,7 +1153,9 @@
     // Skyriai tik kai pasirinkta „Visi“
     rows.innerHTML = '';
     if (!selChip && !timeFilter && data.length) {
+      const popular = data.filter(o => popScore[o.id] && o.quantity_left > 0).sort((a, b) => popScore[b.id] - popScore[a.id]).slice(0, 8);
       const sec = [
+        ['📈 Šiandien populiariausi', 'Daugiausiai žiūrimi, rezervuojami ir pažymimi ❤️ šiandien', popular],
         ['⏰ Atsiimk dabar', 'Atsiėmimas vyksta dabar arba prasidės per valandą', data.filter(isNow)],
         ['⭐ Vietiniai herojai', 'Įmonės, išgelbėjusios daugiausia maisto per mėnesį', data.filter(o => heroes.has(o.seller_id))],
         ['🔥 Ypatingi pasiūlymai', 'Didžiausios nuolaidos ir išskirti partneriai', data.filter(isSpecial)]
@@ -1266,6 +1273,7 @@
     const { data: o } = await db.from('offers').select('*').eq('id', id).maybeSingle();
     if (!o) { box.innerHTML = '<div class="empty">Šis pasiūlymas nebegalioja arba buvo ištrintas. <a href="#">Žiūrėti kitus</a></div>'; return; }
     const own = user && o.seller_id === user.id;
+    if (!own) db.rpc('track_view', { p_offer_id: o.id, p_session: sessionId() }).then(() => {}, () => {});
     await loadFavs();
     if (!sRatings[o.seller_id]) { const { data: rt } = await db.rpc('seller_ratings'); (rt || []).forEach(x => sRatings[x.seller_id] = x); }
     const ph = (o.photos && o.photos.length) ? o.photos : [coverUrl(o.cover)];
