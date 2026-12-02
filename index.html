@@ -231,6 +231,18 @@
   .thumbs button { width:48px; height:48px; padding:0; border-radius:8px; overflow:hidden; border:2px solid transparent; cursor:pointer; background:none; }
   .thumbs button.on { border-color:var(--green); }
   .thumbs img { width:100%; height:100%; object-fit:cover; display:block; }
+  .flabel { font-weight:600; }
+  .catpick { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }
+  .catpick label { position:relative; display:flex; flex-direction:column; gap:2px; padding:12px 14px; border:2px solid var(--line); border-radius:14px; background:#fff; cursor:pointer; }
+  .catpick label:has(input:checked) { border-color:var(--green); background:var(--green-l); box-shadow:0 0 0 3px var(--green-l); }
+  .catpick label:has(input:disabled) { opacity:.45; cursor:not-allowed; }
+  .catpick label:has(input:focus-visible) { outline:3px solid var(--green-d); outline-offset:2px; }
+  .catpick input { position:absolute; opacity:0; pointer-events:none; }
+  .catpick .ce { font-size:24px; line-height:1.2; }
+  .catpick b { font-size:15px; }
+  .catpick small { color:var(--muted, #5B665E); font-size:13px; line-height:1.35; }
+  @media (max-width:760px) { .catpick { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  @media (max-width:420px) { .catpick { grid-template-columns:1fr; } }
   .covers { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; }
   .covers label { position:relative; border-radius:12px; overflow:hidden; border:3px solid transparent; cursor:pointer; aspect-ratio:4/3; }
   .covers label:has(input:checked) { border-color:var(--green); box-shadow:0 0 0 3px var(--green-l); }
@@ -491,10 +503,17 @@
     </div>
     <form class="panel" id="offerForm" novalidate style="max-width:none;margin-bottom:24px">
       <h3>Naujas pasiūlymas</h3>
-      <div class="cols2">
-        <div class="field"><label for="oTitle">Pavadinimas</label><input id="oTitle" placeholder="pvz., Kepinių staigmenos maišelis" maxlength="80"></div>
-        <div class="field"><label for="oCat">Kategorija</label><select id="oCat"><option value="patiekalai">Patiekalai</option><option value="kepiniai" selected>Kepiniai</option><option value="bakaleja">Parduotuvių produktai</option><option value="saldumynai">Saldumynai ir užkandžiai</option><option value="gerimai">Nealkoholiniai gėrimai</option><option value="kita">Kita</option></select></div>
-      </div>
+      <div class="field"><label for="oTitle">Pavadinimas</label><input id="oTitle" placeholder="pvz., Kepinių staigmenos maišelis" maxlength="80"></div>
+      <div class="field"><span class="flabel" id="oCatLbl">Kategorija</span>
+        <div class="catpick" role="radiogroup" aria-labelledby="oCatLbl">
+          <label><input type="radio" name="oCatPick" value="patiekalai"><span class="ce" aria-hidden="true">🍲</span><b>Patiekalai</b><small>Karšti ir šalti patiekalai, sriubos, salotos, sumuštiniai, burgeriai, picos, sušiai</small></label>
+          <label><input type="radio" name="oCatPick" value="kepiniai" checked><span class="ce" aria-hidden="true">🥐</span><b>Kepiniai</b><small>Duona, bandelės, kruasanai, pyragai, spurgos, pyragėliai</small></label>
+          <label><input type="radio" name="oCatPick" value="bakaleja"><span class="ce" aria-hidden="true">🛒</span><b>Parduotuvių produktai</b><small>Vaisiai, daržovės, pieno produktai, mėsa, bakalėja, kurių galiojimas baigiasi</small></label>
+          <label><input type="radio" name="oCatPick" value="saldumynai"><span class="ce" aria-hidden="true">🍬</span><b>Saldumynai ir užkandžiai</b><small>Tortai, pyragaičiai, saldainiai, šokoladas, traškučiai, riešutai</small></label>
+          <label><input type="radio" name="oCatPick" value="gerimai"><span class="ce" aria-hidden="true">🥤</span><b>Nealkoholiniai gėrimai</b><small>Sultys, kokteiliai, limonadai, kava ir arbata išsinešti</small></label>
+          <label><input type="radio" name="oCatPick" value="kita"><span class="ce" aria-hidden="true">🎁</span><b>Kita</b><small>Kas netinka kitoms kategorijoms, pvz., mišrus maišelis</small></label>
+        </div>
+        <select id="oCat" hidden aria-hidden="true" tabindex="-1"><option value="patiekalai">Patiekalai</option><option value="kepiniai" selected>Kepiniai</option><option value="bakaleja">Parduotuvių produktai</option><option value="saldumynai">Saldumynai ir užkandžiai</option><option value="gerimai">Nealkoholiniai gėrimai</option><option value="kita">Kita</option></select></div>
       <div class="field"><label for="oDiet">Dieta</label>
         <select id="oDiet" aria-label="Dieta"><option value="" selected>Nėra</option><option value="veg">🥗 Vegetariška</option><option value="vegan">🌱 Veganiška</option></select>
         <span class="muted" style="font-size:13px">Pažymėk tik jei tikrai tinka: <b>vegetariška</b> – be mėsos ir žuvies, <b>veganiška</b> – be jokių gyvūninės kilmės produktų (be pieno, kiaušinių, medaus). Jei paliksi „Nėra“, pasiūlymas bus rodomas žmonėms be šių dietų.</span>
@@ -1598,6 +1617,15 @@
   let requireComp = true;
   let pending = [];
   const catCover = { patiekalai: 'submarinai', kepiniai: 'duona', bakaleja: 'kita', saldumynai: 'saldumynai', gerimai: 'kita', kita: 'kita' };
+  function syncCatPick() {
+    document.querySelectorAll('input[name="oCatPick"]').forEach(r => {
+      const opt = $('oCat').querySelector(`option[value="${r.value}"]`);
+      r.disabled = !!(opt && opt.disabled); r.checked = r.value === $('oCat').value;
+    });
+  }
+  document.querySelectorAll('input[name="oCatPick"]').forEach(r => r.addEventListener('change', () => {
+    if (!r.checked) return; $('oCat').value = r.value; $('oCat').dispatchEvent(new Event('change'));
+  }));
   $('oCat').addEventListener('change', () => {
     const r = document.querySelector(`input[name="oCover"][value="${catCover[$('oCat').value]}"]`); if (r) r.checked = true;
   });
@@ -1670,7 +1698,7 @@
   }
   const hhmm = (iso) => { const d = new Date(iso); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   function repeatOffer(o) {
-    $('oTitle').value = o.title || ''; $('oDesc').value = o.description || ''; $('oCat').value = o.category || 'kita';
+    $('oTitle').value = o.title || ''; $('oDesc').value = o.description || ''; $('oCat').value = o.category || 'kita'; syncCatPick();
     $('oDiet').value = o.vegan ? 'vegan' : (o.vegetarian ? 'veg' : '');
     $('oPrice').value = String(o.price).replace('.', ','); $('oValue').value = o.value ? String(o.value).replace('.', ',') : '';
     $('oQty').value = o.quantity_total || o.quantity || 5;
@@ -1720,6 +1748,7 @@
     const noFood = requireComp && profile && profile.sells_food === false;
     ['patiekalai', 'kepiniai', 'bakaleja', 'saldumynai', 'gerimai'].forEach(v => { $('oCat').querySelector(`option[value="${v}"]`).disabled = noFood; });
     if (noFood && $('oCat').value !== 'kita') $('oCat').value = 'kita';
+    syncCatPick();
     if (!$('oDate').value || $('oDate').value < todayStr(0)) setPickDay(new Date().getHours() >= 22 ? 1 : 0); else pickPreview();
     const box = $('sellerOffers');
     loadTemplates();
