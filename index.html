@@ -1155,10 +1155,10 @@
     if (!selChip && !timeFilter && data.length) {
       const popular = data.filter(o => popScore[o.id]).sort((a, b) => popScore[b.id] - popScore[a.id]).slice(0, 8);
       const sec = [
-        ['📈 Šiandien populiariausi', 'Daugiausiai žiūrimi, rezervuojami ir pažymimi ❤️ šiandien', popular],
         ['⏰ Atsiimk dabar', 'Atsiėmimas vyksta dabar arba prasidės per valandą', data.filter(isNow)],
         ['⭐ Vietiniai herojai', 'Įmonės, išgelbėjusios daugiausia maisto per mėnesį', data.filter(o => heroes.has(o.seller_id))],
-        ['🔥 Ypatingi pasiūlymai', 'Didžiausios nuolaidos ir išskirti partneriai', data.filter(isSpecial)]
+        ['🔥 Ypatingi pasiūlymai', 'Didžiausios nuolaidos ir išskirti partneriai', data.filter(isSpecial)],
+        ['📈 Šiandien populiariausi', 'Daugiausiai žiūrimi, rezervuojami ir pažymimi ❤️ šiandien', popular]
       ].filter(x => x[2].length);
       rows.innerHTML = sec.map(([t, d, arr]) => `<section class="rowsec"><h2>${t}</h2><p class="muted">${d}</p><div class="hrow">${arr.map(o => offerCard(o, mine)).join('')}</div></section>`).join('');
     }
