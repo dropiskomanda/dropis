@@ -304,7 +304,8 @@
   .rate button { width:44px; height:44px; border:0; background:none; font-size:30px; line-height:1; cursor:pointer; color:#D5DAD2; padding:0; }
   .rate button.on { color:#F5B301; }
   .bell { position:relative; }
-  .bell .cnt { position:absolute; top:4px; right:4px; min-width:18px; height:18px; border-radius:999px; background:#E8573C; color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; padding:0 4px; }
+  .bell { display:inline-flex; align-items:center; gap:6px; }
+  .bell .cnt { position:static; min-width:18px; height:18px; border-radius:999px; background:#E8573C; color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; padding:0 4px; }
   .notif { display:block; padding:12px 14px; border-radius:14px; border:1px solid var(--line); text-decoration:none; color:var(--text); }
   .notif.new { background:var(--green-l); border-color:#BDEFCF; }
   .notif small { display:block; color:var(--muted); margin-top:4px; }
@@ -862,7 +863,7 @@
     if (profile && profile.is_admin) links.push(['#admin', '⚙️ Valdymo skydas']);
     const cur = (location.hash === '#pasiulymai' || !location.hash) ? '#' : location.hash;
     $('nav').innerHTML = links.map(([h, t]) => `<a href="${h}" class="${h === cur ? 'on' : ''}">${t}</a>`).join('') +
-      (user ? `<button type="button" class="bell" id="bellBtn" aria-label="Pranešimai">🔔<span class="cnt hidden" id="bellCnt"></span></button><button type="button" id="logoutBtn">Atsijungti</button>` : '');
+      (user ? `<button type="button" class="bell" id="bellBtn" aria-label="Pranešimai">🔔 Pranešimai<span class="cnt hidden" id="bellCnt"></span></button><button type="button" id="logoutBtn">Atsijungti</button>` : '');
     if (user) {
       $('logoutBtn').onclick = async () => { forgetAccount(user.id); await db.auth.signOut(); location.hash = '#'; };
       $('bellBtn').onclick = openNotifs; refreshBell();
