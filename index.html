@@ -243,12 +243,13 @@
   .catpick small { color:var(--muted, #5B665E); font-size:13px; line-height:1.35; }
   @media (max-width:760px) { .catpick { grid-template-columns:repeat(2, minmax(0,1fr)); } }
   @media (max-width:420px) { .catpick { grid-template-columns:1fr; } }
-  .covers { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; }
+  .covers { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:10px; }
   .covers label { position:relative; border-radius:12px; overflow:hidden; border:3px solid transparent; cursor:pointer; aspect-ratio:4/3; }
   .covers label:has(input:checked) { border-color:var(--green); box-shadow:0 0 0 3px var(--green-l); }
   .covers input { position:absolute; opacity:0; }
   .covers img { width:100%; height:100%; object-fit:cover; display:block; }
-  @media (max-width: 820px) { .covers, .ph-grid { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  @media (max-width: 820px) { .ph-grid { grid-template-columns:repeat(2, minmax(0,1fr)); } .covers { grid-template-columns:repeat(3, minmax(0,1fr)); } }
+  @media (max-width: 420px) { .covers { grid-template-columns:repeat(2, minmax(0,1fr)); } }
   .offer { position:relative; }
   .heart { position:absolute; top:26px; right:26px; z-index:2; width:44px; height:44px; border-radius:50%; border:none; background:rgba(255,255,255,.92); box-shadow:0 2px 10px rgba(0,0,0,.18); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; transition:transform .15s; }
   .heart svg path { fill:none; stroke:#1F2937; stroke-width:2; }
@@ -520,8 +521,8 @@
         <span class="muted" style="font-size:13px">Pažymėk tik jei tikrai tinka: <b>vegetariška</b> – be mėsos ir žuvies, <b>veganiška</b> – be jokių gyvūninės kilmės produktų (be pieno, kiaušinių, medaus). Jei paliksi „Nėra“, pasiūlymas bus rodomas žmonėms be šių dietų.</span>
       </div>
       <div class="field"><label for="oDesc">Kas gali būti viduje? (nebūtina)</label><textarea id="oDesc" maxlength="500" placeholder="pvz., dienos duona, bandelės, pyragėliai"></textarea></div>
-      <div class="field"><span>Pasirink paveikslėlį</span><div class="covers" role="radiogroup" aria-label="Paveikslėlis"><label title="Sumuštiniai ir burgeriai"><input type="radio" name="oCover" value="submarinai"><img src="https://images.unsplash.com/photo-1554433607-66b5efe9d304?auto=format&fit=crop&w=800&h=600&q=70" alt="Sumuštiniai ir burgeriai" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/pietus.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Sumuštiniai, burgeriai</span></label><label title="Bandelės"><input type="radio" name="oCover" value="bandeles"><img src="https://images.unsplash.com/photo-1694632288834-17d86b340745?auto=format&fit=crop&w=800&h=600&q=70" alt="Bandelės" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/kepiniai.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Bandelės</span></label><label title="Duona ir batonai"><input type="radio" name="oCover" value="duona" checked><img src="https://images.unsplash.com/photo-1768203633104-cad5a3802958?auto=format&fit=crop&w=800&h=600&q=70" alt="Duona ir batonai" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/kepiniai.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Duona ir batonai</span></label><label title="Mėsos gaminiai"><input type="radio" name="oCover" value="mesa"><img src="https://images.unsplash.com/photo-1792407041690-97759515268b?auto=format&fit=crop&w=800&h=600&q=70" alt="Mėsos gaminiai" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/bakaleja.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Mėsos gaminiai</span></label><label title="Užkandžiai"><input type="radio" name="oCover" value="uzkandziai"><img src="https://images.unsplash.com/photo-1528751014936-863e6e7a319c?auto=format&fit=crop&w=800&h=600&q=70" alt="Užkandžiai" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/kava.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Užkandžiai</span></label><label title="Saldumynai"><input type="radio" name="oCover" value="saldumynai"><img src="https://images.unsplash.com/photo-1534119428213-bd2626145164?auto=format&fit=crop&w=800&h=600&q=70" alt="Saldumynai" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/desertai.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Saldumynai</span></label><label title="Staigmena"><input type="radio" name="oCover" value="kita"><img src="https://images.unsplash.com/photo-1616429368325-d5d7542b0ec3?auto=format&fit=crop&w=800&h=600&q=70" alt="Staigmena" loading="lazy" onerror="this.onerror=null;this.src='/img/covers/kita.svg'"><span style="position:absolute;left:6px;bottom:6px;background:rgba(15,26,18,.8);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px">Staigmena</span></label></div></div>
-      <details><summary class="linkbtn" style="cursor:pointer">Arba įkelk savo nuotraukas (nebūtina, iki 4)</summary>
+      <div class="field"><span class="flabel">Pasirink nuotrauką</span><span class="muted" style="font-size:13px;margin-top:-4px">Rodomos nuotraukos pagal pasirinktą kategoriją.</span><div class="covers" id="oCovers" role="radiogroup" aria-label="Nuotrauka"></div></div>
+      <details><summary class="linkbtn" style="cursor:pointer">📷 Arba įkelk savo nuotraukas (nebūtina, iki 4)</summary>
         <div class="field" style="margin-top:10px"><div class="ph-grid" id="oPhotos"></div><span style="font-size:13px">Jei įkelsi savų nuotraukų, jos bus rodomos vietoj pasirinkto paveikslėlio.</span></div>
       </details>
       <div class="cols3">
@@ -1621,7 +1622,15 @@
   $('doneClose').onclick = () => { $('doneScreen').classList.add('hidden'); clearInterval(clockTimer); loadMyRes(); };
 
   const COVER_IMG = {submarinai: 'https://images.unsplash.com/photo-1554433607-66b5efe9d304?auto=format&fit=crop&w=800&h=600&q=70', bandeles: 'https://images.unsplash.com/photo-1694632288834-17d86b340745?auto=format&fit=crop&w=800&h=600&q=70', duona: 'https://images.unsplash.com/photo-1768203633104-cad5a3802958?auto=format&fit=crop&w=800&h=600&q=70', mesa: 'https://images.unsplash.com/photo-1792407041690-97759515268b?auto=format&fit=crop&w=800&h=600&q=70', uzkandziai: 'https://images.unsplash.com/photo-1528751014936-863e6e7a319c?auto=format&fit=crop&w=800&h=600&q=70', saldumynai: 'https://images.unsplash.com/photo-1534119428213-bd2626145164?auto=format&fit=crop&w=800&h=600&q=70', geles: 'https://images.unsplash.com/photo-1572454591674-2739f30d8c40?auto=format&fit=crop&w=800&h=600&q=70', kita: 'https://images.unsplash.com/photo-1616429368325-d5d7542b0ec3?auto=format&fit=crop&w=800&h=600&q=70'};
-  const coverUrl = (k) => COVER_IMG[k] || COVER_IMG.kita;
+  const COVER_IMG_OLD_KITA = COVER_IMG.kita;
+  const STOCK = {"patiekalai": ["photo-1625861910621-e9385ba1d993", "photo-1625862692743-3f57873bb37c", "photo-1579631542761-d7c4e913f8d4", "photo-1661259892845-f84f22e79077", "photo-1660505465468-c898ea7ff674", "photo-1712746784068-703c0c915611", "photo-1677051707499-87ea304987b4", "photo-1572406781543-c63cfe136bcf", "photo-1672636402078-4b957a572e4e", "photo-1712746784296-e62c1cc7b1f3"], "kepiniai": ["photo-1608198093002-ad4e005484ec", "photo-1568254183919-78a4f43a2877", "photo-1509440159596-0249088772ff", "photo-1612539466296-4ecf1db303e3", "photo-1598373182308-3270495d2f58", "photo-1644015272264-2d70518c2046", "photo-1547978059-2639fd612c66", "photo-1623334044303-241021148842", "photo-1483695028939-5bb13f8648b0", "photo-1530006261244-0ae043004358"], "bakaleja": ["photo-1610348725531-843dff563e2c", "photo-1597362925123-77861d3fbac7", "photo-1542838132-92c53300491e", "photo-1573246123716-6b1782bfc499", "photo-1706784694581-4c6e001c3c37", "photo-1634934044791-44efcd71ac04", "photo-1545898073-346e42dc7357", "photo-1583258292688-d0213dc5a3a8", "photo-1588964895597-cfccd6e2dbf9", "photo-1506617420156-8e4536971650"], "saldumynai": ["photo-1605807646983-377bc5a76493", "photo-1530648672449-81f6c723e2f1", "photo-1567941723610-db0bcb4cca67", "photo-1778447964490-8e52582f081c", "photo-1768260731727-275f15ed2556", "photo-1666274694243-9997eb427237", "photo-1633158832466-be592c721217", "photo-1765174639852-73f77b49e3c6", "photo-1543158181-1274e5362710", "photo-1613919113640-25732ec5e61f"], "gerimai": ["photo-1622597467836-f3285f2131b8", "photo-1622597467821-df79dcb4f94d", "photo-1507120366498-4656eaece7fa", "photo-1583577612013-4fecf7bf8f13", "photo-1635625894879-c1ead4c93876", "photo-1647275486864-1b29efb0d570", "photo-1574537899275-c8a8188887bb", "photo-1514994960127-ed3ef9239d11", "photo-1541167760496-1628856ab772", "photo-1506372023823-741c83b836fe"], "kita": ["photo-1648587456176-4969b0124b12", "photo-1597514402413-17eac2b501c0", "photo-1575833947349-69324d765146", "photo-1652862730730-26712af6bcac", "photo-1621241441637-ea2d3f59db32", "photo-1593759608142-e9b18c0dbe86", "photo-1607687441809-dd332b5b9c18", "photo-1634976311006-d0bb9a7cc5f0", "photo-1782912402671-4237aaae120e", "photo-1767469576669-95151b13d3b5"]};
+  Object.entries(STOCK).forEach(([c, ids]) => ids.forEach((id, i) => { COVER_IMG[c + '-' + (i + 1)] = 'https://images.unsplash.com/' + id + '?auto=format&fit=crop&w=800&h=600&q=70'; }));
+  const coverUrl = (k) => COVER_IMG[k] || COVER_IMG_OLD_KITA;
+  function renderCovers(cat, sel) {
+    const ids = STOCK[cat] || STOCK.kita, c = STOCK[cat] ? cat : 'kita';
+    if (!sel || !COVER_IMG[sel] || !sel.startsWith(c + '-')) sel = c + '-1';
+    $('oCovers').innerHTML = ids.map((id, i) => { const k = c + '-' + (i + 1); return `<label><input type="radio" name="oCover" value="${k}" ${k === sel ? 'checked' : ''} aria-label="Nuotrauka ${i + 1}"><img src="https://images.unsplash.com/${id}?auto=format&fit=crop&w=320&h=240&q=60" alt="" loading="lazy"></label>`; }).join('');
+  }
   // ---------- Pardavėjo pasiūlymai ----------
   let requireComp = true;
   let pending = [];
@@ -1636,8 +1645,9 @@
     if (!r.checked) return; $('oCat').value = r.value; $('oCat').dispatchEvent(new Event('change'));
   }));
   $('oCat').addEventListener('change', () => {
-    const r = document.querySelector(`input[name="oCover"][value="${catCover[$('oCat').value]}"]`); if (r) r.checked = true;
+    renderCovers($('oCat').value);
   });
+  renderCovers($('oCat').value);
   function shrink(file) {
     return new Promise((resolve, reject) => {
       const img = new Image(), url = URL.createObjectURL(file);
@@ -1711,7 +1721,7 @@
     $('oDiet').value = o.vegan ? 'vegan' : (o.vegetarian ? 'veg' : '');
     $('oPrice').value = String(o.price).replace('.', ','); $('oValue').value = o.value ? String(o.value).replace('.', ',') : '';
     $('oQty').value = o.quantity_total || o.quantity || 5;
-    const cv = document.querySelector(`input[name="oCover"][value="${o.cover}"]`); if (cv) cv.checked = true;
+    renderCovers($('oCat').value, o.cover);
     const st = o.pickup_start ? hhmm(o.pickup_start) : String(o.start_time).slice(0, 5), en = o.pickup_end ? hhmm(o.pickup_end) : String(o.end_time).slice(0, 5);
     const now = new Date(), endToday = new Date(todayStr(0) + 'T' + en);
     setPickDay(endToday > now ? 0 : 1);
@@ -1756,7 +1766,7 @@
     $('offerForm').querySelector('button[type="submit"]').disabled = !(okBiz && okComp);
     const noFood = requireComp && profile && profile.sells_food === false;
     ['patiekalai', 'kepiniai', 'bakaleja', 'saldumynai', 'gerimai'].forEach(v => { $('oCat').querySelector(`option[value="${v}"]`).disabled = noFood; });
-    if (noFood && $('oCat').value !== 'kita') $('oCat').value = 'kita';
+    if (noFood && $('oCat').value !== 'kita') { $('oCat').value = 'kita'; renderCovers('kita'); }
     syncCatPick();
     if (!$('oDate').value || $('oDate').value < todayStr(0)) setPickDay(new Date().getHours() >= 22 ? 1 : 0); else pickPreview();
     const box = $('sellerOffers');
