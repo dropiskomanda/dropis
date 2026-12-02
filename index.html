@@ -1153,7 +1153,7 @@
     // Skyriai tik kai pasirinkta „Visi“
     rows.innerHTML = '';
     if (!selChip && !timeFilter && data.length) {
-      const popular = data.filter(o => popScore[o.id] && o.quantity_left > 0).sort((a, b) => popScore[b.id] - popScore[a.id]).slice(0, 8);
+      const popular = data.filter(o => popScore[o.id]).sort((a, b) => popScore[b.id] - popScore[a.id]).slice(0, 8);
       const sec = [
         ['📈 Šiandien populiariausi', 'Daugiausiai žiūrimi, rezervuojami ir pažymimi ❤️ šiandien', popular],
         ['⏰ Atsiimk dabar', 'Atsiėmimas vyksta dabar arba prasidės per valandą', data.filter(isNow)],
