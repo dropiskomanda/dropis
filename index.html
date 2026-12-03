@@ -700,7 +700,7 @@
       <details><summary>Ar galiu grąžinti produktą?</summary><p>Teisė per 14 dienų atsisakyti internetu sudarytos sutarties netaikoma greitai gendančioms prekėms, pvz., maistui. Tačiau jei produktas buvo sugedęs ar netinkamas vartoti, tavo, kaip vartotojo, teisės išlieka: kreipkis į įmonę ir reikalauk pakeisti produktą arba grąžinti pinigus.</p></details>
       <details><summary>Gavau sugadintą produktą. Kur kreiptis?</summary><p>1) Pirmiausia kreipkis į įmonę: geriausia iškart vietoje arba kuo greičiau, su nuotrauka ir užsakymo kodu. 2) Parašyk ir mums <a href="mailto:info@dropis.lt">info@dropis.lt</a>: pasirūpinsime, kad įmonė sureaguotų, o pasikartojus skundams galime ją blokuoti. 3) Jei įmonė problemos neišsprendžia, gali kreiptis į Valstybinę vartotojų teisių apsaugos tarnybą (vvtat.lt), o dėl maisto saugos – į Valstybinę maisto ir veterinarijos tarnybą (vmvt.lt).</p></details>
       <details><summary>Kas yra „Atsiimti“ perbraukimas?</summary><p>Tai patvirtinimas, kad gavai užsakymą. Perbrauk tik būdamas įmonėje, darbuotojo akivaizdoje, kai jau turi maišelį rankose.</p></details>
-      <details><summary>Kaip veikia kvietimų programa ir loterija?</summary><p>Dalyvauti nemokama. Draugas įskaitomas, kai užsiregistruoja per tavo nuorodą ir atsiima pirmą užsakymą. Prizus (nemokamus maišelius, loterijos prizus) dažniausiai dovanoja įmonės partnerės; jų kiekis per mėnesį ribotas. Loterijos laimėtojas išrenkamas atsitiktinai iš visų tą mėnesį surinktų bilietų. Netikromis paskyromis surinkti draugai neįskaitomi, o tokios paskyros gali būti užblokuotos.</p></details>
+      <details><summary>Kaip veikia draugų kvietimas?</summary><p>Dalyvauti nemokama. Profilyje rasi savo kvietimo nuorodą – nusiųsk ją draugams. Draugas įskaitomas, kai užsiregistruoja per tavo nuorodą ir atsiima pirmą užsakymą. Pakvietęs <b>3 draugus</b>, gauni <b>ankstyvą prieigą</b>: ypatingus pasiūlymus gali rezervuoti 30 min. anksčiau už kitus. Netikromis paskyromis surinkti draugai neįskaitomi, o tokios paskyros gali būti užblokuotos.</p></details>
       <h3>Įmonėms</h3>
       <details><summary>Kiek kainuoja?</summary><p>Registracija nemokama. Apie bet kokius būsimus mokesčius ar komisinius pranešime iš anksto, ir jie galios tik tau su jais sutikus.</p></details>
       <details><summary>Kas gali parduoti maistą per Dropis?</summary><p>Tik įmonės ir individualią veiklą vykdantys asmenys, kurie teisėtai tvarko maistą: yra įregistravę arba patvirtinę savo veiklą Valstybinėje maisto ir veterinarijos tarnyboje (VMVT) ir laikosi maisto saugos reikalavimų.</p></details>
@@ -1293,8 +1293,7 @@
       const { data: r } = await db.from('reservations').select('id').eq('buyer_id', user.id).eq('offer_id', id).neq('status', 'atsaukta');
       has = !!(r && r.length);
     }
-    let myRef = null, partner = false;
-    { const { data: pp } = await db.rpc('prize_partners'); partner = (pp || []).some(x => (x.prize_partners || x) === o.seller_id); }
+    let myRef = null;
     if (user && profile && profile.role === 'pirkejas') { const { data: mr } = await db.rpc('my_referrals'); myRef = mr; }
     const earlyUntil = isSpecial(o) ? new Date(new Date(o.created_at).getTime() + 30 * 60000) : null;
     const early = earlyUntil && earlyUntil > new Date();
@@ -1318,7 +1317,6 @@
     else if (user && profile && profile.role === 'pardavejas') action = '<button class="btn" disabled>Rezervuoja tik pirkėjai</button>';
     else if (earlyBlocked) action = `<div class="optbox refbox"><b>🔥 Ankstyva prieiga</b><span class="muted" style="font-size:14px">Pirmas 30 min. šį ypatingą pasiūlymą gali rezervuoti tik pakvietę 3 draugus. Visiems – nuo <b>${hhmm(earlyUntil)}</b>.</span><button class="btn" disabled>Rezervuoti galėsi nuo ${hhmm(earlyUntil)}</button><a href="${user ? '#profilis' : '#registracija?nauja'}" style="font-weight:700">🎁 Kviesk draugus ir rezervuok pirmas →</a></div>`;
     else action = (early ? '<div class="badge hot" style="align-self:flex-start">🔥 Tu turi ankstyvą prieigą!</div>' : '') +
-      ((partner && myRef && myRef.active_coupons > 0) ? '<label class="consent" style="font-size:16px;color:var(--text);font-weight:700"><input type="checkbox" id="dCoupon" checked> 🎁 Naudoti kuponą: maišelis nemokamai</label>' : '') +
       '<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti</button>';
     box.innerHTML = `<div class="detail">
       <div>
@@ -1328,7 +1326,7 @@
         ${ph.length > 1 ? `<div class="thumbs" style="margin-top:10px">${ph.map((u, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-src="${esc(u)}" aria-label="Nuotrauka ${i + 1}"><img src="${esc(u)}" alt=""></button>`).join('')}</div>` : ''}
       </div>
       <div style="display:flex;flex-direction:column;gap:14px">
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge gray">${catName[o.category] || ''}</span>${o.vegan ? '<span class="badge veg">🌱 Veganiška</span>' : (o.vegetarian ? '<span class="badge veg">🥗 Vegetariška</span>' : '')}${isNow(o) ? '<span class="badge hot">⏰ Atsiimk dabar</span>' : ''}${partner ? '<span class="badge">🎁 Galima su kuponu</span>' : ''}<span class="badge ${sold ? 'gray' : ''}">${sold ? 'Neliko' : 'Liko ' + left}</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge gray">${catName[o.category] || ''}</span>${o.vegan ? '<span class="badge veg">🌱 Veganiška</span>' : (o.vegetarian ? '<span class="badge veg">🥗 Vegetariška</span>' : '')}${isNow(o) ? '<span class="badge hot">⏰ Atsiimk dabar</span>' : ''}<span class="badge ${sold ? 'gray' : ''}">${sold ? 'Neliko' : 'Liko ' + left}</span></div>
         <h1 style="font-size:clamp(28px,4vw,40px);margin:0">${esc(o.title)}</h1>
         <div style="display:flex;align-items:center;gap:10px"><div class="muted">${esc(o.business_name)}${o.city ? ' · ' + esc(o.city) : ''}${km != null ? ` · <span class="dist">${fmtKm(km)} nuo tavęs</span>` : ''}</div>${own ? '' : heartBtn(o.id, true)}</div>
         ${ratingHtml(o.seller_id) ? `<div>${ratingHtml(o.seller_id)} <span class="muted">pirkėjų įvertinimas</span></div>` : ''}
@@ -1366,15 +1364,14 @@
   async function reserve(id, btn, msgEl) {
     if (!user) { location.hash = '#registracija?nauja'; return; }
     btn.disabled = true;
-    const cp = $('dCoupon');
-    const { error } = await db.rpc('reserve_offer', { p_offer_id: id, p_coupon: !!(cp && cp.checked && btn.id === 'dReserve') });
+    const { error } = await db.rpc('reserve_offer', { p_offer_id: id, p_coupon: false });
     if (error) { say(msgEl || $('rm-' + id), translate(error)); btn.disabled = false; return; }
     location.hash = '#rezervacijos';
   }
 
 
   // ---------- Valdymo skydas ----------
-  const ATABS = [['suvestine', '📊 Suvestinė'], ['uzsakymai', '🧾 Užsakymai'], ['imones', '🏪 Įmonės'], ['pirkejai', '👤 Pirkėjai'], ['problemos', '⚠️ Problemos'], ['prizai', '🎁 Prizai'], ['nustatymai', '⚙️ Nustatymai']];
+  const ATABS = [['suvestine', '📊 Suvestinė'], ['uzsakymai', '🧾 Užsakymai'], ['imones', '🏪 Įmonės'], ['pirkejai', '👤 Pirkėjai'], ['problemos', '⚠️ Problemos'], ['nustatymai', '⚙️ Nustatymai']];
   let aTab = 'suvestine', aPending = 0;
   const dt = (x) => x ? new Date(x).toLocaleString('lt-LT', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
   const dd = (x) => x ? new Date(x).toLocaleDateString('lt-LT') : '';
@@ -1408,7 +1405,7 @@
       <h3 style="margin:0 0 10px">Šiandien</h3>
       <div class="stats" style="margin-bottom:20px">${stat(st.res_today, 'Rezervuota šiandien')}${stat(st.picked_today, 'Atsiimta šiandien', true)}${stat(st.active_offers, 'Aktyvūs pasiūlymai')}${stat(st.companies_pending, 'Įmonės laukia patvirtinimo')}</div>
       <h3 style="margin:0 0 10px">Šį mėnesį</h3>
-      <div class="stats" style="margin-bottom:20px">${stat(st.res_month, 'Rezervacijos')}${stat(st.picked_month, 'Atsiimta', true)}${stat(st.new_users_month, 'Nauji naudotojai')}${stat(st.coupons_month, 'Išduoti kuponai')}</div>
+      <div class="stats" style="margin-bottom:20px">${stat(st.res_month, 'Rezervacijos')}${stat(st.picked_month, 'Atsiimta', true)}${stat(st.new_users_month, 'Nauji naudotojai')}</div>
       <h3 style="margin:0 0 10px">Iš viso</h3>
       <div class="stats">${stat(st.buyers, 'Pirkėjai')}${stat(st.companies, 'Įmonės')}${stat(st.picked_total, 'Išgelbėta maišelių', true)}${stat('~' + st.picked_total + ' kg', 'Išgelbėta maisto')}${stat(eur(st.turnover_total), 'Įmonių apyvarta per Dropis', true)}${stat(eur(st.saved_total), 'Pirkėjai sutaupė', true)}${stat(pct + ' %', 'Atsiėmimo rodiklis')}${stat(st.cancelled_total, 'Atšaukta')}</div>`;
   }
@@ -1444,7 +1441,6 @@
       <div class="kv"><span>Įvertinimas</span><span>${c.reviews_count ? '★ ' + String(c.avg_stars).replace('.', ',') + ' (' + c.reviews_count + ')' : '—'}</span></div>
       <div class="kv"><span>Užsiregistravo</span><span>${dd(c.created_at)}</span></div>
       ${c.seller_note ? `<div class="muted" style="font-size:13px">Pastaba: ${esc(c.seller_note)}</div>` : ''}
-      <label class="consent" style="font-size:15px;color:var(--text)"><input type="checkbox" data-partner="${c.id}" ${c.prize_partner ? 'checked' : ''}> 🎁 Prizų partneris (priima kuponus)</label>
       <div class="row-btns">
         ${c.seller_status !== 'patvirtinta' ? `<button class="btn small" data-approve="${c.id}">✅ Patvirtinti</button>` : ''}
         ${c.seller_status !== 'atmesta' ? `<button class="btn ghost small" data-reject="${c.id}">Atmesti</button>` : ''}
@@ -1456,7 +1452,6 @@
       const note = prompt('Atmetimo priežastis (įmonė ją matys):', 'Neteisingi rekvizitai'); if (note === null) return;
       await arpc('admin_set_seller_status', { p_id: b.dataset.reject, p_status: 'atmesta', p_note: note.trim() || null }); loadAdmin();
     });
-    body.querySelectorAll('[data-partner]').forEach(i => i.onchange = async () => { try { await arpc('admin_set_partner', { p_id: i.dataset.partner, p_on: i.checked }); toast(i.checked ? 'Pažymėta prizų partnere' : 'Nebe prizų partnerė', 2500); } catch (e) { i.checked = !i.checked; } });
     bindBlock(body);
   }
   function bindBlock(body) {
@@ -2068,26 +2063,15 @@
     if (!d) { box.innerHTML = ''; return; }
     const q = d.qualified || 0;
     const link = d.nickname ? location.origin + '/?k=' + encodeURIComponent(d.nickname) : '';
-    const steps = [
-      [1, '👤', '1 draugas', 'Eilėje į išparduotus pasiūlymus tu esi <b>pirmas</b>'],
-      [3, '👥', '3 draugai', '🔥 Ypatingus pasiūlymus rezervuoji <b>30 min. anksčiau</b> už visus'],
-      [5, '🎉', '5 draugai', '<b>Nemokamas staigmenos maišelis</b> (už kas 5 draugus)']
-    ];
-    const next = steps.find(s => q < s[0]);
-    const canClaim = d.coupons_earned > d.coupons_issued;
-    box.innerHTML = `<b style="font-size:20px">🎁 Kviesk draugus ir gauk prizų!</b>
-      <span class="muted" style="font-size:14px">Draugas užsiregistruoja per tavo nuorodą. Kai jis <b>atsiima pirmą užsakymą</b>, jis įskaitomas tau.</span>
+    const goal = 3, done = q >= goal;
+    box.innerHTML = `<b style="font-size:20px">👥 Kviesk draugus į Dropis</b>
+      <span class="muted" style="font-size:14px">Kuo daugiau žmonių, tuo daugiau maisto išgelbėjame kartu 🌍. Pakvietęs <b>3 draugus</b> gausi <b>ankstyvą prieigą</b> – ypatingus pasiūlymus rezervuosi <b>30 min. anksčiau</b> už kitus.</span>
       ${link ? `<div class="reflink"><input id="refLink" readonly value="${esc(link)}" aria-label="Tavo kvietimo nuoroda"><button class="btn small" type="button" id="refShare">Dalintis</button><button class="btn ghost small" type="button" id="refCopy">Kopijuoti</button></div>`
         : '<div class="msg">Nusistatyk slapyvardį viršuje, kad gautum savo kvietimo nuorodą.</div>'}
       <div class="kv"><span>Įskaityta draugų: <b style="color:var(--text)">${q}</b></span><span class="muted">užsiregistravo ${d.invited}</span></div>
-      ${next ? `<div class="refbar" aria-hidden="true"><i style="width:${Math.min(100, Math.round(q / next[0] * 100))}%"></i></div><span class="muted" style="font-size:14px">Iki kito prizo liko ${next[0] - q} draug${next[0] - q === 1 ? 'as' : 'ai'}</span>` : ''}
-      <div class="ladder">${steps.map(([n, ic, t, txt]) => `<div class="step ${q >= n ? 'done' : ''}"><div class="ic">${ic}</div><div><b>${t}</b><div style="font-size:14px">${txt}</div></div><div class="st">${q >= n ? '✅' : '🔒'}</div></div>`).join('')}
-        <div class="step ${d.tickets ? 'done' : ''}"><div class="ic">🎟️</div><div><b>Kiekvienas draugas</b><div style="font-size:14px">Bilietas į <b>mėnesio loteriją</b>${d.prize ? `: laimėk <b>${esc(d.prize)}</b>${d.sponsor ? ' nuo ' + esc(d.sponsor) : ''}` : ''}</div><div class="muted" style="font-size:13px">Šį mėnesį turi bilietų: <b>${d.tickets}</b></div></div></div>
-      </div>
-      ${canClaim ? (d.month_left > 0 ? '<button class="btn" type="button" id="refClaim">🎉 Atsiimti nemokamą maišelį</button>' : '<div class="msg">Šio mėnesio prizai išdalinti, kitas etapas nuo 1 d.</div>') : ''}
-      ${d.active_coupons ? `<div class="msg ok">🎁 Turi kuponų: <b>${d.active_coupons}</b>. Rezervuok pasiūlymą su ženklu „🎁 Galima su kuponu“ ir pažymėk „Naudoti kuponą“.</div>` : ''}
-      ${d.last_winner ? `<span class="muted" style="font-size:13px">🏆 Paskutinės loterijos laimėtojas: <b>${esc(d.last_winner.nickname || '')}</b>${d.last_winner.prize ? ' (' + esc(d.last_winner.prize) + ')' : ''}</span>` : ''}
-      <div class="msg" id="refMsg"></div>`;
+      ${done ? '<div class="msg ok">🔥 Turi ankstyvą prieigą prie ypatingų pasiūlymų!</div>'
+        : `<div class="refbar" aria-hidden="true"><i style="width:${Math.round(q / goal * 100)}%"></i></div><span class="muted" style="font-size:14px">Iki ankstyvos prieigos liko ${goal - q} draug${goal - q === 1 ? 'as' : 'ai'}</span>`}
+      <span class="muted" style="font-size:13px">Draugas įskaitomas, kai užsiregistruoja per tavo nuorodą ir atsiima pirmą užsakymą.</span>`;
     if ($('refCopy')) $('refCopy').onclick = async () => {
       try { await navigator.clipboard.writeText(link); } catch (e) { $('refLink').select(); document.execCommand('copy'); }
       toast('Nuoroda nukopijuota!', 2500);
@@ -2096,11 +2080,6 @@
       const text = 'Prisijunk prie Dropis ir pirk kepyklų, kavinių ir parduotuvių neišparduotą maistą perpus pigiau! 🥐🍲';
       if (navigator.share) { try { await navigator.share({ title: 'Dropis', text, url: link }); } catch (e) {} }
       else { try { await navigator.clipboard.writeText(text + ' ' + link); } catch (e) {} toast('Nuoroda nukopijuota – įklijuok draugui!', 3000); }
-    };
-    if ($('refClaim')) $('refClaim').onclick = async () => {
-      const { error } = await db.rpc('claim_coupon');
-      if (error) return say($('refMsg'), translate(error));
-      toast('🎉 Kuponas tavo! Naudok jį rezervuodamas.'); renderReferral();
     };
   }
 
