@@ -232,6 +232,7 @@
   .thumbs button.on { border-color:var(--green); }
   .thumbs img { width:100%; height:100%; object-fit:cover; display:block; }
   .flabel { font-weight:600; }
+  .surprise { display:flex; gap:8px; align-items:flex-start; margin-top:10px; background:#FFF8E6; border:1px solid #F4E2B0; color:#5A4500; border-radius:12px; padding:10px 12px; font-size:14px; line-height:1.45; }
   .cover { position:relative; }
   .toprated { position:absolute; top:10px; left:10px; background:#FFF4CC; color:#6B4E00; font-size:12px; font-weight:800; padding:5px 10px; border-radius:999px; box-shadow:0 2px 8px rgba(0,0,0,.18); white-space:nowrap; }
   .catpick { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }
@@ -691,6 +692,8 @@
       <details><summary>Kas yra Dropis?</summary><p>Dropis yra internetinė platforma, kurioje kepyklos, kavinės, valgyklos, restoranai ir parduotuvės siūlo savo neparduotus produktus pigiau. Pirkėjas rezervuoja maišelį internetu ir atsiima jį įmonėje nurodytu laiku. Dropis produktų negamina, nelaiko ir neparduoda.</p></details>
       <details><summary>Kas atsako už produkto kokybę ir saugą?</summary><p>Įmonė, kuri parduoda produktą. Ji privalo laikytis maisto saugos ir higienos reikalavimų, neparduoti produktų, kurių „tinka vartoti iki“ data jau praėjo, ir pateikti teisingą informaciją. Pirkimo–pardavimo sutartis sudaroma tarp tavęs ir įmonės.</p></details>
       <details><summary>Kas bus maišelyje?</summary><p>Tai staigmena: tikslus turinys priklauso nuo to, kas įmonei liko tą dieną. Pasiūlymo aprašyme įmonė nurodo, kokių produktų gali būti ir kokia apytikslė jų vertė.</p></details>
+      <details><summary>Ar gausiu tai, kas nuotraukoje?</summary><p>Nebūtinai. Jei įmonė neįkėlė savo nuotraukų, rodoma <b>iliustracinė nuotrauka</b>, parodanti, kokio tipo produktų gali būti. Maišelio turinys priklauso nuo to, kas tą dieną liko neparduota, todėl kasdien skiriasi – tai staigmena iki atsiėmimo.</p></details>
+      <details><summary>Maišelis man nepatiko. Ką daryti?</summary><p>Turinys priklauso nuo to, kas konkrečioje vietoje tą dieną liko neparduota, todėl kartais jis gali būti kitoks, nei tikėjaisi. Palik įmonei atsiliepimą – tai padeda jai ir kitiems pirkėjams. Jei produktas buvo sugadintas ar netinkamas vartoti, žiūrėk klausimą „Gavau sugadintą produktą“ žemiau.</p></details>
       <details><summary>Turiu alergiją. Ką daryti?</summary><p>Kadangi maišelio turinys iš anksto nežinomas, prieš atsiimdamas <b>paklausk įmonės darbuotojo apie alergenus</b>. Įmonė privalo suteikti informaciją apie alergenus. Jei produkte gali būti tau netinkamų medžiagų, jo nevartok.</p></details>
       <details><summary>Kaip sumokėti?</summary><p>Šiuo metu mokama vietoje, atsiimant užsakymą, tiesiogiai įmonei. Dropis tavo pinigų nepriima.</p></details>
       <details><summary>Ar galiu atšaukti rezervaciją?</summary><p>Taip, rezervaciją gali atšaukti skiltyje „Mano rezervacijos“, bet tik iki atsiėmimo laiko pradžios. Vienu metu gali turėti ne daugiau kaip 3 aktyvias rezervacijas. Jei užsakymo neatsiimi ir laiku neatšauki, jis pažymimas „Neatsiimta“; po 3 neatsiimtų užsakymų per 60 dienų 7 dienas negalėsi rezervuoti.</p></details>
@@ -707,7 +710,7 @@
       <h2 id="taisykles">Naudojimosi taisyklės</h2>
       <h3>1. Kas mes</h3>
       <p>Dropis (dropis.lt) valdo [OPERATORIAUS PAVADINIMAS, JURIDINIO ASMENS KODAS, ADRESAS] (toliau – <b>Dropis</b>). Kontaktai: <a href="mailto:info@dropis.lt">info@dropis.lt</a>.</p>
-      <p>Dropis teikia tarpininkavimo (informacinės visuomenės) paslaugą: suteikia įmonėms galimybę skelbti pasiūlymus, o pirkėjams – juos rasti ir rezervuoti. <b>Dropis nėra produktų pardavėjas, gamintojas ar tiekėjas.</b> Pirkimo–pardavimo sutartis sudaroma tiesiogiai tarp pirkėjo ir įmonės. Kiekviename pasiūlyme nurodoma, kokia įmonė yra pardavėjas.</p>
+      <p>Dropis teikia tarpininkavimo (informacinės visuomenės) paslaugą: suteikia įmonėms galimybę skelbti pasiūlymus, o pirkėjams – juos rasti ir rezervuoti. <b>Dropis nėra produktų pardavėjas, gamintojas ar tiekėjas.</b> Pirkimo–pardavimo sutartis sudaroma tiesiogiai tarp pirkėjo ir įmonės. Kiekviename pasiūlyme nurodoma, kokia įmonė yra pardavėjas. <b>Maišelių turinį nustato ir paruošia įmonė – Dropis jo nevaldo ir nesiūlo.</b> Turinys priklauso nuo to, kas tą dieną liko neparduota, todėl gali skirtis nuo aprašymo pavyzdžių ir iliustracinių nuotraukų.</p>
       <h3>2. Paskyros</h3>
       <p>2.1. Registruodamasis sutinki su šiomis taisyklėmis. Naudotis Dropis gali pilnamečiai asmenys, o nepilnamečiai nuo 14 metų – su tėvų ar globėjų sutikimu.</p>
       <p>2.2. Turi pateikti teisingus duomenis ir saugoti savo slaptažodį. Už veiksmus, atliktus prisijungus prie tavo paskyros, atsakai tu.</p>
@@ -1320,6 +1323,8 @@
     box.innerHTML = `<div class="detail">
       <div>
         <div class="cover"><img src="${esc(ph[0])}" alt="${esc(o.title)}" id="dCover"></div>
+        ${(o.photos && o.photos.length) ? '' : '<div class="muted" style="font-size:12px;margin-top:6px">📷 Nuotrauka iliustracinė.</div>'}
+        <div class="surprise">🎁 <span><b>Tai staigmena.</b> Maišelio turinys priklauso nuo to, kas tą dieną liko neparduota, todėl tikslų turinį sužinosi atsiimdamas. Turinys kasdien skiriasi.</span></div>
         ${ph.length > 1 ? `<div class="thumbs" style="margin-top:10px">${ph.map((u, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-src="${esc(u)}" aria-label="Nuotrauka ${i + 1}"><img src="${esc(u)}" alt=""></button>`).join('')}</div>` : ''}
       </div>
       <div style="display:flex;flex-direction:column;gap:14px">
