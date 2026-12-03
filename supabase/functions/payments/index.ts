@@ -1,0 +1,107 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { stripe, SITE, accountReady } from "./stripe.ts";
+
+// Naudotojo veiksmai su mokėjimais: apmokėjimo pradžia, patvirtinimas, įmonės išmokų prijungimas.
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (b: unknown, status = 200) =>
+  new Response(JSON.stringify(b), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  const url = Deno.env.get("SUPABASE_URL")!;
+  const auth = req.headers.get("Authorization") ?? "";
+  const userDb = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
+  const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const { data: { user } } = await userDb.auth.getUser();
+  if (!user) return json({ error: "Reikia prisijungti" }, 401);
+  let body: any = {};
+  try { body = await req.json(); } catch (_) { /* tuščias */ }
+  const action = body.action;
+
+  try {
+    if (action === "start") {
+      const { data: r, error } = await userDb.rpc("reserve_offer_pay", { p_offer_id: Number(body.offer_id) });
+      if (error) return json({ error: error.message }, 400);
+      try {
+        const { data: o } = await admin.from("offers").select("title,business_name").eq("id", r.offer_id).single();
+        const s = await stripe("checkout/sessions", {
+          mode: "payment",
+          locale: "lt",
+          customer_email: user.email,
+          expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
+          success_url: `${SITE}/#rezervacijos?mok=${r.id}`,
+          cancel_url: `${SITE}/#pasiulymas?id=${r.offer_id}&mok=atsaukta&r=${r.id}`,
+          line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: Math.round(Number(r.amount) * 100),
+            product_data: { name: `${o?.title ?? "Pasiūlymas"} – ${o?.business_name ?? ""}`.slice(0, 250), description: `Užsakymo kodas ${r.code}` } } }],
+          metadata: { reservation_id: r.id },
+          payment_intent_data: { metadata: { reservation_id: r.id }, transfer_group: `res_${r.id}` },
+        }, { idem: `checkout-${r.id}-${r.created_at}` });
+        await admin.from("reservations").update({ checkout_session: s.id, checkout_url: s.url }).eq("id", r.id);
+        return json({ url: s.url, reservation_id: r.id });
+      } catch (e) {
+        await admin.rpc("payment_expired", { p_id: r.id });
+        return json({ error: String((e as Error).message) }, 400);
+      }
+    }
+
+    if (action === "confirm") {
+      const { data: r } = await admin.from("reservations").select("*").eq("id", Number(body.reservation_id)).eq("buyer_id", user.id).maybeSingle();
+      if (!r) return json({ error: "Rezervacija nerasta" }, 404);
+      if (r.status !== "laukia_mokejimo") return json({ status: r.status });
+      if (!r.checkout_session) return json({ status: r.status });
+      const s = await stripe(`checkout/sessions/${r.checkout_session}`);
+      if (s.status === "complete" && s.payment_status === "paid") {
+        await admin.rpc("payment_confirmed", { p_id: r.id, p_pi: s.payment_intent });
+        return json({ status: "rezervuota" });
+      }
+      if (s.status === "expired") { await admin.rpc("payment_expired", { p_id: r.id }); return json({ status: "nebegalioja" }); }
+      return json({ status: "laukia_mokejimo", url: s.url });
+    }
+
+    // ---- Įmonės išmokos (Stripe Connect Express) ----
+    const { data: p } = await admin.from("profiles").select("id,role,email,stripe_account_id,stripe_ready,business").eq("id", user.id).single();
+    if (!p || p.role !== "pardavejas") return json({ error: "Tik įmonėms" }, 403);
+
+    if (action === "onboard") {
+      let acct = p.stripe_account_id;
+      if (!acct) {
+        const a = await stripe("accounts", {
+          type: "express", country: "LT", email: p.email ?? user.email, default_currency: "eur",
+          capabilities: { transfers: { requested: true }, card_payments: { requested: true } },
+          business_profile: { name: p.business ?? undefined, product_description: "Neparduotas maistas per Dropis" },
+          metadata: { user_id: user.id },
+        }, { idem: `acct-${user.id}` });
+        acct = a.id;
+        await admin.from("profiles").update({ stripe_account_id: acct }).eq("id", user.id);
+      }
+      const link = await stripe("account_links", {
+        account: acct, type: "account_onboarding",
+        refresh_url: `${SITE}/#verslas?stripe=retry`, return_url: `${SITE}/#verslas?stripe=done`,
+      });
+      return json({ url: link.url });
+    }
+
+    if (action === "status") {
+      if (!p.stripe_account_id) return json({ has: false, ready: false });
+      const a = await stripe(`accounts/${p.stripe_account_id}`);
+      const ready = accountReady(a);
+      if (ready !== p.stripe_ready) await admin.from("profiles").update({ stripe_ready: ready }).eq("id", user.id);
+      return json({ has: true, ready, submitted: !!a.details_submitted });
+    }
+
+    if (action === "dashboard") {
+      if (!p.stripe_account_id) return json({ error: "Išmokos dar neprijungtos" }, 400);
+      const l = await stripe(`accounts/${p.stripe_account_id}/login_links`, {});
+      return json({ url: l.url });
+    }
+
+    return json({ error: "Nežinomas veiksmas" }, 400);
+  } catch (e) {
+    return json({ error: String((e as Error).message) }, 400);
+  }
+});

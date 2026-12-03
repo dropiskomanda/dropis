@@ -583,6 +583,13 @@
       <div class="msg" id="bizMsg" role="status"></div>
     </form>
 
+    <div class="panel" id="payPanel" style="margin-top:20px">
+      <h2 style="margin:0">💳 Išmokos</h2>
+      <p class="muted" style="margin:0">Pirkėjai sumoka kortele rezervuodami. Pinigai saugiai laikomi, o kai pirkėjas atsiima užsakymą (arba neateina), jie automatiškai pervedami į tavo banko sąskaitą. Mokėjimus tvarko <b>Stripe</b> – patikima mokėjimų sistema.</p>
+      <div id="payState" class="muted">Tikrinama…</div>
+      <div class="msg" id="payMsg" role="status"></div>
+    </div>
+
     <form class="panel" id="compForm" novalidate style="margin-top:20px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <h2 style="margin:0">Įmonės rekvizitai</h2><span class="badge" id="compStatus"></span>
@@ -695,7 +702,8 @@
       <details><summary>Ar gausiu tai, kas nuotraukoje?</summary><p>Nebūtinai. Jei įmonė neįkėlė savo nuotraukų, rodoma <b>iliustracinė nuotrauka</b>, parodanti, kokio tipo produktų gali būti. Maišelio turinys priklauso nuo to, kas tą dieną liko neparduota, todėl kasdien skiriasi – tai staigmena iki atsiėmimo.</p></details>
       <details><summary>Maišelis man nepatiko. Ką daryti?</summary><p>Turinys priklauso nuo to, kas konkrečioje vietoje tą dieną liko neparduota, todėl kartais jis gali būti kitoks, nei tikėjaisi. Palik įmonei atsiliepimą – tai padeda jai ir kitiems pirkėjams. Jei produktas buvo sugadintas ar netinkamas vartoti, žiūrėk klausimą „Gavau sugadintą produktą“ žemiau.</p></details>
       <details><summary>Turiu alergiją. Ką daryti?</summary><p>Kadangi maišelio turinys iš anksto nežinomas, prieš atsiimdamas <b>paklausk įmonės darbuotojo apie alergenus</b>. Įmonė privalo suteikti informaciją apie alergenus. Jei produkte gali būti tau netinkamų medžiagų, jo nevartok.</p></details>
-      <details><summary>Kaip sumokėti?</summary><p>Šiuo metu mokama vietoje, atsiimant užsakymą, tiesiogiai įmonei. Dropis tavo pinigų nepriima.</p></details>
+      <details><summary>Kaip sumokėti?</summary><p>Jei prie pasiūlymo parašyta „Rezervuoti ir apmokėti“, sumoki kortele rezervuodamas (mokėjimus saugiai tvarko Stripe). Pinigai laikomi, kol atsiimi užsakymą, ir tik tada pervedami įmonei. Jei atšauki rezervaciją iki atsiėmimo pradžios, pinigai grąžinami automatiškai (į sąskaitą jie paprastai grįžta per 5–10 darbo dienų). Kitų pasiūlymų mokama vietoje, atsiimant, tiesiogiai įmonei.</p></details>
+      <details><summary>Ką daryti, jei neatsiimsiu apmokėto užsakymo?</summary><p>Įmonė maišelį jau paruošė, todėl pinigai pervedami jai ir negrąžinami. Jei negali ateiti, atšauk rezervaciją iki atsiėmimo pradžios – tada pinigai grąžinami.</p></details>
       <details><summary>Ar galiu atšaukti rezervaciją?</summary><p>Taip, rezervaciją gali atšaukti skiltyje „Mano rezervacijos“, bet tik iki atsiėmimo laiko pradžios. Vienu metu gali turėti ne daugiau kaip 3 aktyvias rezervacijas. Jei užsakymo neatsiimi ir laiku neatšauki, jis pažymimas „Neatsiimta“; po 3 neatsiimtų užsakymų per 60 dienų 7 dienas negalėsi rezervuoti.</p></details>
       <details><summary>Ar galiu grąžinti produktą?</summary><p>Teisė per 14 dienų atsisakyti internetu sudarytos sutarties netaikoma greitai gendančioms prekėms, pvz., maistui. Tačiau jei produktas buvo sugedęs ar netinkamas vartoti, tavo, kaip vartotojo, teisės išlieka: kreipkis į įmonę ir reikalauk pakeisti produktą arba grąžinti pinigus.</p></details>
       <details><summary>Gavau sugadintą produktą. Kur kreiptis?</summary><p>1) Pirmiausia kreipkis į įmonę: geriausia iškart vietoje arba kuo greičiau, su nuotrauka ir užsakymo kodu. 2) Parašyk ir mums <a href="mailto:info@dropis.lt">info@dropis.lt</a>: pasirūpinsime, kad įmonė sureaguotų, o pasikartojus skundams galime ją blokuoti. 3) Jei įmonė problemos neišsprendžia, gali kreiptis į Valstybinę vartotojų teisių apsaugos tarnybą (vvtat.lt), o dėl maisto saugos – į Valstybinę maisto ir veterinarijos tarnybą (vmvt.lt).</p></details>
@@ -894,10 +902,10 @@
     if (v === 'registracija') showTab(q === 'prisijungti' || q === 'kita' || (!q && getAccs().length > 0));
     if (v === 'home') { $('guestInfo').classList.toggle('hidden', !!user); loadOffers(); }
     if (v === 'pasiulymas') loadOfferPage(Number(new URLSearchParams(q || '').get('id')));
-    if (v === 'rezervacijos') loadMyRes();
+    if (v === 'rezervacijos') { const mk = new URLSearchParams(q || '').get('mok'); if (mk) confirmPaid(Number(mk)); else loadMyRes(); }
     if (v === 'pardavimas') loadSellerOffers();
     if (v === 'uzsakymai') loadSellerRes();
-    if (v === 'verslas') { fillBiz(); fillComp(); }
+    if (v === 'verslas') { fillBiz(); fillComp(); renderPayPanel(new URLSearchParams(q || '').get('stripe')); }
     if (v === 'profilis') loadProfilePage();
     if (v === 'admin') loadAdmin();
   }
@@ -1103,12 +1111,13 @@
   let heroes = new Set();
 
   function offerCard(o, mine) {
+    OFFERS[o.id] = o;
     const left = o.quantity_left, sold = left < 1, has = mine.has(o.id);
     let btn;
     if (has) btn = `<a class="btn ghost" href="#rezervacijos">Jau rezervuota ✓</a>`;
     else if (sold) btn = (user && profile && profile.role === 'pardavejas') ? `<button class="btn" disabled>Visi rezervuoti</button>` : `<a class="btn ghost" href="#pasiulymas?id=${o.id}">🔔 Pranešk, kai atsiras</a>`;
     else if (user && profile && profile.role === 'pardavejas') btn = `<button class="btn" disabled>Rezervuoja tik pirkėjai</button>`;
-    else btn = `<button class="btn" data-reserve="${o.id}">Rezervuoti</button>`;
+    else btn = `<button class="btn" data-reserve="${o.id}">${cardPay(o) ? 'Rezervuoti ir apmokėti' : 'Rezervuoti'}</button>`;
     const ph = (o.photos && o.photos.length) ? o.photos : [coverUrl(o.cover)];
     const tags = [
       isNow(o) ? '<span class="badge hot">⏰ Atsiimk dabar</span>' : '',
@@ -1128,7 +1137,7 @@
     const list = $('offersList'), msg = $('offersMsg'), rows = $('homeRows');
     say(msg, 'Kraunama…', true);
     const q = db.from('offers').select('*').eq('active', true).gt('pickup_end', new Date().toISOString()).order('pickup_start');
-    const [{ data: raw, error }, { data: hz }, { data: rt }, { data: pop }] = await Promise.all([q, db.rpc('local_heroes'), db.rpc('seller_ratings'), db.rpc('popular_offers')]);
+    const [{ data: raw, error }, { data: hz }, { data: rt }, { data: pop }] = await Promise.all([q, db.rpc('local_heroes'), db.rpc('seller_ratings'), db.rpc('popular_offers'), loadPayInfo()]);
     popScore = {}; (pop || []).forEach(x => popScore[x.offer_id] = x.score);
     if (error) { say(msg, 'Nepavyko užkrauti pasiūlymų.'); return; }
     heroes = new Set((hz || []).map(h => h.seller_id));
@@ -1148,7 +1157,7 @@
     await loadFavs();
     if (user && profile && profile.role === 'pirkejas') {
       const { data: r } = await db.from('reservations').select('offer_id,status').eq('buyer_id', user.id);
-      (r || []).filter(x => x.status !== 'atsaukta').forEach(x => mine.add(x.offer_id));
+      (r || []).filter(x => x.status !== 'atsaukta' && x.status !== 'laukia_mokejimo').forEach(x => mine.add(x.offer_id));
     }
     const filters = { '@megstami': o => favOffers.has(o.id), '@dabar': isNow, '@herojai': o => heroes.has(o.seller_id), '@ypatingi': isSpecial };
     let shown = data;
@@ -1278,7 +1287,14 @@
     if (offerMap) { offerMap.remove(); offerMap = null; }
     if (!id) { box.innerHTML = '<div class="empty">Pasiūlymas nerastas.</div>'; return; }
     box.innerHTML = '<div class="msg ok">Kraunama…</div>';
-    const { data: o } = await db.from('offers').select('*').eq('id', id).maybeSingle();
+    const hp = new URLSearchParams((location.hash.split('?')[1]) || '');
+    if (hp.get('mok') === 'atsaukta' && hp.get('r') && user) {
+      await db.rpc('cancel_pending', { p_id: Number(hp.get('r')) }).then(() => {}, () => {});
+      toast('Mokėjimas atšauktas – rezervacija neišsaugota.', 3500);
+      history.replaceState(null, '', '#pasiulymas?id=' + id);
+    }
+    const [{ data: o }] = await Promise.all([db.from('offers').select('*').eq('id', id).maybeSingle(), loadPayInfo()]);
+    if (o) OFFERS[o.id] = o;
     if (!o) { box.innerHTML = '<div class="empty">Šis pasiūlymas nebegalioja arba buvo ištrintas. <a href="#">Žiūrėti kitus</a></div>'; return; }
     const own = user && o.seller_id === user.id;
     if (!own) db.rpc('track_view', { p_offer_id: o.id, p_session: sessionId() }).then(() => {}, () => {});
@@ -1290,7 +1306,7 @@
     const off = o.value ? Math.round((o.value - o.price) / o.value * 100) : null;
     let has = false;
     if (user && profile && profile.role === 'pirkejas') {
-      const { data: r } = await db.from('reservations').select('id').eq('buyer_id', user.id).eq('offer_id', id).neq('status', 'atsaukta');
+      const { data: r } = await db.from('reservations').select('id').eq('buyer_id', user.id).eq('offer_id', id).not('status', 'in', '(atsaukta,laukia_mokejimo)');
       has = !!(r && r.length);
     }
     const hhmm = (d) => d.toLocaleTimeString('lt-LT', { hour: '2-digit', minute: '2-digit' });
@@ -1310,8 +1326,9 @@
     }
     else if (sold) action = '<button class="btn" disabled>Visi rezervuoti</button>';
     else if (user && profile && profile.role === 'pardavejas') action = '<button class="btn" disabled>Rezervuoja tik pirkėjai</button>';
-    else action = ''+
-      '<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti</button>';
+    else action = cardPay(o)
+      ? `<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti ir apmokėti ${eur(o.price)}</button><span class="muted" style="font-size:13px">💳 Saugus mokėjimas kortele per Stripe. Atšaukus iki atsiėmimo pradžios, pinigai grąžinami automatiškai.</span>`
+      : '<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti</button><span class="muted" style="font-size:13px">Mokama vietoje, atsiimant.</span>';
     box.innerHTML = `<div class="detail">
       <div>
         <div class="cover"><img src="${esc(ph[0])}" alt="${esc(o.title)}" id="dCover"></div>
@@ -1355,12 +1372,58 @@
     }
   }
 
+  let payInfo = { on: false, card_sellers: [] };
+  const OFFERS = {};
+  async function loadPayInfo() { try { const { data } = await db.rpc('payment_info'); if (data) payInfo = data; } catch (e) {} }
+  const cardPay = (o) => !!(o && payInfo.on && (payInfo.card_sellers || []).includes(o.seller_id));
+  async function payFn(body) {
+    const { data, error } = await db.functions.invoke('payments', { body });
+    if (error) {
+      let m = 'Nepavyko susisiekti su mokėjimų sistema. Bandyk dar kartą.';
+      try { const j = await error.context.json(); if (j && j.error) m = j.error; } catch (e) {}
+      throw new Error(m);
+    }
+    return data;
+  }
   async function reserve(id, btn, msgEl) {
     if (!user) { location.hash = '#registracija?nauja'; return; }
     btn.disabled = true;
+    const o = OFFERS[id];
+    if (cardPay(o)) {
+      const old = btn.textContent; btn.textContent = 'Jungiamasi prie mokėjimo…';
+      try { const d = await payFn({ action: 'start', offer_id: id }); location.href = d.url; }
+      catch (e) { say(msgEl || $('rm-' + id), e.message); btn.disabled = false; btn.textContent = old; }
+      return;
+    }
     const { error } = await db.rpc('reserve_offer', { p_offer_id: id, p_coupon: false });
     if (error) { say(msgEl || $('rm-' + id), translate(error)); btn.disabled = false; return; }
     location.hash = '#rezervacijos';
+  }
+  async function confirmPaid(rid) {
+    try {
+      const d = await payFn({ action: 'confirm', reservation_id: rid });
+      if (d.status === 'rezervuota') toast('✅ Apmokėta! Rezervacija patvirtinta.', 4000);
+      else if (d.status === 'laukia_mokejimo') toast('Mokėjimas dar tikrinamas – atnaujink po minutės.', 4000);
+      else if (d.status === 'nebegalioja') toast('Mokėjimo laikas baigėsi – rezervacija atšaukta.', 4000);
+    } catch (e) { toast(e.message, 4000); }
+    history.replaceState(null, '', '#rezervacijos'); loadMyRes();
+  }
+  async function renderPayPanel(q) {
+    const st = $('payState'); if (!st) return;
+    st.innerHTML = 'Tikrinama…';
+    let d;
+    try { d = await payFn({ action: 'status' }); } catch (e) { st.innerHTML = `<div class="msg">${esc(e.message)}</div>`; return; }
+    if (d.ready) st.innerHTML = `<div class="msg ok" style="display:block">✅ Išmokos prijungtos. Pinigai už atsiimtus užsakymus bus pervedami automatiškai.</div><button class="btn ghost small" type="button" id="payDash" style="align-self:flex-start">Žiūrėti išmokas Stripe</button>`;
+    else if (d.has) st.innerHTML = `<div class="msg" style="display:block">${d.submitted ? '⏳ Stripe tikrina tavo duomenis. Paprastai tai užtrunka kelias minutes.' : 'Registracija Stripe dar nebaigta.'}</div><button class="btn" type="button" id="payGo">${d.submitted ? 'Peržiūrėti duomenis' : 'Tęsti registraciją'}</button>`;
+    else st.innerHTML = `<span>Kad galėtum priimti mokėjimus kortele, prijunk savo banko sąskaitą. Užtruks ~5 min.</span><button class="btn" type="button" id="payGo" style="align-self:flex-start">Prijungti išmokas</button>`;
+    if ($('payGo')) $('payGo').onclick = async () => {
+      $('payGo').disabled = true;
+      try { const r = await payFn({ action: 'onboard' }); location.href = r.url; } catch (e) { say($('payMsg'), e.message); $('payGo').disabled = false; }
+    };
+    if ($('payDash')) $('payDash').onclick = async () => {
+      try { const r = await payFn({ action: 'dashboard' }); window.open(r.url, '_blank', 'noopener'); } catch (e) { say($('payMsg'), e.message); }
+    };
+    if (q === 'done' && !d.ready) say($('payMsg'), 'Ačiū! Kai Stripe patvirtins duomenis, išmokos įsijungs automatiškai.', true);
   }
 
 
@@ -1531,12 +1594,21 @@
     $('aBody').innerHTML = `<div class="panel" style="max-width:640px">
       <label class="consent" style="font-size:16px;color:var(--text);font-weight:700"><input type="checkbox" id="asReq" ${v.reikalauti_rekvizitu ? 'checked' : ''}> Įmonės privalo pateikti rekvizitus</label>
       <span class="muted" style="font-size:14px">Įjungus, įmonė galės skelbti pasiūlymus tik tada, kai patvirtinsi jos rekvizitus skiltyje „🏪 Įmonės“, o maisto pasiūlymams reikės VMVT numerio. Išjungta – skelbti gali iš karto (patogu testuojant).</span>
+    </div>
+    <div class="panel" style="max-width:640px;margin-top:16px">
+      <label class="consent" style="font-size:16px;color:var(--text);font-weight:700"><input type="checkbox" id="asPay" ${v.mokejimai ? 'checked' : ''}> 💳 Mokėjimai kortele (Stripe)</label>
+      <span class="muted" style="font-size:14px">Įjungus, įmonių, prijungusių išmokas, pasiūlymus pirkėjai apmoka kortele rezervuodami. Pinigai pervedami įmonei po atsiėmimo. Kitų įmonių pasiūlymai lieka su mokėjimu vietoje.</span>
+      <div class="field"><label for="asFee">Komisinis nuo pardavimo, %</label><input id="asFee" type="number" min="0" max="50" step="0.5" style="max-width:140px"></div>
+      <button class="btn small" type="button" id="asFeeSave" style="align-self:flex-start">Išsaugoti komisinį</button>
     </div>`;
+    loadPayInfo().then(() => { $('asFee').value = payInfo.commission ?? 0; });
+    $('asPay').onchange = async () => { try { await arpc('admin_set_setting', { p_key: 'mokejimai', p_value: $('asPay').checked }); toast('Išsaugota', 2500); } catch (e) { $('asPay').checked = !$('asPay').checked; } };
+    $('asFeeSave').onclick = async () => { try { await arpc('admin_set_commission', { p_pct: Number($('asFee').value) || 0 }); toast('Komisinis išsaugotas', 2500); } catch (e) {} };
     $('asReq').onchange = async () => { try { await arpc('admin_set_setting', { p_key: 'reikalauti_rekvizitu', p_value: $('asReq').checked }); toast('Išsaugota', 2500); } catch (e) { $('asReq').checked = !$('asReq').checked; } };
   }
 
   // ---------- Pirkėjo rezervacijos ----------
-  const statusName = { rezervuota: 'Rezervuota', atsiimta: 'Atsiimta', atsaukta: 'Atšaukta', neatsiimta: 'Neatsiimta' };
+  const statusName = { laukia_mokejimo: 'Laukiama apmokėjimo', rezervuota: 'Rezervuota', atsiimta: 'Atsiimta', atsaukta: 'Atšaukta', neatsiimta: 'Neatsiimta' };
 
   async function loadMyRes() {
     const list = $('myResList'), msg = $('myResMsg');
@@ -1549,14 +1621,20 @@
     if (!data.length) { list.innerHTML = '<div class="empty">Dar neturi rezervacijų. <a href="#pasiulymai">Žiūrėti pasiūlymus</a></div>'; return; }
     list.innerHTML = data.map(r => {
       const o = r.offers || {};
-      const active = r.status === 'rezervuota';
+      const active = r.status === 'rezervuota', pending = r.status === 'laukia_mokejimo';
+      const payLine = r.pay_status === 'apmoketa' || r.pay_status === 'pervesta' ? `<div class="kv"><span>Apmokėta kortele</span><span style="font-weight:700">${eur(r.amount)} ✓</span></div>`
+        : r.pay_status === 'grazinta' ? `<div class="kv"><span>Pinigai grąžinti</span><span style="font-weight:700">${eur(r.amount)} ↩️</span></div>`
+        : pending ? `<div class="kv"><span>Mokėti</span><span style="font-weight:700">${eur(r.amount)}</span></div>`
+        : `<div class="kv"><span>Mokėti vietoje</span><span style="font-weight:700">${eur(o.price)}</span></div>`;
       return `<div class="res">
         <div class="top" style="display:flex;justify-content:space-between;gap:10px">
           <div><h3>${esc(o.title)}</h3><div class="muted">${esc(o.business_name)}${(o.address || o.city) ? ' · ' + esc(fullAddr(o)) : ''}</div></div>
           <span class="badge ${(r.status === 'atsaukta' || r.status === 'neatsiimta') ? 'red' : r.status === 'atsiimta' ? 'gray' : ''}">${statusName[r.status]}</span></div>
         <div class="kv"><span>Atsiėmimas</span><span>${o.pickup_start ? esc(when(o.pickup_start, o.pickup_end)) : ''}</span></div>
         <div class="kv"><span>Užsakymo kodas</span><span class="code">${esc(r.code)}</span></div>
-        <div class="kv"><span>Mokėti vietoje</span><span style="font-weight:700">${r.coupon_id ? '0 € <span class="badge">🎁 Kuponas</span>' : eur(o.price)}</span></div>
+        ${payLine}
+        ${pending ? `<div class="msg" style="display:block">⏳ Rezervacija dar neapmokėta. Apmokėk per 30 min., kitaip ji bus atšaukta.</div>
+          <div class="row-btns">${r.checkout_url ? `<a class="btn small" href="${esc(r.checkout_url)}">Apmokėti ${eur(r.amount)}</a>` : ''}<button class="btn ghost small" data-unpend="${r.id}">Atšaukti</button></div>` : ''}
         ${active ? `<div class="swipe" data-swipe="${r.id}" data-what="${esc(o.title)} · ${esc(o.business_name)}"><span>Perbrauk, kad atsiimtum →</span><div class="knob" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#04210F" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg></div></div>
           <p class="muted" style="margin:0;font-size:13px">Perbrauk tik būdamas vietoje, darbuotojo akivaizdoje.</p>
           <button class="btn danger small" data-cancel="${r.id}" style="align-self:flex-start">Atšaukti rezervaciją</button>` : ''}
@@ -1565,6 +1643,11 @@
         <div class="msg" id="mr-${r.id}"></div></div>`;
     }).join('');
     list.querySelectorAll('[data-swipe]').forEach(setupSwipe);
+    list.querySelectorAll('[data-unpend]').forEach(b => b.onclick = async () => {
+      const { error } = await db.rpc('cancel_pending', { p_id: Number(b.dataset.unpend) });
+      if (error) return say($('mr-' + b.dataset.unpend), translate(error));
+      loadMyRes();
+    });
     list.querySelectorAll('[data-rate]').forEach(box => box.querySelectorAll('button').forEach(b => b.onclick = async () => {
       const n = Number(b.dataset.n), id = Number(box.dataset.rate);
       const { error } = await db.rpc('rate_seller', { p_reservation_id: id, p_stars: n });
@@ -1877,7 +1960,7 @@
   async function loadSellerRes() {
     const list = $('sellerResList'), msg = $('sellerResMsg');
     say(msg, 'Kraunama…', true);
-    const { data, error } = await db.from('reservations').select('*, offers(title, pickup_start, pickup_end, price)').eq('seller_id', user.id).order('created_at', { ascending: false }).limit(100);
+    const { data, error } = await db.from('reservations').select('*, offers(title, pickup_start, pickup_end, price)').eq('seller_id', user.id).neq('status', 'laukia_mokejimo').order('created_at', { ascending: false }).limit(100);
     if (error) return say(msg, 'Nepavyko užkrauti užsakymų.');
     say(msg, '');
     if (!data.length) { list.innerHTML = '<div class="empty">Užsakymų dar nėra.</div>'; return; }
@@ -1889,7 +1972,7 @@
     list.innerHTML = data.map(r => {
       const o = r.offers || {};
       return `<div class="res">
-        <div style="display:flex;justify-content:space-between;gap:10px"><div><span class="code">${esc(r.code)}</span><div class="muted">${esc(o.title)} · ${o.pickup_start ? esc(when(o.pickup_start, o.pickup_end)) : ''}</div><div style="font-size:14px">Pirkėjas: <b>${esc(r.buyer_nickname || 'Pirkėjas')}</b> ${ratingTxt(ratings[r.buyer_id])}</div>${r.coupon_id ? '<div class="badge" style="margin-top:6px">🎁 Dropis kuponas – atiduoti nemokamai</div>' : ''}</div>
+        <div style="display:flex;justify-content:space-between;gap:10px"><div><span class="code">${esc(r.code)}</span><div class="muted">${esc(o.title)} · ${o.pickup_start ? esc(when(o.pickup_start, o.pickup_end)) : ''}</div><div style="font-size:14px">Pirkėjas: <b>${esc(r.buyer_nickname || 'Pirkėjas')}</b> ${ratingTxt(ratings[r.buyer_id])}</div>${r.pay_status === 'pervesta' ? `<div class="badge" style="margin-top:6px">✅ ${eur(r.amount - (r.fee || 0))} pervesta į tavo sąskaitą</div>` : r.pay_status === 'apmoketa' ? `<div class="badge" style="margin-top:6px">💳 Apmokėta kortele – ${eur(r.amount - (r.fee || 0))} gausi po atsiėmimo</div>` : r.pay_status === 'grazinta' ? '<div class="badge gray" style="margin-top:6px">↩️ Pinigai grąžinti pirkėjui</div>' : `<div class="badge gray" style="margin-top:6px">Mokama vietoje: ${eur(o.price)}</div>`}</div>
         <span class="badge ${(r.status === 'atsaukta' || r.status === 'neatsiimta') ? 'red' : r.status === 'atsiimta' ? 'gray' : ''}">${statusName[r.status]}</span></div>
         ${r.status === 'rezervuota' ? `<button class="btn small" data-give="${r.id}" style="align-self:flex-start">Pažymėti, kad atiduota</button>` : ''}
         <div class="msg" id="sr-${r.id}"></div></div>`;
