@@ -232,6 +232,8 @@
   .thumbs button.on { border-color:var(--green); }
   .thumbs img { width:100%; height:100%; object-fit:cover; display:block; }
   .flabel { font-weight:600; }
+  .cover { position:relative; }
+  .toprated { position:absolute; top:10px; left:10px; background:#FFF4CC; color:#6B4E00; font-size:12px; font-weight:800; padding:5px 10px; border-radius:999px; box-shadow:0 2px 8px rgba(0,0,0,.18); white-space:nowrap; }
   .catpick { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }
   .catpick label { position:relative; display:flex; flex-direction:column; gap:2px; padding:12px 14px; border:2px solid var(--line); border-radius:14px; background:#fff; cursor:pointer; }
   .catpick label:has(input:checked) { border-color:var(--green); background:var(--green-l); box-shadow:0 0 0 3px var(--green-l); }
@@ -1107,11 +1109,10 @@
     const ph = (o.photos && o.photos.length) ? o.photos : [coverUrl(o.cover)];
     const tags = [
       isNow(o) ? '<span class="badge hot">⏰ Atsiimk dabar</span>' : '',
-      heroes.has(o.seller_id) ? '<span class="badge hero" title="Įmonė turi daugiausia teigiamų atsiliepimų">🏆 Geriausiai vertinama</span>' : '',
       discount(o) >= 50 ? `<span class="badge hot">🔥 −${discount(o)} %</span>` : ''
     ].join('');
     return `<div class="offer${sold ? ' sold' : ''}">${heartBtn(o.id)}<a class="olink" href="#pasiulymas?id=${o.id}">
-      <div class="cover"><img src="${esc(ph[0])}" alt="${esc(o.title)}" loading="lazy">${ph.length > 1 ? `<span class="phcount">${ph.length} nuotr.</span>` : ''}</div>
+      <div class="cover"><img src="${esc(ph[0])}" alt="${esc(o.title)}" loading="lazy">${heroes.has(o.seller_id) ? '<span class="toprated" title="Įmonė turi 10 ir daugiau teigiamų atsiliepimų">🏆 Geriausiai vertinama</span>' : ''}${ph.length > 1 ? `<span class="phcount">${ph.length} nuotr.</span>` : ''}</div>
       <div class="top"><div><h3>${esc(o.title)}</h3><div class="muted">${esc(o.business_name)}${o.city ? ' · ' + esc(o.city) : ''}</div>${ratingHtml(o.seller_id) ? `<div style="font-size:14px">${ratingHtml(o.seller_id)}</div>` : ''}${o.km != null ? `<div class="dist">${fmtKm(o.km)} nuo tavęs</div>` : ''}</div>
       <span class="badge ${sold ? 'gray' : ''}">${sold ? 'Neliko' : 'Liko ' + left}</span></div>
       ${tags.trim() ? `<div class="tagrow">${tags}</div>` : ''}
