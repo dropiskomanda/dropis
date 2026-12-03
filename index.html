@@ -1133,7 +1133,7 @@
     say(msg, curLoc ? '' : 'Pasirink vietą viršuje, kad matytum artimiausius pasiūlymus.', true);
     let data = raw.map(o => ({ ...o, km: (curLoc && o.lat != null) ? kmBetween(curLoc.lat, curLoc.lng, o.lat, o.lng) : null }));
     const maxKm = Number($('fDist').value) || null;
-    if (curLoc && maxKm) data = data.filter(o => o.km != null && o.km <= maxKm);
+    if (curLoc && maxKm && homeView !== 'map') data = data.filter(o => o.km != null && o.km <= maxKm);
     if (curLoc) data.sort((a, b) => (a.km ?? 1e9) - (b.km ?? 1e9));
     const timeFilter = $('fFrom').value !== '06:00' || $('fTo').value !== '23:30';
     $('fClear').classList.toggle('hidden', !timeFilter);
@@ -1226,13 +1226,16 @@
   // ---------- Pasiūlymų žemėlapis ----------
   let homeView = 'list', lastShown = [], homeMap = null, homeLayer = null;
   function setHomeView(v) {
+    const changed = homeView !== v;
     homeView = v;
     $('vList').classList.toggle('on', v === 'list'); $('vList').setAttribute('aria-pressed', v === 'list');
     $('vMap').classList.toggle('on', v === 'map'); $('vMap').setAttribute('aria-pressed', v === 'map');
     $('homeMapWrap').classList.toggle('hidden', v !== 'map');
     $('offersList').classList.toggle('hidden', v === 'map');
     $('homeRows').classList.toggle('hidden', v === 'map');
-    if (v === 'map') renderHomeMap();
+    $('fDist').disabled = v === 'map'; $('fDist').title = v === 'map' ? 'Žemėlapyje rodoma visa Lietuva' : '';
+    if (changed && curLoc && Number($('fDist').value)) loadOffers();
+    else if (v === 'map') renderHomeMap();
   }
   $('vList').onclick = () => setHomeView('list');
   $('vMap').onclick = () => setHomeView('map');
