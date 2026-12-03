@@ -700,7 +700,7 @@
       <details><summary>Ar galiu grąžinti produktą?</summary><p>Teisė per 14 dienų atsisakyti internetu sudarytos sutarties netaikoma greitai gendančioms prekėms, pvz., maistui. Tačiau jei produktas buvo sugedęs ar netinkamas vartoti, tavo, kaip vartotojo, teisės išlieka: kreipkis į įmonę ir reikalauk pakeisti produktą arba grąžinti pinigus.</p></details>
       <details><summary>Gavau sugadintą produktą. Kur kreiptis?</summary><p>1) Pirmiausia kreipkis į įmonę: geriausia iškart vietoje arba kuo greičiau, su nuotrauka ir užsakymo kodu. 2) Parašyk ir mums <a href="mailto:info@dropis.lt">info@dropis.lt</a>: pasirūpinsime, kad įmonė sureaguotų, o pasikartojus skundams galime ją blokuoti. 3) Jei įmonė problemos neišsprendžia, gali kreiptis į Valstybinę vartotojų teisių apsaugos tarnybą (vvtat.lt), o dėl maisto saugos – į Valstybinę maisto ir veterinarijos tarnybą (vmvt.lt).</p></details>
       <details><summary>Kas yra „Atsiimti“ perbraukimas?</summary><p>Tai patvirtinimas, kad gavai užsakymą. Perbrauk tik būdamas įmonėje, darbuotojo akivaizdoje, kai jau turi maišelį rankose.</p></details>
-      <details><summary>Kaip veikia draugų kvietimas?</summary><p>Dalyvauti nemokama. Profilyje rasi savo kvietimo nuorodą – nusiųsk ją draugams. Draugas įskaitomas, kai užsiregistruoja per tavo nuorodą ir atsiima pirmą užsakymą. Pakvietęs <b>3 draugus</b>, gauni <b>ankstyvą prieigą</b>: ypatingus pasiūlymus gali rezervuoti 30 min. anksčiau už kitus. Netikromis paskyromis surinkti draugai neįskaitomi, o tokios paskyros gali būti užblokuotos.</p></details>
+      <details><summary>Kaip veikia draugų kvietimas?</summary><p>Profilyje rasi savo kvietimo nuorodą – nusiųsk ją draugams per Messenger, WhatsApp ar kitur. Draugas įskaitomas, kai užsiregistruoja per tavo nuorodą ir atsiima pirmą užsakymą. Profilyje matysi, kiek draugų jau pakvietei.</p></details>
       <h3>Įmonėms</h3>
       <details><summary>Kiek kainuoja?</summary><p>Registracija nemokama. Apie bet kokius būsimus mokesčius ar komisinius pranešime iš anksto, ir jie galios tik tau su jais sutikus.</p></details>
       <details><summary>Kas gali parduoti maistą per Dropis?</summary><p>Tik įmonės ir individualią veiklą vykdantys asmenys, kurie teisėtai tvarko maistą: yra įregistravę arba patvirtinę savo veiklą Valstybinėje maisto ir veterinarijos tarnyboje (VMVT) ir laikosi maisto saugos reikalavimų.</p></details>
@@ -1293,11 +1293,6 @@
       const { data: r } = await db.from('reservations').select('id').eq('buyer_id', user.id).eq('offer_id', id).neq('status', 'atsaukta');
       has = !!(r && r.length);
     }
-    let myRef = null;
-    if (user && profile && profile.role === 'pirkejas') { const { data: mr } = await db.rpc('my_referrals'); myRef = mr; }
-    const earlyUntil = isSpecial(o) ? new Date(new Date(o.created_at).getTime() + 30 * 60000) : null;
-    const early = earlyUntil && earlyUntil > new Date();
-    const earlyBlocked = early && !(myRef && myRef.qualified >= 3);
     const hhmm = (d) => d.toLocaleTimeString('lt-LT', { hour: '2-digit', minute: '2-digit' });
     let action;
     if (own) action = `<div class="ownerbar"><b>Tai tavo pasiūlymas. Taip jį mato pirkėjai.</b>
@@ -1315,8 +1310,7 @@
     }
     else if (sold) action = '<button class="btn" disabled>Visi rezervuoti</button>';
     else if (user && profile && profile.role === 'pardavejas') action = '<button class="btn" disabled>Rezervuoja tik pirkėjai</button>';
-    else if (earlyBlocked) action = `<div class="optbox refbox"><b>🔥 Ankstyva prieiga</b><span class="muted" style="font-size:14px">Pirmas 30 min. šį ypatingą pasiūlymą gali rezervuoti tik pakvietę 3 draugus. Visiems – nuo <b>${hhmm(earlyUntil)}</b>.</span><button class="btn" disabled>Rezervuoti galėsi nuo ${hhmm(earlyUntil)}</button><a href="${user ? '#profilis' : '#registracija?nauja'}" style="font-weight:700">🎁 Kviesk draugus ir rezervuok pirmas →</a></div>`;
-    else action = (early ? '<div class="badge hot" style="align-self:flex-start">🔥 Tu turi ankstyvą prieigą!</div>' : '') +
+    else action = ''+
       '<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti</button>';
     box.innerHTML = `<div class="detail">
       <div>
@@ -2063,14 +2057,11 @@
     if (!d) { box.innerHTML = ''; return; }
     const q = d.qualified || 0;
     const link = d.nickname ? location.origin + '/?k=' + encodeURIComponent(d.nickname) : '';
-    const goal = 3, done = q >= goal;
     box.innerHTML = `<b style="font-size:20px">👥 Kviesk draugus į Dropis</b>
-      <span class="muted" style="font-size:14px">Kuo daugiau žmonių, tuo daugiau maisto išgelbėjame kartu 🌍. Pakvietęs <b>3 draugus</b> gausi <b>ankstyvą prieigą</b> – ypatingus pasiūlymus rezervuosi <b>30 min. anksčiau</b> už kitus.</span>
+      <span class="muted" style="font-size:14px">Pasidalink Dropis su draugais – kartu sutaupysite ir išgelbėsite daugiau maisto 🌍.</span>
       ${link ? `<div class="reflink"><input id="refLink" readonly value="${esc(link)}" aria-label="Tavo kvietimo nuoroda"><button class="btn small" type="button" id="refShare">Dalintis</button><button class="btn ghost small" type="button" id="refCopy">Kopijuoti</button></div>`
         : '<div class="msg">Nusistatyk slapyvardį viršuje, kad gautum savo kvietimo nuorodą.</div>'}
       <div class="kv"><span>Įskaityta draugų: <b style="color:var(--text)">${q}</b></span><span class="muted">užsiregistravo ${d.invited}</span></div>
-      ${done ? '<div class="msg ok">🔥 Turi ankstyvą prieigą prie ypatingų pasiūlymų!</div>'
-        : `<div class="refbar" aria-hidden="true"><i style="width:${Math.round(q / goal * 100)}%"></i></div><span class="muted" style="font-size:14px">Iki ankstyvos prieigos liko ${goal - q} draug${goal - q === 1 ? 'as' : 'ai'}</span>`}
       <span class="muted" style="font-size:13px">Draugas įskaitomas, kai užsiregistruoja per tavo nuorodą ir atsiima pirmą užsakymą.</span>`;
     if ($('refCopy')) $('refCopy').onclick = async () => {
       try { await navigator.clipboard.writeText(link); } catch (e) { $('refLink').select(); document.execCommand('copy'); }
