@@ -579,6 +579,7 @@
       <button class="btn" type="submit">Paskelbti pasiūlymą</button>
       <div class="msg" id="offerMsg" role="status"></div>
     </form>
+    <div id="draftBox" class="hidden" style="margin-bottom:24px"><h3 style="margin-bottom:12px">📝 Juodraščiai</h3><div class="list" id="draftList"></div></div>
     <div id="tplBox" class="hidden" style="margin-bottom:24px"><h3 style="margin-bottom:12px">🔁 Automatiniai pasiūlymai</h3><div class="list" id="tplList"></div></div>
     <h3 style="margin-bottom:12px">Mano pasiūlymai</h3>
     <div class="list" id="sellerOffers"></div>
@@ -886,11 +887,16 @@
   // ---------- Būsena ----------
   let user = null, profile = null;
 
+  function welcomePushAsk() {
+    try { if (localStorage.getItem('dropis_push_welcome')) return; localStorage.setItem('dropis_push_welcome', '1'); } catch (e) { return; }
+    setTimeout(() => maybeAskPush(), 2500);
+  }
   async function loadProfile() {
     profile = null;
     if (!user) return;
     const { data } = await db.from('profiles').select('*').eq('id', user.id).maybeSingle();
     profile = data || { role: (user.user_metadata || {}).role === 'pardavejas' ? 'pardavejas' : 'pirkejas' };
+    if (data) welcomePushAsk();
   }
 
   // ---------- Navigacija ----------
@@ -1829,6 +1835,60 @@
     if ($('oReuseX')) $('oReuseX').onclick = () => setReuse([]);
   }
   const hhmm = (iso) => { const d = new Date(iso); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+
+  // ---------- Juodraščiai (kol įmonė dar negali skelbti) ----------
+  let canPost = false, fromDraft = null;
+  async function uploadPending(msg) {
+    const urls = reusePhotos.slice(0, 4);
+    for (let i = 0; i < pending.length && urls.length < 4; i++) {
+      say(msg, `Keliamos nuotraukos (${i + 1}/${pending.length})…`, true);
+      const path = `${user.id}/${Date.now()}-${i}.jpg`;
+      const { error: ue } = await db.storage.from('offer-photos').upload(path, pending[i].blob, { contentType: 'image/jpeg' });
+      if (ue) throw new Error('Nepavyko įkelti nuotraukos. Pabandyk dar kartą.');
+      urls.push(db.storage.from('offer-photos').getPublicUrl(path).data.publicUrl);
+    }
+    return urls;
+  }
+  async function saveDraft() {
+    const msg = $('offerMsg');
+    const title = $('oTitle').value.trim(), price = toNum($('oPrice').value), value = toNum($('oValue').value), qty = parseInt($('oQty').value, 10);
+    if (title.length < 2) return say(msg, 'Įrašyk pavadinimą.');
+    if (!price || price <= 0) return say(msg, 'Įrašyk kainą.');
+    if (!qty || qty < 1) return say(msg, 'Įrašyk maišelių skaičių.');
+    let urls; try { urls = await uploadPending(msg); } catch (e) { return say(msg, e.message); }
+    say(msg, 'Saugoma…', true);
+    const { error } = await db.from('offer_drafts').insert({
+      title, description: $('oDesc').value.trim() || null, category: $('oCat').value,
+      cover: (document.querySelector('input[name="oCover"]:checked') || {}).value || null, photos: urls,
+      price, value, quantity: qty, vegan: $('oDiet').value === 'vegan', vegetarian: $('oDiet').value !== '',
+      start_time: $('oStart').value || null, end_time: $('oEnd').value || null });
+    if (error) return say(msg, 'Nepavyko išsaugoti juodraščio.');
+    say(msg, '💾 Juodraštis išsaugotas! Kai patvirtinsime įmonės duomenis, paskelbsi jį vienu paspaudimu.', true);
+    setReuse([]); $('oTitle').value = ''; $('oDesc').value = ''; $('oPrice').value = ''; $('oValue').value = ''; $('oDiet').value = '';
+    pending.forEach(p => URL.revokeObjectURL(p.url)); pending = []; renderPending();
+    loadDrafts();
+  }
+  async function loadDrafts() {
+    const { data } = await db.from('offer_drafts').select('*').eq('seller_id', user.id).order('created_at', { ascending: false });
+    const rows = data || [];
+    $('draftBox').classList.toggle('hidden', !rows.length);
+    $('draftList').innerHTML = rows.map(d => `<div class="res">
+      <div style="display:flex;gap:12px;align-items:center"><img src="${esc((d.photos && d.photos[0]) || coverUrl(d.cover))}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:12px">
+        <div><h3 style="margin:0">${esc(d.title)}</h3><div class="muted">${eur(d.price)} · ${d.quantity} maiš.${d.start_time ? ' · ' + String(d.start_time).slice(0, 5) + '–' + String(d.end_time || '').slice(0, 5) : ''}</div></div></div>
+      <div class="row-btns">
+        <button class="btn small" data-draft-use="${d.id}">${canPost ? '🚀 Paskelbti' : '✏️ Redaguoti'}</button>
+        <button class="btn danger small" data-draft-del="${d.id}">Ištrinti</button></div></div>`).join('');
+    $('draftList').querySelectorAll('[data-draft-use]').forEach(b => b.onclick = () => {
+      const d = rows.find(x => x.id === Number(b.dataset.draftUse));
+      repeatOffer({ ...d, start_time: d.start_time || '17:00', end_time: d.end_time || '20:00' });
+      fromDraft = canPost ? d.id : null;
+      if (!canPost) db.from('offer_drafts').delete().eq('id', d.id).then(() => loadDrafts());
+    });
+    $('draftList').querySelectorAll('[data-draft-del]').forEach(b => b.onclick = async () => {
+      if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Paspausk dar kartą'; return; }
+      await db.from('offer_drafts').delete().eq('id', Number(b.dataset.draftDel)); loadDrafts();
+    });
+  }
   function repeatOffer(o) {
     $('oTitle').value = o.title || ''; $('oDesc').value = o.description || ''; $('oCat').value = o.category || 'kita'; syncCatPick();
     $('oDiet').value = o.vegan ? 'vegan' : (o.vegetarian ? 'veg' : '');
@@ -1841,7 +1901,7 @@
     $('oStart').value = st; $('oEnd').value = en; pickPreview();
     setReuse(o.photos || []);
     $('offerForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    toast('🔁 Užpildyta pagal ankstesnį pasiūlymą. Patikrink ir spausk „Paskelbti“.', 4000);
+    toast(canPost ? '🔁 Užpildyta. Patikrink ir spausk „Paskelbti“.' : '✏️ Juodraštis atidarytas formoje. Pakeitęs spausk „Išsaugoti juodraštį“.', 4000);
   }
   async function loadTemplates() {
     const { data } = await db.from('offer_templates').select('*').eq('seller_id', user.id).order('created_at', { ascending: false });
@@ -1885,7 +1945,9 @@
     }
     renderSellerStats();
     if (profile && profile.address && profile.lat == null) geocodeProfile();
-    $('offerForm').querySelector('button[type="submit"]').disabled = !(okBiz && okComp);
+    canPost = okBiz && okComp;
+    { const sb = $('offerForm').querySelector('button[type="submit"]'); sb.disabled = false; sb.textContent = canPost ? 'Paskelbti pasiūlymą' : '💾 Išsaugoti juodraštį'; }
+    loadDrafts();
     const noFood = requireComp && profile && profile.sells_food === false;
     ['patiekalai', 'kepiniai', 'bakaleja', 'saldumynai', 'gerimai'].forEach(v => { $('oCat').querySelector(`option[value="${v}"]`).disabled = noFood; });
     if (noFood && $('oCat').value !== 'kita') { $('oCat').value = 'kita'; renderCovers('kita'); }
@@ -1950,8 +2012,7 @@
   $('offerForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const msg = $('offerMsg');
-    if (!(profile && profile.business && profile.address)) return say(msg, 'Pirmiausia užpildyk verslo duomenis.');
-    if (requireComp && profile.seller_status !== 'patvirtinta') return say(msg, 'Pasiūlymus galėsi skelbti, kai patvirtinsime įmonės rekvizitus.');
+    if (!canPost) return saveDraft();
     const title = $('oTitle').value.trim(), price = toNum($('oPrice').value), value = toNum($('oValue').value);
     const qty = parseInt($('oQty').value, 10), date = $('oDate').value, s = $('oStart').value, en = $('oEnd').value;
     if (title.length < 2) return say(msg, 'Įrašyk pavadinimą.');
@@ -1963,14 +2024,7 @@
     if (end <= new Date()) return say(msg, 'Atsiėmimo laikas jau praėjo.');
     const repeatDays = $('oRepeat').checked ? [...$('oRepeatDays').querySelectorAll('input:checked')].map(x => Number(x.value)) : [];
     if ($('oRepeat').checked && !repeatDays.length) return say(msg, 'Pažymėk bent vieną dieną automatiniam kartojimui.');
-    const urls = reusePhotos.slice(0, 4);
-    for (let i = 0; i < pending.length && urls.length < 4; i++) {
-      say(msg, `Keliamos nuotraukos (${i + 1}/${pending.length})…`, true);
-      const path = `${user.id}/${Date.now()}-${i}.jpg`;
-      const { error: ue } = await db.storage.from('offer-photos').upload(path, pending[i].blob, { contentType: 'image/jpeg' });
-      if (ue) return say(msg, 'Nepavyko įkelti nuotraukos. Pabandyk dar kartą.');
-      urls.push(db.storage.from('offer-photos').getPublicUrl(path).data.publicUrl);
-    }
+    let urls; try { urls = await uploadPending(msg); } catch (e) { return say(msg, e.message); }
     say(msg, 'Skelbiama…', true);
     const { error } = await db.from('offers').insert({
       seller_id: user.id, title, description: $('oDesc').value.trim() || null, category: $('oCat').value,
@@ -1987,6 +2041,7 @@
       if (te) say(msg, 'Pasiūlymas paskelbtas, bet automatinio kartojimo įjungti nepavyko: ' + (te.message || ''));
       else say(msg, '✅ Pasiūlymas paskelbtas ir bus kartojamas automatiškai!', true);
     } else say(msg, 'Pasiūlymas paskelbtas!', true);
+    if (fromDraft) { await db.from('offer_drafts').delete().eq('id', fromDraft); fromDraft = null; }
     $('oRepeat').checked = false; $('oRepeatDays').classList.add('hidden'); setReuse([]);
     $('oTitle').value = ''; $('oDesc').value = ''; $('oPrice').value = ''; $('oValue').value = ''; $('oDiet').value = '';
     pending.forEach(p => URL.revokeObjectURL(p.url)); pending = []; renderPending();
@@ -2537,7 +2592,8 @@
     if (st !== 'off' && st !== 'ios') return;
     try { localStorage.setItem('dropis_push_ask', String(Date.now())); } catch (e) {}
     const d = document.createElement('div'); d.className = 'pushask'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Pranešimai');
-    d.innerHTML = `<b>🔔 Pranešti tau, kai atsiras maišelių?</b><span class="muted" style="font-size:14px">Gausi pranešimą į telefoną iškart – kol maišelio dar neišpirko.</span>
+    const seller = profile && profile.role === 'pardavejas';
+    d.innerHTML = `<b>${seller ? '🔔 Gauti pranešimus apie naujus užsakymus?' : '🔔 Pranešti tau, kai atsiras maišelių?'}</b><span class="muted" style="font-size:14px">${seller ? 'Pranešimas ateis į telefoną iškart, kai kas nors rezervuos.' : 'Gausi pranešimą į telefoną iškart – kol maišelio dar neišpirko.'}</span>
       <div class="row-btns"><button class="btn ghost small" type="button" data-x>Ne dabar</button><button class="btn small" type="button" data-y>Taip, pranešti</button></div>`;
     document.body.appendChild(d);
     d.querySelector('[data-x]').onclick = () => d.remove();
