@@ -231,6 +231,13 @@
   .thumbs button { width:48px; height:48px; padding:0; border-radius:8px; overflow:hidden; border:2px solid transparent; cursor:pointer; background:none; }
   .thumbs button.on { border-color:var(--green); }
   .thumbs img { width:100%; height:100%; object-fit:cover; display:block; }
+  .pushask { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); z-index:60; background:#fff; border:1px solid var(--line); border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.18); padding:14px 16px; width:min(92vw,420px); display:flex; flex-direction:column; gap:10px; }
+  .pushask .row-btns { justify-content:flex-end; }
+  .iosmodal { position:fixed; inset:0; z-index:70; background:rgba(4,33,15,.55); display:flex; align-items:flex-end; justify-content:center; padding:12px; }
+  .iosmodal .sheet { background:#fff; border-radius:22px; padding:22px; width:min(100%,460px); display:flex; flex-direction:column; gap:14px; max-height:92vh; overflow:auto; }
+  .iosstep { display:flex; gap:12px; align-items:center; }
+  .iosstep .num { flex:0 0 30px; height:30px; border-radius:50%; background:var(--green); color:#04210F; font-weight:800; display:flex; align-items:center; justify-content:center; }
+  .iosstep .ico { flex:0 0 46px; height:46px; border-radius:12px; background:#F1F3F2; display:flex; align-items:center; justify-content:center; }
   .flabel { font-weight:600; }
   .surprise { display:flex; gap:8px; align-items:flex-start; margin-top:10px; background:#FFF8E6; border:1px solid #F4E2B0; color:#5A4500; border-radius:12px; padding:10px 12px; font-size:14px; line-height:1.45; }
   .cover { position:relative; }
@@ -647,6 +654,7 @@
     </form>
 
     <div id="pBuyerExtras">
+      <div class="optbox" style="margin-bottom:20px" id="pPush"></div>
       <div class="optbox refbox" style="margin-bottom:20px" id="pRef"></div>
       <div class="optbox" style="margin-bottom:20px">
         <label class="consent" style="font-size:16px;color:var(--text);font-weight:700"><input type="checkbox" id="pLoyal"> 🏆 Dalyvauti lojalumo programoje</label>
@@ -906,7 +914,7 @@
     if (v === 'pardavimas') loadSellerOffers();
     if (v === 'uzsakymai') loadSellerRes();
     if (v === 'verslas') { fillBiz(); fillComp(); renderPayPanel(new URLSearchParams(q || '').get('stripe')); }
-    if (v === 'profilis') loadProfilePage();
+    if (v === 'profilis') { loadProfilePage(); renderPushPanel(); }
     if (v === 'admin') loadAdmin();
   }
   window.addEventListener('hashchange', () => {
@@ -1221,6 +1229,7 @@
       if (error) { set(on); toast('Nepavyko. Pabandyk dar kartą.', 3000); return; }
       if (on) favOffers.delete(oid); else favOffers.add(oid);
       toast(on ? 'Pašalinta iš mėgstamų' : '❤️ Pridėta prie mėgstamų. Kai atsiras maišelių, pranešime 🔔', 3500);
+      if (!on) maybeAskPush();
       if (selChip === '@megstami' && !$('v-home').classList.contains('hidden')) loadOffers();
       return;
     }
@@ -2433,9 +2442,89 @@
   });
 
   // Senos programėlės versijos išvalymas
-  if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
   // ---------- Patvirtinimo pranešimas ----------
+
+  // ---------- Push pranešimai telefone ----------
+  const pushSupported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const b64ToU8 = (b) => { const p = '='.repeat((4 - b.length % 4) % 4); const r = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
+  async function pushState() {
+    if (isIOS && !isStandalone()) return 'ios';
+    if (!pushSupported) return 'unsupported';
+    if (Notification.permission === 'denied') return 'denied';
+    try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); return sub ? 'on' : 'off'; } catch (e) { return 'off'; }
+  }
+  async function enablePush() {
+    if (!user) { location.hash = '#registracija?nauja'; return false; }
+    if (isIOS && !isStandalone()) { showIosHelp(); return false; }
+    if (!pushSupported) { toast('Ši naršyklė nepalaiko pranešimų. Pabandyk Chrome naršyklę.', 4000); return false; }
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { toast('Pranešimai neleisti. Juos gali įjungti naršyklės nustatymuose.', 4500); return false; }
+    try {
+      const { data: key } = await db.rpc('vapid_public_key');
+      const reg = await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(key) });
+      const j = sub.toJSON();
+      const { error } = await db.rpc('save_push_subscription', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
+      if (error) throw error;
+      toast('🔔 Pranešimai įjungti! Pranešime, kai atsiras maišelių.', 4000);
+      return true;
+    } catch (e) { toast('Nepavyko įjungti pranešimų. Pabandyk dar kartą.', 4000); return false; }
+  }
+  async function disablePush() {
+    try {
+      const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription();
+      if (sub) { await db.rpc('remove_push_subscription', { p_endpoint: sub.endpoint }); await sub.unsubscribe(); }
+      toast('Pranešimai išjungti', 3000);
+    } catch (e) {}
+  }
+  async function renderPushPanel() {
+    const box = $('pPush'); if (!box) return;
+    const st = await pushState();
+    const txt = {
+      on: ['✅ Pranešimai įjungti', 'Gausi pranešimą, kai pažymėtuose ❤️ pasiūlymuose atsiras maišelių, kai rezervacija bus patvirtinta ir prieš atsiėmimą.', '<button class="btn ghost small" type="button" id="pushOff">Išjungti</button>'],
+      off: ['🔔 Gauk pranešimus telefone', 'Sužinok pirmas, kai mėgstamuose pasiūlymuose atsiras maišelių – kol jų dar neišpirko.', '<button class="btn" type="button" id="pushOn">Gauti pranešimus telefone</button>'],
+      ios: ['🔔 Gauk pranešimus telefone', 'iPhone pranešimai veikia, kai Dropis pridėtas prie pagrindinio ekrano. Užtruks 10 sekundžių.', '<button class="btn" type="button" id="pushOn">Kaip įjungti?</button>'],
+      denied: ['🔕 Pranešimai užblokuoti', 'Naršyklėje uždraudei pranešimus. Įjunk juos naršyklės nustatymuose (spynelė šalia adreso → Pranešimai → Leisti) ir grįžk čia.', ''],
+      unsupported: ['🔔 Pranešimai telefone', 'Ši naršyklė pranešimų nepalaiko. Telefone naudok Chrome (Android) arba pridėk Dropis prie pagrindinio ekrano (iPhone). Kol kas pranešimus gausi el. paštu.', ''],
+    }[st];
+    box.innerHTML = `<b style="font-size:20px">${txt[0]}</b><span class="muted" style="font-size:14px">${txt[1]}</span>${txt[2] ? `<div>${txt[2]}</div>` : ''}`;
+    if ($('pushOn')) $('pushOn').onclick = async () => { await enablePush(); renderPushPanel(); };
+    if ($('pushOff')) $('pushOff').onclick = async () => { await disablePush(); renderPushPanel(); };
+  }
+  async function maybeAskPush() {
+    if (document.querySelector('.pushask')) return;
+    let asked = null; try { asked = localStorage.getItem('dropis_push_ask'); } catch (e) {}
+    if (asked && Date.now() - Number(asked) < 7 * 864e5) return;
+    const st = await pushState();
+    if (st !== 'off' && st !== 'ios') return;
+    try { localStorage.setItem('dropis_push_ask', String(Date.now())); } catch (e) {}
+    const d = document.createElement('div'); d.className = 'pushask'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Pranešimai');
+    d.innerHTML = `<b>🔔 Pranešti tau, kai atsiras maišelių?</b><span class="muted" style="font-size:14px">Gausi pranešimą į telefoną iškart – kol maišelio dar neišpirko.</span>
+      <div class="row-btns"><button class="btn ghost small" type="button" data-x>Ne dabar</button><button class="btn small" type="button" data-y>Taip, pranešti</button></div>`;
+    document.body.appendChild(d);
+    d.querySelector('[data-x]').onclick = () => d.remove();
+    d.querySelector('[data-y]').onclick = async () => { d.remove(); await enablePush(); };
+    setTimeout(() => d.remove(), 20000);
+  }
+  function showIosHelp() {
+    const share = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0A84FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+    const add = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+    const m = document.createElement('div'); m.className = 'iosmodal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Kaip įjungti pranešimus iPhone');
+    m.innerHTML = `<div class="sheet">
+      <b style="font-size:20px">🔔 Pranešimai iPhone telefone</b>
+      <span class="muted" style="font-size:14px">Apple leidžia pranešimus tik tada, kai svetainė pridėta prie pagrindinio ekrano. Tai užtruks 10 sekundžių:</span>
+      <div class="iosstep"><span class="num">1</span><span class="ico">${share}</span><span>Safari apačioje paspausk <b>„Dalintis“</b></span></div>
+      <div class="iosstep"><span class="num">2</span><span class="ico">${add}</span><span>Slink žemyn ir pasirink <b>„Į pagrindinį ekraną“</b> → <b>„Pridėti“</b></span></div>
+      <div class="iosstep"><span class="num">3</span><span class="ico"><img src="/icons/icon-192.png" alt="" width="34" height="34" style="border-radius:8px"></span><span>Atidaryk <b>Dropis</b> iš pagrindinio ekrano, prisijunk ir profilyje spausk <b>„Gauti pranešimus telefone“</b></span></div>
+      <button class="btn" type="button" data-close>Supratau</button></div>`;
+    document.body.appendChild(m);
+    m.onclick = (e) => { if (e.target === m || e.target.closest('[data-close]')) m.remove(); };
+  }
   function toast(text, ms) {
     const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = text;
     document.body.appendChild(t); setTimeout(() => t.remove(), ms || 6000);
