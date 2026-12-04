@@ -239,6 +239,11 @@
   .iosstep .num { flex:0 0 30px; height:30px; border-radius:50%; background:var(--green); color:#04210F; font-weight:800; display:flex; align-items:center; justify-content:center; }
   .iosstep .ico { flex:0 0 46px; height:46px; border-radius:12px; background:#F1F3F2; display:flex; align-items:center; justify-content:center; }
   .flabel { font-weight:600; }
+  .gbtn { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; background:#fff; font-weight:700; }
+  .gwrap { display:flex; flex-direction:column; gap:12px; }
+  .gwrap.hidden { display:none; }
+  .gsep { display:flex; align-items:center; gap:10px; color:var(--muted, #5B665E); font-size:13px; }
+  .gsep::before, .gsep::after { content:''; flex:1; height:1px; background:var(--line); }
   .statgrid:empty { display:none; }
   .statgrid { display:flex; flex-direction:column; gap:10px; background:#fff; border:1px solid var(--line); border-radius:20px; padding:18px 20px; }
   .statgrid .big { font-size:clamp(20px,3vw,26px); font-weight:800; line-height:1.2; }
@@ -480,11 +485,12 @@
           <label><input type="radio" name="role" value="pirkejas" checked><span><b>Pirkėjas</b><small>Rezervuoju ir atsiimu</small></span></label>
           <label><input type="radio" name="role" value="pardavejas"><span><b>Įmonė</b><small>Parduodu savo likučius</small></span></label>
         </div>
-        <div class="cols2 buyerOnly">
+<div class="gwrap hidden buyerOnly"><button class="btn ghost gbtn" type="button" id="gSignup"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Tęsti su Google</button><div class="gsep"><span>arba</span></div></div>
+        <div class="cols2 buyerOnly hidden" data-gone>
           <div class="field"><label for="suFirst">Vardas (niekam nerodomas)</label><input id="suFirst" maxlength="60" autocomplete="given-name"></div>
           <div class="field"><label for="suLast">Pavardė (niekam nerodoma)</label><input id="suLast" maxlength="60" autocomplete="family-name"></div>
         </div>
-        <div class="field buyerOnly"><label for="suNick">Slapyvardis (rodomas viešai)</label><input id="suNick" maxlength="20" placeholder="pvz., skanus_kasnelis"></div>
+        <div class="field hidden" data-gone><label for="suNick">Slapyvardis (rodomas viešai)</label><input id="suNick" maxlength="20" placeholder="pvz., skanus_kasnelis"></div>
         <div class="field"><label for="suEmail">El. paštas (niekam nerodomas)</label><input id="suEmail" name="username" type="email" autocomplete="username" inputmode="email" placeholder="tavo@pastas.lt"></div>
         <div class="field"><label for="suPass">Slaptažodis</label><input id="suPass" name="new-password" type="password" autocomplete="new-password"><div class="pwbox" id="suPassBox" aria-live="polite"><div class="pwbar"><i id="suPassBar"></i></div><ul class="pwrules" id="suPassRules"></ul></div></div>
         <div class="field"><label for="suCity">Miestas</label>
@@ -500,6 +506,7 @@
 
       <div id="accQuick" class="hidden" style="margin-bottom:16px"></div>
       <form id="loginForm" class="hidden" method="post" action="#" autocomplete="on" novalidate style="display:flex;flex-direction:column;gap:14px">
+        <div class="gwrap hidden"><button class="btn ghost gbtn" type="button" id="gLogin"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Tęsti su Google</button><div class="gsep"><span>arba</span></div></div>
         <div class="field"><label for="liEmail">El. paštas</label><input id="liEmail" name="username" type="email" autocomplete="username" inputmode="email"></div>
         <div class="field"><label for="liPass">Slaptažodis</label><input id="liPass" name="password" type="password" autocomplete="current-password"></div>
         <label class="consent" style="font-size:16px;color:var(--text)"><input type="checkbox" id="liRemember" checked> Prisiminti mane šiame įrenginyje</label>
@@ -779,7 +786,7 @@
       <p>6.1. Dėl produkto pirmiausia kreipkis į įmonę. Dėl Dropis paslaugos rašyk <a href="mailto:info@dropis.lt">info@dropis.lt</a>; atsakysime per 14 dienų.</p>
       <p>6.2. Jei ginčo nepavyksta išspręsti, vartotojas turi teisę kreiptis į Valstybinę vartotojų teisių apsaugos tarnybą (Vilniaus g. 25, Vilnius, vvtat.lt), o dėl maisto saugos – į Valstybinę maisto ir veterinarijos tarnybą (vmvt.lt). Ginčai sprendžiami pagal Lietuvos Respublikos teisę.</p>
       <h3>7. Asmens duomenys (privatumo politika)</h3>
-      <p>7.1. Dropis tvarko: vardą, pavardę, el. paštą, slapyvardį, profilio nuotrauką, pasirinktas vietas (jei jas išsaugai), rezervacijų istoriją ir atsiliepimus, o įmonių – ir rekvizitus. Duomenys tvarkomi paslaugai teikti (sutarties vykdymas), saugumui užtikrinti ir teisės aktų reikalavimams vykdyti.</p>
+      <p>7.1. Dropis tvarko: el. paštą, slapyvardį, vardą ir pavardę (jei juos nurodai arba prisijungi per Google), profilio nuotrauką, pasirinktas vietas (jei jas išsaugai), rezervacijų istoriją ir atsiliepimus, o įmonių – ir rekvizitus. Duomenys tvarkomi paslaugai teikti (sutarties vykdymas), saugumui užtikrinti ir teisės aktų reikalavimams vykdyti. Jei prisijungi per Google, iš Google gauname tik tavo el. paštą, vardą ir profilio nuotrauką – prie kitų tavo Google duomenų prieigos neturime, o slaptažodžio nematome.</p>
       <p>7.2. Kiti naudotojai mato tik tavo <b>slapyvardį</b>, įvertinimą ir atsiliepimus. Įmonė, kurios maišelį rezervavai, mato tavo slapyvardį ir užsakymo kodą. Vardas, pavardė ir el. paštas viešai nerodomi.</p>
       <p>7.3. Duomenys saugomi Europos Sąjungoje esančiuose serveriuose (Supabase, Airija). El. laiškai siunčiami per Resend. Duomenis saugome, kol turi paskyrą; ištrynus paskyrą, jie ištrinami, išskyrus tuos, kuriuos privalome saugoti pagal įstatymus.</p>
       <p>7.4. Turi teisę susipažinti su savo duomenimis, juos ištaisyti, ištrinti, apriboti jų tvarkymą ir gauti jų kopiją. Rašyk <a href="mailto:info@dropis.lt">info@dropis.lt</a>. Taip pat gali pateikti skundą Valstybinei duomenų apsaugos inspekcijai (vdai.lrv.lt).</p>
@@ -1034,10 +1041,32 @@
   const syncRoleFields = () => {
     const seller = document.querySelector('input[name="role"]:checked').value === 'pardavejas';
     document.querySelectorAll('#signupForm .sellerOnly').forEach(x => x.classList.toggle('hidden', !seller));
-    document.querySelectorAll('#signupForm .buyerOnly').forEach(x => x.classList.toggle('hidden', seller));
+    document.querySelectorAll('#signupForm .buyerOnly:not([data-gone])').forEach(x => x.classList.toggle('hidden', seller || (x.classList.contains('gwrap') && !googleOn)));
   };
   document.querySelectorAll('input[name="role"]').forEach(r => r.addEventListener('change', syncRoleFields));
 
+
+  // ---------- Prisijungimas su Google ----------
+  let googleOn = false;
+  (async () => {
+    try {
+      const r = await fetch(SUPABASE_URL + '/auth/v1/settings', { headers: { apikey: SUPABASE_KEY } });
+      const j = await r.json(); googleOn = !!(j && j.external && j.external.google);
+    } catch (e) {}
+    if (!googleOn) return;
+    const seller = (document.querySelector('input[name="role"]:checked') || {}).value === 'pardavejas';
+    document.querySelectorAll('.gwrap').forEach(x => x.classList.toggle('hidden', x.classList.contains('buyerOnly') && seller));
+  })();
+  async function googleLogin() {
+    try { localStorage.setItem('dropis_remember', '1'); } catch (_) {}
+    const { error } = await db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } });
+    if (error) toast('Nepavyko prisijungti su Google. Bandyk dar kartą.', 4000);
+  }
+  $('gSignup').onclick = () => {
+    if (!$('suConsent').checked) { say($('signupMsg'), 'Pažymėk sutikimą su taisyklėmis.'); $('suConsent').focus(); return; }
+    googleLogin();
+  };
+  $('gLogin').onclick = googleLogin;
   $('signupForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const msg = $('signupMsg');
@@ -1046,14 +1075,11 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say(msg, 'Įrašyk teisingą el. paštą.');
     { const pe = pwError(password); if (pe) return say(msg, pe); }
     const seller = role === 'pardavejas';
-    const first = seller ? '' : $('suFirst').value.trim(), last = seller ? '' : $('suLast').value.trim(), nick = seller ? '' : $('suNick').value.trim();
-    if (!seller && (!first || !last)) return say(msg, 'Įrašyk vardą ir pavardę.');
-    if (!seller && !/^[A-Za-z0-9_.ĄČĘĖĮŠŲŪŽąčęėįšųūž-]{3,20}$/.test(nick)) return say(msg, 'Slapyvardis: 3–20 simbolių, be tarpų (raidės, skaičiai, _ . -).');
+    const first = '', last = '', nick = '';
     if (seller && !$('suBiz').value.trim()) return say(msg, 'Įrašyk įmonės pavadinimą.');
     if (seller && $('suAddr').value.trim().length < 4) return say(msg, 'Įrašyk adresą, kur pirkėjai atsiims užsakymus.');
     if (!$('suConsent').checked) return say(msg, 'Pažymėk sutikimą.');
     say(msg, 'Kuriama paskyra…', true);
-    if (!seller) { const { data: free } = await db.rpc('nickname_available', { p_nick: nick }); if (free === false) return say(msg, 'Toks slapyvardis jau užimtas. Sugalvok kitą.'); }
     const { data, error } = await db.auth.signUp({ email, password, options: {
       emailRedirectTo: window.location.origin + '/?patvirtinta=1',
       data: { role, ref: getRef() || null, first_name: first || null, last_name: last || null, nickname: nick || null, city: $('suCity').value, business: seller ? $('suBiz').value.trim() : null, address: seller ? $('suAddr').value.trim() : null } } });
