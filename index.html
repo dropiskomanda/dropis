@@ -2593,7 +2593,7 @@
     try { localStorage.setItem('dropis_push_ask', String(Date.now())); } catch (e) {}
     const d = document.createElement('div'); d.className = 'pushask'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Pranešimai');
     const seller = profile && profile.role === 'pardavejas';
-    d.innerHTML = `<b>${seller ? '🔔 Gauti pranešimus apie naujus užsakymus?' : '🔔 Pranešti tau, kai atsiras maišelių?'}</b><span class="muted" style="font-size:14px">${seller ? 'Pranešimas ateis į telefoną iškart, kai kas nors rezervuos.' : 'Gausi pranešimą į telefoną iškart – kol maišelio dar neišpirko.'}</span>
+    d.innerHTML = `<b>${seller ? '🔔 Įjungti pranešimus telefone?' : '🔔 Pranešti tau, kai atsiras maišelių?'}</b><span class="muted" style="font-size:14px">${seller ? 'Gausite pranešimą apie kiekvieną naują užsakymą ir kasdienį priminimą „Ar šiandien liko neparduotų produktų?“.' : 'Gausi pranešimą į telefoną iškart – kol maišelio dar neišpirko.'}</span>
       <div class="row-btns"><button class="btn ghost small" type="button" data-x>Ne dabar</button><button class="btn small" type="button" data-y>Taip, pranešti</button></div>`;
     document.body.appendChild(d);
     d.querySelector('[data-x]').onclick = () => d.remove();
