@@ -239,6 +239,18 @@
   .iosstep .num { flex:0 0 30px; height:30px; border-radius:50%; background:var(--green); color:#04210F; font-weight:800; display:flex; align-items:center; justify-content:center; }
   .iosstep .ico { flex:0 0 46px; height:46px; border-radius:12px; background:#F1F3F2; display:flex; align-items:center; justify-content:center; }
   .flabel { font-weight:600; }
+  .statgrid:empty { display:none; }
+  .statgrid { display:flex; flex-direction:column; gap:10px; background:#fff; border:1px solid var(--line); border-radius:20px; padding:18px 20px; }
+  .statgrid .big { font-size:clamp(20px,3vw,26px); font-weight:800; line-height:1.2; }
+  .statgrid .row { display:flex; flex-wrap:wrap; gap:8px 18px; color:var(--muted, #5B665E); font-size:15px; }
+  .statgrid .row b { color:var(--text); }
+  .steps3 { display:flex; flex-direction:column; gap:10px; }
+  .steps3 .bar { height:8px; background:#EEF2EF; border-radius:99px; overflow:hidden; }
+  .steps3 .bar i { display:block; height:100%; background:var(--green); border-radius:99px; }
+  .steps3 .st { display:flex; gap:10px; align-items:center; font-size:15px; }
+  .steps3 .st .n { flex:0 0 26px; height:26px; border-radius:50%; background:#EEF2EF; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; }
+  .steps3 .st.done .n { background:var(--green); color:#04210F; }
+  .steps3 .st.now { font-weight:700; }
   .surprise { display:flex; gap:8px; align-items:flex-start; margin-top:10px; background:#FFF8E6; border:1px solid #F4E2B0; color:#5A4500; border-radius:12px; padding:10px 12px; font-size:14px; line-height:1.45; }
   .cover { position:relative; }
   .toprated { position:absolute; top:10px; left:10px; background:#FFF4CC; color:#6B4E00; font-size:12px; font-weight:800; padding:5px 10px; border-radius:999px; box-shadow:0 2px 8px rgba(0,0,0,.18); white-space:nowrap; }
@@ -451,6 +463,9 @@
     <div id="offerPage"></div>
   </div>
 
+  <!-- GREITAS PASKELBIMAS (iš priminimo laiško) -->
+  <div id="v-greitai" class="view hidden"><div id="quickBox"></div></div>
+
   <!-- REGISTRACIJA / PRISIJUNGIMAS -->
   <div id="v-registracija" class="view hidden">
     <div class="panel" style="margin:0 auto">
@@ -465,17 +480,19 @@
           <label><input type="radio" name="role" value="pirkejas" checked><span><b>Pirkėjas</b><small>Rezervuoju ir atsiimu</small></span></label>
           <label><input type="radio" name="role" value="pardavejas"><span><b>Įmonė</b><small>Parduodu savo likučius</small></span></label>
         </div>
-        <div class="cols2">
+        <div class="cols2 buyerOnly">
           <div class="field"><label for="suFirst">Vardas (niekam nerodomas)</label><input id="suFirst" maxlength="60" autocomplete="given-name"></div>
           <div class="field"><label for="suLast">Pavardė (niekam nerodoma)</label><input id="suLast" maxlength="60" autocomplete="family-name"></div>
         </div>
-        <div class="field"><label for="suNick">Slapyvardis (rodomas viešai)</label><input id="suNick" maxlength="20" placeholder="pvz., skanus_kasnelis"></div>
+        <div class="field buyerOnly"><label for="suNick">Slapyvardis (rodomas viešai)</label><input id="suNick" maxlength="20" placeholder="pvz., skanus_kasnelis"></div>
         <div class="field"><label for="suEmail">El. paštas (niekam nerodomas)</label><input id="suEmail" name="username" type="email" autocomplete="username" inputmode="email" placeholder="tavo@pastas.lt"></div>
         <div class="field"><label for="suPass">Slaptažodis</label><input id="suPass" name="new-password" type="password" autocomplete="new-password"><div class="pwbox" id="suPassBox" aria-live="polite"><div class="pwbar"><i id="suPassBar"></i></div><ul class="pwrules" id="suPassRules"></ul></div></div>
         <div class="field"><label for="suCity">Miestas</label>
           <select id="suCity"><option>Akmenė</option><option>Alytus</option><option>Anykščiai</option><option>Ariogala</option><option>Baltoji Vokė</option><option>Birštonas</option><option>Biržai</option><option>Daugai</option><option>Druskininkai</option><option>Dūkštas</option><option>Dusetos</option><option>Eišiškės</option><option>Elektrėnai</option><option>Ežerėlis</option><option>Gargždai</option><option>Garliava</option><option>Gelgaudiškis</option><option>Grigiškės</option><option>Ignalina</option><option>Jieznas</option><option>Jonava</option><option>Joniškėlis</option><option>Joniškis</option><option>Jurbarkas</option><option>Kaišiadorys</option><option>Kalvarija</option><option>Kaunas</option><option>Kavarskas</option><option>Kazlų Rūda</option><option>Kėdainiai</option><option>Kelmė</option><option>Kybartai</option><option>Klaipėda</option><option>Kretinga</option><option>Kudirkos Naumiestis</option><option>Kupiškis</option><option>Kuršėnai</option><option>Lazdijai</option><option>Lentvaris</option><option>Linkuva</option><option>Marijampolė</option><option>Mažeikiai</option><option>Molėtai</option><option>Naujoji Akmenė</option><option>Nemenčinė</option><option>Neringa</option><option>Obeliai</option><option>Pabradė</option><option>Pagėgiai</option><option>Pakruojis</option><option>Palanga</option><option>Pandėlys</option><option>Panemunė</option><option>Panevėžys</option><option>Pasvalys</option><option>Plungė</option><option>Priekulė</option><option>Prienai</option><option>Radviliškis</option><option>Ramygala</option><option>Raseiniai</option><option>Rietavas</option><option>Rokiškis</option><option>Rūdiškės</option><option>Salantai</option><option>Seda</option><option>Simnas</option><option>Skaudvilė</option><option>Skuodas</option><option>Smalininkai</option><option>Subačius</option><option>Šakiai</option><option>Šalčininkai</option><option>Šeduva</option><option>Šiauliai</option><option>Šilalė</option><option>Šilutė</option><option>Širvintos</option><option>Švenčionėliai</option><option>Švenčionys</option><option>Tauragė</option><option>Telšiai</option><option>Tytuvėnai</option><option>Trakai</option><option>Troškūnai</option><option>Ukmergė</option><option>Utena</option><option>Užventis</option><option>Vabalninkas</option><option>Varėna</option><option>Varniai</option><option>Veisiejai</option><option>Venta</option><option>Viekšniai</option><option>Vievis</option><option>Vilkaviškis</option><option>Vilkija</option><option selected>Vilnius</option><option>Virbalis</option><option>Visaginas</option><option>Zarasai</option><option>Žagarė</option><option>Žiežmariai</option><option>Kitas</option></select>
         </div>
-        <div class="field hidden" id="bizField"><label for="suBiz">Verslo pavadinimas</label><input id="suBiz" placeholder="pvz., Kepykla „Rytas“"></div>
+        <div class="field hidden sellerOnly" id="bizField"><label for="suBiz">Įmonės pavadinimas</label><input id="suBiz" placeholder="pvz., Kepykla „Rytas“" maxlength="200"></div>
+        <div class="field hidden sellerOnly"><label for="suAddr">Adresas, kur pirkėjai atsiims užsakymus</label><input id="suAddr" placeholder="pvz., Vilniaus g. 12" maxlength="200" autocomplete="street-address"></div>
+        <p class="muted hidden sellerOnly" style="margin:0;font-size:13px">Užtruks 1 minutę. Įmonės rekvizitų paprašysime tik prieš pirmą pasiūlymą.</p>
         <label class="consent"><input type="checkbox" id="suConsent"> <span>Sutinku su Dropis <a href="#taisykles" target="_blank" rel="noopener">taisyklėmis ir privatumo politika</a>.</span></label>
         <button class="btn" type="submit">Susikurti paskyrą</button>
         <div class="msg" id="signupMsg" role="status"></div>
@@ -510,6 +527,7 @@
   <!-- PARDAVĖJO PASIŪLYMAI -->
   <div id="v-pardavimas" class="view hidden">
     <h2>Įkelti pasiūlymą</h2>
+    <div id="sellerStats" class="statgrid" style="margin-bottom:16px"></div>
     <div id="needProfile" class="card hidden" style="margin-bottom:16px;border-color:#F3D9A4;background:#FFF8E8">
       Prieš įkeldamas pasiūlymą, užpildyk <a href="#verslas">verslo duomenis</a>: pavadinimą ir adresą, kur pirkėjai atsiims užsakymus.
     </div>
@@ -892,7 +910,7 @@
     }
   }
 
-  const views = ['home', 'pasiulymas', 'registracija', 'rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis', 'taisykles', 'admin'];
+  const views = ['home', 'greitai', 'pasiulymas', 'registracija', 'rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis', 'taisykles', 'admin'];
   function route() {
     if (recoveryMode) { showRecovery(); return; }
     const [h, q] = location.hash.replace('#', '').split('?');
@@ -909,6 +927,7 @@
     window.scrollTo(0, 0);
     if (v === 'registracija') showTab(q === 'prisijungti' || q === 'kita' || (!q && getAccs().length > 0));
     if (v === 'home') { $('guestInfo').classList.toggle('hidden', !!user); loadOffers(); }
+    if (v === 'greitai') quickPost(q);
     if (v === 'pasiulymas') loadOfferPage(Number(new URLSearchParams(q || '').get('id')));
     if (v === 'rezervacijos') { const mk = new URLSearchParams(q || '').get('mok'); if (mk) confirmPaid(Number(mk)); else loadMyRes(); }
     if (v === 'pardavimas') loadSellerOffers();
@@ -1006,8 +1025,12 @@
   }
   $('tabSignup').onclick = () => showTab(false);
   $('tabLogin').onclick = () => showTab(true);
-  document.querySelectorAll('input[name="role"]').forEach(r => r.addEventListener('change', () =>
-    $('bizField').classList.toggle('hidden', document.querySelector('input[name="role"]:checked').value !== 'pardavejas')));
+  const syncRoleFields = () => {
+    const seller = document.querySelector('input[name="role"]:checked').value === 'pardavejas';
+    document.querySelectorAll('#signupForm .sellerOnly').forEach(x => x.classList.toggle('hidden', !seller));
+    document.querySelectorAll('#signupForm .buyerOnly').forEach(x => x.classList.toggle('hidden', seller));
+  };
+  document.querySelectorAll('input[name="role"]').forEach(r => r.addEventListener('change', syncRoleFields));
 
   $('signupForm').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -1016,20 +1039,21 @@
     const role = document.querySelector('input[name="role"]:checked').value;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say(msg, 'Įrašyk teisingą el. paštą.');
     { const pe = pwError(password); if (pe) return say(msg, pe); }
-    const first = $('suFirst').value.trim(), last = $('suLast').value.trim(), nick = $('suNick').value.trim();
-    if (!first || !last) return say(msg, 'Įrašyk vardą ir pavardę.');
-    if (!/^[A-Za-z0-9_.ĄČĘĖĮŠŲŪŽąčęėįšųūž-]{3,20}$/.test(nick)) return say(msg, 'Slapyvardis: 3–20 simbolių, be tarpų (raidės, skaičiai, _ . -).');
-    if (role === 'pardavejas' && !$('suBiz').value.trim()) return say(msg, 'Įrašyk verslo pavadinimą.');
+    const seller = role === 'pardavejas';
+    const first = seller ? '' : $('suFirst').value.trim(), last = seller ? '' : $('suLast').value.trim(), nick = seller ? '' : $('suNick').value.trim();
+    if (!seller && (!first || !last)) return say(msg, 'Įrašyk vardą ir pavardę.');
+    if (!seller && !/^[A-Za-z0-9_.ĄČĘĖĮŠŲŪŽąčęėįšųūž-]{3,20}$/.test(nick)) return say(msg, 'Slapyvardis: 3–20 simbolių, be tarpų (raidės, skaičiai, _ . -).');
+    if (seller && !$('suBiz').value.trim()) return say(msg, 'Įrašyk įmonės pavadinimą.');
+    if (seller && $('suAddr').value.trim().length < 4) return say(msg, 'Įrašyk adresą, kur pirkėjai atsiims užsakymus.');
     if (!$('suConsent').checked) return say(msg, 'Pažymėk sutikimą.');
     say(msg, 'Kuriama paskyra…', true);
-    const { data: free } = await db.rpc('nickname_available', { p_nick: nick });
-    if (free === false) return say(msg, 'Toks slapyvardis jau užimtas. Sugalvok kitą.');
+    if (!seller) { const { data: free } = await db.rpc('nickname_available', { p_nick: nick }); if (free === false) return say(msg, 'Toks slapyvardis jau užimtas. Sugalvok kitą.'); }
     const { data, error } = await db.auth.signUp({ email, password, options: {
       emailRedirectTo: window.location.origin + '/?patvirtinta=1',
-      data: { role, ref: getRef() || null, first_name: first, last_name: last, nickname: nick, city: $('suCity').value, business: role === 'pardavejas' ? $('suBiz').value.trim() : null } } });
+      data: { role, ref: getRef() || null, first_name: first || null, last_name: last || null, nickname: nick || null, city: $('suCity').value, business: seller ? $('suBiz').value.trim() : null, address: seller ? $('suAddr').value.trim() : null } } });
     if (error) return say(msg, translate(error));
     if (data.session) say(msg, 'Paskyra sukurta!', true);
-    else { say(msg, 'Beveik baigta! Patikrink el. paštą (ir Spam / Reklamos skiltis) ir paspausk patvirtinimo nuorodą.', true); $('signupForm').reset(); $('bizField').classList.add('hidden'); }
+    else { say(msg, 'Beveik baigta! Patikrink el. paštą (ir Spam / Reklamos skiltis) ir paspausk patvirtinimo nuorodą.', true); $('signupForm').reset(); syncRoleFields(); }
   });
 
   $('loginForm').addEventListener('submit', async (e) => {
@@ -1848,10 +1872,19 @@
     requireComp = st ? st.value : true;
     const okBiz = !!(profile && profile.business && profile.address), okComp = !requireComp || (profile && profile.seller_status === 'patvirtinta');
     $('needProfile').classList.toggle('hidden', okBiz && okComp);
-    $('needProfile').innerHTML = !okBiz ? 'Prieš skelbdamas pasiūlymus, užpildyk <a href="#verslas">verslo duomenis</a>: pavadinimą ir adresą.'
-      : profile.seller_status === 'tikrinama' ? 'Tavo įmonės rekvizitai tikrinami. Pasiūlymus galėsi skelbti, kai juos patvirtinsime (dažniausiai per 1–2 darbo dienas).'
-      : profile.seller_status === 'atmesta' ? 'Rekvizitai atmesti. Patikrink juos <a href="#verslas">verslo duomenyse</a> ir pateik iš naujo.'
-      : 'Prieš skelbdamas pasiūlymus, pateik <a href="#verslas">įmonės rekvizitus</a> patikrinimui.';
+    {
+      const s1 = okBiz, sub = ['tikrinama', 'patvirtinta'].includes(profile && profile.seller_status), s3 = okComp;
+      const done = [s1, s1 && (sub || !requireComp), s3].filter(Boolean).length;
+      const step = (ok, now, n, t) => `<div class="st ${ok ? 'done' : now ? 'now' : ''}"><span class="n">${ok ? '✓' : n}</span><span>${t}</span></div>`;
+      $('needProfile').innerHTML = `<div class="steps3"><b style="font-size:18px">Liko ${3 - done} žingsn${3 - done === 1 ? 'is' : 'iai'} iki pirmo pasiūlymo</b>
+        <div class="bar" aria-hidden="true"><i style="width:${Math.round(done / 3 * 100)}%"></i></div>
+        <span class="muted" style="font-size:14px">Kad pirkėjai jumis pasitikėtų – užtruks ~2 min.</span>
+        ${step(s1, !s1, 1, s1 ? 'Įmonės pavadinimas ir adresas' : '<a href="#verslas">Įmonės pavadinimas ir adresas →</a>')}
+        ${step(s1 && (sub || !requireComp), s1 && !sub, 2, profile.seller_status === 'atmesta' ? '<a href="#verslas">Rekvizitai atmesti – pataisyk ir pateik iš naujo →</a>' : (sub ? 'Rekvizitai ir VMVT pateikti' : '<a href="#verslas">Pateik įmonės rekvizitus ir VMVT numerį →</a>'))}
+        ${step(s3, sub && !s3, 3, s3 ? 'Patvirtinta' : profile.seller_status === 'tikrinama' ? 'Tikriname duomenis (dažniausiai per 1–2 darbo dienas) ⏳' : 'Patvirtinimas')}</div>`;
+    }
+    renderSellerStats();
+    if (profile && profile.address && profile.lat == null) geocodeProfile();
     $('offerForm').querySelector('button[type="submit"]').disabled = !(okBiz && okComp);
     const noFood = requireComp && profile && profile.sells_food === false;
     ['patiekalai', 'kepiniai', 'bakaleja', 'saldumynai', 'gerimai'].forEach(v => { $('oCat').querySelector(`option[value="${v}"]`).disabled = noFood; });
@@ -2524,6 +2557,60 @@
       <button class="btn" type="button" data-close>Supratau</button></div>`;
     document.body.appendChild(m);
     m.onclick = (e) => { if (e.target === m || e.target.closest('[data-close]')) m.remove(); };
+  }
+
+  // ---------- Įmonės statistika, priminimai, greitas paskelbimas ----------
+  async function renderSellerStats() {
+    const box = $('sellerStats'); if (!box) return;
+    const { data: d } = await db.rpc('seller_stats');
+    if (!d) { box.innerHTML = ''; return; }
+    const t = d.this || {}, l = d.last || {};
+    const rev = Number(t.revenue || 0), lrev = Number(l.revenue || 0);
+    const pct = lrev > 0 ? Math.round((rev - lrev) / lrev * 100) : null;
+    const month = new Date().toLocaleDateString('lt-LT', { month: 'long' });
+    box.innerHTML = `<div class="big">💰 ${rev > 0 ? `Šį mėnesį uždirbote ${eur(rev)}` : 'Šį mėnesį pardavimų dar nėra'}</div>
+      <span class="muted" style="font-size:14px;margin-top:-6px">${rev > 0 ? 'iš to, ką kitaip būtumėte išmetę' : 'Paskelbkite pasiūlymą – pirmieji pirkėjai dažnai atsiranda tą pačią dieną.'}</span>
+      <div class="row"><span>🛍️ <b>${t.bags || 0}</b> parduota maišelių</span><span>🌍 <b>~${t.bags || 0} kg</b> išgelbėto maisto</span><span>👥 <b>${t.new_customers || 0}</b> nauji klientai</span>${d.reviews ? `<span>⭐ <b>${Number(d.rating).toFixed(1).replace('.', ',')}</b> (${d.reviews})</span>` : ''}</div>
+      ${pct != null ? `<span style="font-size:14px;font-weight:700;color:${pct >= 0 ? 'var(--green-d)' : '#B42318'}">${pct >= 0 ? '+' : ''}${pct} % lyginant su praeitu mėnesiu</span>` : ''}
+      <details style="margin-top:4px"><summary class="linkbtn" style="cursor:pointer">⏰ Kasdienis priminimas: ${profile.remind_on === false ? 'išjungtas' : 'kasdien ' + String(profile.remind_time || '16:00').slice(0, 5)}</summary>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+          <span class="muted" style="font-size:14px">Dienomis, kai dar nieko nepaskelbėte, atsiųsime laišką su mygtukais „3 / 5 / 10 maišelių“ – paspaudus pasiūlymas paskelbiamas iškart, toks pat kaip paskutinis.</span>
+          <label class="consent" style="font-size:15px;color:var(--text)"><input type="checkbox" id="remOn" ${profile.remind_on === false ? '' : 'checked'}> Siųsti priminimą</label>
+          <div class="field" style="max-width:180px"><label for="remTime">Laikas</label><select id="remTime">${['10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'].map(h => `<option ${String(profile.remind_time || '16:00').slice(0, 5) === h ? 'selected' : ''}>${h}</option>`).join('')}</select></div>
+          <button class="btn small" type="button" id="remSave" style="align-self:flex-start">Išsaugoti</button></div></details>`;
+    $('remSave').onclick = async () => {
+      const upd = { remind_on: $('remOn').checked, remind_time: $('remTime').value };
+      const { error } = await db.from('profiles').update(upd).eq('id', user.id);
+      if (error) return toast('Nepavyko išsaugoti.', 3000);
+      Object.assign(profile, upd); toast('Priminimas išsaugotas', 2500); renderSellerStats();
+    };
+  }
+  async function geocodeProfile() {
+    try {
+      const q = `${profile.address}, ${profile.city || ''}, Lietuva`;
+      const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=lt&limit=1&q=' + encodeURIComponent(q));
+      const j = await r.json();
+      if (j && j[0]) {
+        const upd = { lat: Number(j[0].lat), lng: Number(j[0].lon) };
+        const { error } = await db.from('profiles').update(upd).eq('id', user.id);
+        if (!error) Object.assign(profile, upd);
+      }
+    } catch (e) {}
+  }
+  async function quickPost(q) {
+    const box = $('quickBox'), p = new URLSearchParams(q || '');
+    box.innerHTML = '<div class="msg ok" style="display:block">Skelbiama…</div>';
+    const { data: d, error } = await db.rpc('quick_post', { p_token: p.get('t') || '', p_qty: Number(p.get('q') || 0) });
+    const r = error ? { status: 'err' } : d;
+    const msgs = {
+      ok: `<div style="font-size:48px">✅</div><h2 style="margin:0">Paskelbta!</h2><p class="muted" style="margin:0"><b>${esc(r.title || '')}</b> – ${r.qty} maiš., atsiėmimas šiandien ${esc(r.window || '')}. Pirkėjai jau gali rezervuoti.</p><a class="btn" href="#pasiulymas?id=${r.offer_id}">Žiūrėti pasiūlymą</a>`,
+      skip: '<div style="font-size:48px">👍</div><h2 style="margin:0">Gerai, šiandien nieko</h2><p class="muted" style="margin:0">Rytoj vėl priminsime.</p>',
+      used: `<div style="font-size:48px">✅</div><h2 style="margin:0">Jau atlikta</h2><p class="muted" style="margin:0">Šiandienos priminimas jau panaudotas.${r.result && r.result !== 'nieko' ? ` <a href="#pasiulymas?id=${esc(r.result)}">Žiūrėti pasiūlymą</a>` : ''}</p>`,
+      old: '<div style="font-size:48px">⏰</div><h2 style="margin:0">Nuoroda nebegalioja</h2><p class="muted" style="margin:0">Ši nuoroda galiojo tik priminimo dieną. Pasiūlymą gali paskelbti puslapyje „Įkelti pasiūlymą“.</p>',
+      late: '<div style="font-size:48px">⏰</div><h2 style="margin:0">Atsiėmimo laikas jau praėjo</h2><p class="muted" style="margin:0">Pasiūlymą su kitu laiku gali paskelbti puslapyje „Įkelti pasiūlymą“.</p>',
+      blocked: '<div style="font-size:48px">⚠️</div><h2 style="margin:0">Paskelbti negalima</h2><p class="muted" style="margin:0">Patikrink įmonės duomenis Dropis paskyroje.</p>',
+    };
+    box.innerHTML = `<div class="panel" style="max-width:520px;margin:20px auto;text-align:center;align-items:center;display:flex;flex-direction:column;gap:12px">${msgs[r.status] || '<h2 style="margin:0">Nepavyko</h2><p class="muted" style="margin:0">Nuoroda neteisinga. Pasiūlymą gali paskelbti puslapyje „Įkelti pasiūlymą“.</p>'}<a href="#pardavimas" class="linkbtn">Atidaryti Dropis</a></div>`;
   }
   function toast(text, ms) {
     const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = text;
