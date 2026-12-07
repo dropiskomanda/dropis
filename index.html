@@ -800,7 +800,7 @@
       <details><summary>Ar gausiu tai, kas nuotraukoje?</summary><p>Nebūtinai. Jei įmonė neįkėlė savo nuotraukų, rodoma <b>iliustracinė nuotrauka</b>, parodanti, kokio tipo produktų gali būti. Maišelio turinys priklauso nuo to, kas tą dieną liko neparduota, todėl kasdien skiriasi – tai staigmena iki atsiėmimo.</p></details>
       <details><summary>Maišelis man nepatiko. Ką daryti?</summary><p>Turinys priklauso nuo to, kas konkrečioje vietoje tą dieną liko neparduota, todėl kartais jis gali būti kitoks, nei tikėjaisi. Palik įmonei atsiliepimą – tai padeda jai ir kitiems pirkėjams. Jei produktas buvo sugadintas ar netinkamas vartoti, žiūrėk klausimą „Gavau sugadintą produktą“ žemiau.</p></details>
       <details><summary>Turiu alergiją. Ką daryti?</summary><p>Kadangi maišelio turinys iš anksto nežinomas, prieš atsiimdamas <b>paklausk įmonės darbuotojo apie alergenus</b>. Įmonė privalo suteikti informaciją apie alergenus. Jei produkte gali būti tau netinkamų medžiagų, jo nevartok.</p></details>
-      <details><summary>Kaip sumokėti?</summary><p>Jei prie pasiūlymo parašyta „Rezervuoti ir apmokėti“, sumoki kortele rezervuodamas (mokėjimus saugiai tvarko Stripe). Pinigai laikomi, kol atsiimi užsakymą, ir tik tada pervedami įmonei. Jei atšauki rezervaciją iki atsiėmimo pradžios, pinigai grąžinami automatiškai (į sąskaitą jie paprastai grįžta per 5–10 darbo dienų). Kitų pasiūlymų mokama vietoje, atsiimant, tiesiogiai įmonei.</p></details>
+      <details><summary>Kaip sumokėti?</summary><p>Sumoki kortele programėlėje, kai rezervuoji (mokėjimus saugiai tvarko Stripe). Pinigai laikomi, kol atsiimi užsakymą, ir tik tada pervedami įmonei. Jei atšauki rezervaciją iki atsiėmimo pradžios, pinigai grąžinami automatiškai (į sąskaitą jie paprastai grįžta per 5–10 darbo dienų).</p></details>
       <details><summary>Ką daryti, jei neatsiimsiu apmokėto užsakymo?</summary><p>Įmonė maišelį jau paruošė, todėl pinigai pervedami jai ir negrąžinami. Jei negali ateiti, atšauk rezervaciją iki atsiėmimo pradžios – tada pinigai grąžinami.</p></details>
       <details><summary>Ar galiu atšaukti rezervaciją?</summary><p>Taip, rezervaciją gali atšaukti skiltyje „Mano rezervacijos“, bet tik iki atsiėmimo laiko pradžios. Vienu metu gali turėti ne daugiau kaip 3 aktyvias rezervacijas. Jei užsakymo neatsiimi ir laiku neatšauki, jis pažymimas „Neatsiimta“; po 3 neatsiimtų užsakymų per 60 dienų 7 dienas negalėsi rezervuoti.</p></details>
       <details><summary>Ar galiu grąžinti produktą?</summary><p>Teisė per 14 dienų atsisakyti internetu sudarytos sutarties netaikoma greitai gendančioms prekėms, pvz., maistui. Tačiau jei produktas buvo sugedęs ar netinkamas vartoti, tavo, kaip vartotojo, teisės išlieka: kreipkis į įmonę ir reikalauk pakeisti produktą arba grąžinti pinigus.</p></details>
@@ -1283,6 +1283,7 @@
     if (has) btn = `<a class="btn ghost" href="#rezervacijos">Jau rezervuota ✓</a>`;
     else if (sold) btn = (user && profile && profile.role === 'pardavejas') ? `<button class="btn" disabled>Visi rezervuoti</button>` : `<a class="btn ghost" href="#pasiulymas?id=${o.id}">🔔 Pranešk, kai atsiras</a>`;
     else if (user && profile && profile.role === 'pardavejas') btn = `<button class="btn" disabled>Rezervuoja tik pirkėjai</button>`;
+    else if (payInfo.on && !cardPay(o)) btn = `<button class="btn" disabled>Laikinai nepriimami užsakymai</button>`;
     else btn = `<button class="btn" data-reserve="${o.id}">${cardPay(o) ? 'Rezervuoti ir apmokėti' : 'Rezervuoti'}</button>`;
     const ph = (o.photos && o.photos.length) ? o.photos : [coverUrl(o.cover)];
     const tags = [
@@ -1514,7 +1515,8 @@
     else if (user && profile && profile.role === 'pardavejas') action = '<button class="btn" disabled>Rezervuoja tik pirkėjai</button>';
     else action = cardPay(o)
       ? `<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti ir apmokėti ${eur(o.price)}</button><span class="muted" style="font-size:13px">💳 Saugus mokėjimas kortele per Stripe. Atšaukus iki atsiėmimo pradžios, pinigai grąžinami automatiškai.</span>`
-      : '<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti</button><span class="muted" style="font-size:13px">Mokama vietoje, atsiimant.</span>';
+      : payInfo.on ? '<button class="btn" disabled style="min-height:56px;font-size:18px">Laikinai nepriimami užsakymai</button>'
+      : '<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti</button>';
     box.innerHTML = `<div class="detail">
       <div>
         <div class="cover"><img src="${esc(ph[0])}" alt="${esc(o.title)}" id="dCover"></div>
@@ -2159,21 +2161,25 @@
     const { data: st } = await db.from('app_settings').select('value').eq('key', 'reikalauti_rekvizitu').maybeSingle();
     requireComp = st ? st.value : true;
     const okBiz = !!(profile && profile.business && profile.address), okComp = !requireComp || (profile && profile.seller_status === 'patvirtinta');
-    $('needProfile').classList.toggle('hidden', okBiz && okComp);
+    await loadPayInfo();
+    const okPay = !payInfo.on || (payInfo.card_sellers || []).includes(user.id);
+    $('needProfile').classList.toggle('hidden', okBiz && okComp && okPay);
     {
       const s1 = okBiz, sub = ['tikrinama', 'patvirtinta'].includes(profile && profile.seller_status), s3 = okComp;
-      const done = [s1, s1 && (sub || !requireComp), s3].filter(Boolean).length;
+      const total = payInfo.on ? 4 : 3;
+      const done = [s1, s1 && (sub || !requireComp), s3, payInfo.on && okPay].filter(Boolean).length;
       const step = (ok, now, n, t) => `<div class="st ${ok ? 'done' : now ? 'now' : ''}"><span class="n">${ok ? '✓' : n}</span><span>${t}</span></div>`;
-      $('needProfile').innerHTML = `<div class="steps3"><b style="font-size:18px">Liko ${3 - done} žingsn${3 - done === 1 ? 'is' : 'iai'} iki pirmo pasiūlymo</b>
-        <div class="bar" aria-hidden="true"><i style="width:${Math.round(done / 3 * 100)}%"></i></div>
+      $('needProfile').innerHTML = `<div class="steps3"><b style="font-size:18px">Liko ${total - done} žingsn${total - done === 1 ? 'is' : 'iai'} iki pirmo pasiūlymo</b>
+        <div class="bar" aria-hidden="true"><i style="width:${Math.round(done / total * 100)}%"></i></div>
         <span class="muted" style="font-size:14px">Kad pirkėjai jumis pasitikėtų – užtruks ~2 min.</span>
         ${step(s1, !s1, 1, s1 ? 'Įmonės pavadinimas ir adresas' : '<a href="#verslas">Įmonės pavadinimas ir adresas →</a>')}
         ${step(s1 && (sub || !requireComp), s1 && !sub, 2, profile.seller_status === 'atmesta' ? '<a href="#verslas">Rekvizitai atmesti – pataisyk ir pateik iš naujo →</a>' : (sub ? 'Rekvizitai ir VMVT pateikti' : '<a href="#verslas">Pateik įmonės rekvizitus ir VMVT numerį →</a>'))}
-        ${step(s3, sub && !s3, 3, s3 ? 'Patvirtinta' : profile.seller_status === 'tikrinama' ? 'Tikriname duomenis (dažniausiai per 1–2 darbo dienas) ⏳' : 'Patvirtinimas')}</div>`;
+        ${step(s3, sub && !s3, 3, s3 ? 'Patvirtinta' : profile.seller_status === 'tikrinama' ? 'Tikriname duomenis (dažniausiai per 1–2 darbo dienas) ⏳' : 'Patvirtinimas')}
+        ${payInfo.on ? step(okPay, s3 && !okPay, 4, okPay ? 'Išmokos prijungtos' : '<a href="#verslas">Prijunk banko sąskaitą išmokoms gauti →</a>') : ''}</div>`;
     }
     renderSellerStats();
     if (profile && profile.address && profile.lat == null) geocodeProfile();
-    canPost = okBiz && okComp;
+    canPost = okBiz && okComp && okPay;
     { const sb = $('offerForm').querySelector('button[type="submit"]'); sb.disabled = false; sb.textContent = canPost ? 'Paskelbti pasiūlymą' : '💾 Išsaugoti juodraštį'; }
     loadDrafts();
     const noFood = requireComp && profile && profile.sells_food === false;
