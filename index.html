@@ -1555,7 +1555,7 @@
         <div class="card" style="display:flex;flex-direction:column;gap:8px">
           <div class="kv"><span>Atsiėmimas</span><span style="font-weight:700">${esc(when(o.pickup_start, o.pickup_end))}</span></div>
           ${o.address ? `<div class="kv"><span>Adresas</span><span>${esc(fullAddr(o))}</span></div>` : ''}
-          <div class="muted" style="font-size:13px">Pardavėjas ir atsakingas už produktą: <b>${esc(o.seller_legal_name || o.business_name)}</b>${o.seller_company_code ? ', įm. k. ' + esc(o.seller_company_code) : ''}. Dropis yra tik tarpininkas. <a href="#taisykles">Plačiau</a></div>
+          <div class="muted" style="font-size:13px">Pardavėjas ir atsakingas už produktą: <b>${esc(o.seller_legal_name || (o.location_id ? o.business_name.replace(/ – [^–]*$/, '') : o.business_name))}</b>${o.seller_company_code ? ', įm. k. ' + esc(o.seller_company_code) : ''}. Dropis yra tik tarpininkas. <a href="#taisykles">Plačiau</a></div>
           ${o.lat != null ? '<div id="offerMap" aria-label="Atsiėmimo vieta žemėlapyje"></div>' : ''}
         </div>
       </div></div>
