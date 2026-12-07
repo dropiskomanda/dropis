@@ -1232,8 +1232,8 @@
     popTop = new Set((pop || []).filter(x => x.score >= 5).slice(0, 3).map(x => x.offer_id));
     db.rpc('saved_today').then(({ data: n }) => {
       const b = $('savedBar'); if (!b) return;
-      const w = (k) => k % 10 === 1 && k % 100 !== 11 ? 'maišelis' : (k % 10 >= 2 && k % 10 <= 9 && (k % 100 < 11 || k % 100 > 19)) ? 'maišeliai' : 'maišelių';
-      b.innerHTML = n >= 5 ? `🌍 <span>Šiandien per Dropis išgelbėta <b>${n}</b> ${w(n)} maisto</span>` : '';
+      const w = (k) => k % 10 === 1 && k % 100 !== 11 ? 'maišelį' : (k % 10 >= 2 && k % 10 <= 9 && (k % 100 < 11 || k % 100 > 19)) ? 'maišelius' : 'maišelių';
+      b.innerHTML = n >= 5 ? `🌍 <span>Šiandien Dropis pirkėjai jau išgelbėjo <b>${n}</b> ${w(n)} maisto</span>` : '';
     }, () => {});
     if (error) { say(msg, 'Nepavyko užkrauti pasiūlymų.'); return; }
     heroes = new Set((hz || []).map(h => h.seller_id));
