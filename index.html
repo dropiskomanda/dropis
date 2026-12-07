@@ -800,9 +800,9 @@
       <details><summary>Ar gausiu tai, kas nuotraukoje?</summary><p>Nebūtinai. Jei įmonė neįkėlė savo nuotraukų, rodoma <b>iliustracinė nuotrauka</b>, parodanti, kokio tipo produktų gali būti. Maišelio turinys priklauso nuo to, kas tą dieną liko neparduota, todėl kasdien skiriasi – tai staigmena iki atsiėmimo.</p></details>
       <details><summary>Maišelis man nepatiko. Ką daryti?</summary><p>Turinys priklauso nuo to, kas konkrečioje vietoje tą dieną liko neparduota, todėl kartais jis gali būti kitoks, nei tikėjaisi. Palik įmonei atsiliepimą – tai padeda jai ir kitiems pirkėjams. Jei produktas buvo sugadintas ar netinkamas vartoti, žiūrėk klausimą „Gavau sugadintą produktą“ žemiau.</p></details>
       <details><summary>Turiu alergiją. Ką daryti?</summary><p>Kadangi maišelio turinys iš anksto nežinomas, prieš atsiimdamas <b>paklausk įmonės darbuotojo apie alergenus</b>. Įmonė privalo suteikti informaciją apie alergenus. Jei produkte gali būti tau netinkamų medžiagų, jo nevartok.</p></details>
-      <details><summary>Kaip sumokėti?</summary><p>Sumoki kortele programėlėje, kai rezervuoji (mokėjimus saugiai tvarko Stripe). Pinigai laikomi, kol atsiimi užsakymą, ir tik tada pervedami įmonei. Jei atšauki rezervaciją iki atsiėmimo pradžios, pinigai grąžinami automatiškai (į sąskaitą jie paprastai grįžta per 5–10 darbo dienų).</p></details>
-      <details><summary>Ką daryti, jei neatsiimsiu apmokėto užsakymo?</summary><p>Įmonė maišelį jau paruošė, todėl pinigai pervedami jai ir negrąžinami. Jei negali ateiti, atšauk rezervaciją iki atsiėmimo pradžios – tada pinigai grąžinami.</p></details>
-      <details><summary>Ar galiu atšaukti rezervaciją?</summary><p>Taip, rezervaciją gali atšaukti skiltyje „Mano rezervacijos“, bet tik iki atsiėmimo laiko pradžios. Vienu metu gali turėti ne daugiau kaip 3 aktyvias rezervacijas. Jei užsakymo neatsiimi ir laiku neatšauki, jis pažymimas „Neatsiimta“; po 3 neatsiimtų užsakymų per 60 dienų 7 dienas negalėsi rezervuoti.</p></details>
+      <details><summary>Kaip sumokėti?</summary><p>Sumoki kortele programėlėje, kai rezervuoji (mokėjimus saugiai tvarko Stripe). Pinigai laikomi, kol atsiimi užsakymą, ir tik tada pervedami įmonei. Jei atšauki rezervaciją ne vėliau kaip 2 val. iki atsiėmimo pradžios, pinigai grąžinami automatiškai (į sąskaitą jie paprastai grįžta per 5–10 darbo dienų).</p></details>
+      <details><summary>Ką daryti, jei neatsiimsiu apmokėto užsakymo?</summary><p>Įmonė maišelį jau paruošė, todėl pinigai pervedami jai ir negrąžinami. Jei negali ateiti, atšauk rezervaciją ne vėliau kaip 2 val. iki atsiėmimo pradžios – tada pinigai grąžinami.</p></details>
+      <details><summary>Ar galiu atšaukti rezervaciją?</summary><p>Taip, rezervaciją gali atšaukti skiltyje „Mano rezervacijos“, bet ne vėliau kaip 2 val. iki atsiėmimo pradžios (kaip ir Too Good To Go). Jei rezervuoji vėliau, atšaukti nebegalėsi – apie tai įspėsime prieš rezervaciją. Vienu metu gali turėti ne daugiau kaip 3 aktyvias rezervacijas. Jei užsakymo neatsiimi ir laiku neatšauki, jis pažymimas „Neatsiimta“; po 3 neatsiimtų užsakymų per 60 dienų 7 dienas negalėsi rezervuoti.</p></details>
       <details><summary>Ar galiu grąžinti produktą?</summary><p>Teisė per 14 dienų atsisakyti internetu sudarytos sutarties netaikoma greitai gendančioms prekėms, pvz., maistui. Tačiau jei produktas buvo sugedęs ar netinkamas vartoti, tavo, kaip vartotojo, teisės išlieka: kreipkis į įmonę ir reikalauk pakeisti produktą arba grąžinti pinigus.</p></details>
       <details><summary>Gavau sugadintą produktą. Kur kreiptis?</summary><p>1) Pirmiausia kreipkis į įmonę: geriausia iškart vietoje arba kuo greičiau, su nuotrauka ir užsakymo kodu. 2) Parašyk ir mums <a href="mailto:info@dropis.lt">info@dropis.lt</a>: pasirūpinsime, kad įmonė sureaguotų, o pasikartojus skundams galime ją blokuoti. 3) Jei įmonė problemos neišsprendžia, gali kreiptis į Valstybinę vartotojų teisių apsaugos tarnybą (vvtat.lt), o dėl maisto saugos – į Valstybinę maisto ir veterinarijos tarnybą (vmvt.lt).</p></details>
       <details><summary>Kas yra „Atsiimti“ perbraukimas?</summary><p>Tai patvirtinimas, kad gavai užsakymą. Perbrauk tik būdamas įmonėje, darbuotojo akivaizdoje, kai jau turi maišelį rankose.</p></details>
@@ -1514,9 +1514,9 @@
     else if (sold) action = '<button class="btn" disabled>Visi rezervuoti</button>';
     else if (user && profile && profile.role === 'pardavejas') action = '<button class="btn" disabled>Rezervuoja tik pirkėjai</button>';
     else action = cardPay(o)
-      ? `<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti ir apmokėti ${eur(o.price)}</button><span class="muted" style="font-size:13px">💳 Saugus mokėjimas kortele per Stripe. Atšaukus iki atsiėmimo pradžios, pinigai grąžinami automatiškai.</span>`
+      ? `<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti ir apmokėti ${eur(o.price)}</button><span class="muted" style="font-size:13px">💳 Saugus mokėjimas kortele per Stripe. ${lateCancel(o) ? '<b style="color:var(--err)">⏰ Iki atsiėmimo liko mažiau nei 2 val. – rezervavus atšaukti nebegalėsi.</b>' : 'Atšaukus ne vėliau kaip 2 val. iki atsiėmimo, pinigai grąžinami automatiškai.'}</span>`
       : payInfo.on ? '<button class="btn" disabled style="min-height:56px;font-size:18px">Laikinai nepriimami užsakymai</button>'
-      : '<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti</button>';
+      : '<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti</button>' + (lateCancel(o) ? '<span class="muted" style="font-size:13px"><b style="color:var(--err)">⏰ Iki atsiėmimo liko mažiau nei 2 val. – rezervavus atšaukti nebegalėsi.</b></span>' : '');
     box.innerHTML = `<div class="detail">
       <div>
         <div class="cover"><img src="${esc(ph[0])}" alt="${esc(o.title)}" id="dCover"></div>
@@ -1570,6 +1570,7 @@
   let payInfo = { on: false, card_sellers: [] };
   const OFFERS = {};
   async function loadPayInfo() { try { const { data } = await db.rpc('payment_info'); if (data) payInfo = data; } catch (e) {} }
+  function lateCancel(o) { return !!(o && o.pickup_start && Date.now() >= new Date(o.pickup_start).getTime() - 7200000); }
   const cardPay = (o) => !!(o && payInfo.on && (payInfo.card_sellers || []).includes(o.seller_id));
   async function payFn(body) {
     const { data, error } = await db.functions.invoke('payments', { body });
@@ -1582,8 +1583,16 @@
   }
   async function reserve(id, btn, msgEl) {
     if (!user) { location.hash = '#registracija?nauja'; return; }
-    btn.disabled = true;
     const o = OFFERS[id];
+    if (lateCancel(o) && !btn.dataset.sure) {
+      btn.dataset.sure = '1'; btn.dataset.old = btn.textContent;
+      btn.textContent = '⏰ Atšaukti nebegalėsi – spausk dar kartą';
+      say(msgEl || $('rm-' + id), 'Iki atsiėmimo liko mažiau nei 2 val., todėl rezervavus atšaukti nebegalėsi.');
+      setTimeout(() => { if (btn.dataset.sure) { delete btn.dataset.sure; btn.textContent = btn.dataset.old; } }, 8000);
+      return;
+    }
+    delete btn.dataset.sure;
+    btn.disabled = true;
     if (cardPay(o)) {
       const old = btn.textContent; btn.textContent = 'Jungiamasi prie mokėjimo…';
       try { const d = await payFn({ action: 'start', offer_id: id }); location.href = d.url; }
@@ -1853,7 +1862,7 @@
           <div class="row-btns">${r.checkout_url ? `<a class="btn small" href="${esc(r.checkout_url)}">Apmokėti ${eur(r.amount)}</a>` : ''}<button class="btn ghost small" data-unpend="${r.id}">Atšaukti</button></div>` : ''}
         ${active ? `<div class="swipe" data-swipe="${r.id}" data-what="${esc(o.title)} · ${esc(o.business_name)}"><span>Perbrauk, kad atsiimtum →</span><div class="knob" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#04210F" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg></div></div>
           <p class="muted" style="margin:0;font-size:13px">Perbrauk tik būdamas vietoje, darbuotojo akivaizdoje.</p>
-          <div class="row-btns"><button class="btn ghost small" data-share-res="${r.id}">📤 Pasidalink su draugu</button><button class="btn danger small" data-cancel="${r.id}">Atšaukti rezervaciją</button></div>` : ''}
+          <div class="row-btns"><button class="btn ghost small" data-share-res="${r.id}">📤 Pasidalink su draugu</button>${lateCancel(o) ? '' : `<button class="btn danger small" data-cancel="${r.id}">Atšaukti rezervaciją</button>`}</div>${lateCancel(o) ? '<span class="muted" style="font-size:13px">Atšaukti nebegalima – iki atsiėmimo liko mažiau nei 2 val.</span>' : `<span class="muted" style="font-size:13px">Atšaukti galima iki ${new Date(new Date(o.pickup_start).getTime() - 7200000).toLocaleTimeString('lt-LT', { hour: '2-digit', minute: '2-digit' })}</span>`}` : ''}
         ${r.status === 'atsiimta' && r.picked_up_at ? `<div class="muted">Atsiimta ${new Date(r.picked_up_at).toLocaleString('lt-LT')}</div>` : ''}
         ${r.status === 'atsiimta' ? `<div><b style="font-size:14px">${rated[r.id] ? 'Tavo įvertinimas' : 'Įvertink įmonę'}</b><div class="rate" data-rate="${r.id}">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" class="${(rated[r.id] || 0) >= n ? 'on' : ''}" aria-label="${n} žvaigždutės">★</button>`).join('')}</div></div>` : ''}
         ${r.status === 'atsiimta' ? `<details class="revbox"${myRev[r.id] && (myRev[r.id].photos || []).length ? '' : ''}><summary class="linkbtn" style="cursor:pointer">${myRev[r.id] && (myRev[r.id].photos || []).length ? '📸 Tavo nuotraukos (' + myRev[r.id].photos.length + ')' : '📸 Parodyk, ką gavai'}</summary>
