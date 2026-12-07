@@ -239,6 +239,19 @@
   .iosstep .num { flex:0 0 30px; height:30px; border-radius:50%; background:var(--green); color:#04210F; font-weight:800; display:flex; align-items:center; justify-content:center; }
   .iosstep .ico { flex:0 0 46px; height:46px; border-radius:12px; background:#F1F3F2; display:flex; align-items:center; justify-content:center; }
   .flabel { font-weight:600; }
+  .impact { background:linear-gradient(135deg,#22C55E,#16A34A); color:#04210F; border:none; }
+  .impact .nums { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+  .impact .nums div { background:rgba(255,255,255,.85); border-radius:14px; padding:12px; text-align:center; }
+  .impact .nums b { display:block; font-size:clamp(20px,5vw,28px); font-weight:800; }
+  .impact .nums span { font-size:13px; }
+  .showgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; }
+  .showcard { background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
+  .showcard img { width:100%; aspect-ratio:4/3; object-fit:cover; display:block; }
+  .showcard .b { padding:12px; display:flex; flex-direction:column; gap:4px; font-size:14px; }
+  .revthumbs { display:flex; gap:8px; } .revthumbs img { width:72px; height:72px; object-fit:cover; border-radius:10px; }
+  .sharepop { position:fixed; inset:0; z-index:70; background:rgba(4,33,15,.5); display:flex; align-items:flex-end; justify-content:center; }
+  .sharepop .sheet { background:#fff; width:min(100%,460px); border-radius:22px 22px 0 0; padding:20px; display:flex; flex-direction:column; gap:10px; }
+  @media (min-width:700px) { .sharepop { align-items:center; } .sharepop .sheet { border-radius:22px; } }
   .frow { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:14px 0 12px; }
   .frow .viewtog { margin:0; }
   .fbtn { display:inline-flex; align-items:center; gap:8px; background:#fff; min-height:44px; padding:0 16px; }
@@ -718,6 +731,7 @@
     </form>
 
     <div id="pBuyerExtras">
+      <div class="optbox impact hidden" style="margin-bottom:20px" id="pImpact"></div>
       <div class="optbox" style="margin-bottom:20px" id="pPush"></div>
       <div class="optbox refbox" style="margin-bottom:20px" id="pRef"></div>
       <div class="optbox" style="margin-bottom:20px">
@@ -984,7 +998,7 @@
     if (v === 'pardavimas') loadSellerOffers();
     if (v === 'uzsakymai') loadSellerRes();
     if (v === 'verslas') { fillBiz(); fillComp(); renderPayPanel(new URLSearchParams(q || '').get('stripe')); }
-    if (v === 'profilis') { loadProfilePage(); renderPushPanel(); }
+    if (v === 'profilis') { loadProfilePage(); renderPushPanel(); renderImpact(); }
     if (v === 'admin') loadAdmin();
   }
   window.addEventListener('hashchange', () => {
@@ -1506,6 +1520,7 @@
         ${o.quantity_left > 0 && o.quantity_left <= 2 ? `<div class="badge last" style="align-self:flex-start;font-size:14px">Liko tik ${o.quantity_left}!</div>` : ''}
         <div class="watchers hidden" id="dWatch" aria-live="polite"><i aria-hidden="true"></i><span></span></div>
         ${action}
+        ${own ? '' : '<button type="button" class="btn ghost small" id="dShare" style="align-self:flex-start">📤 Pasidalink su draugu</button>'}
         <div class="msg" id="rm-${o.id}"></div>
         ${o.description ? `<div><h3 style="font-size:17px">Kas gali būti viduje?</h3><p class="muted" style="margin:6px 0 0;white-space:pre-line">${esc(o.description)}</p></div>` : '<p class="muted" style="margin:0">Staigmena: tikslus turinys priklauso nuo to, kas liko dienos pabaigoje.</p>'}
         <div class="card" style="display:flex;flex-direction:column;gap:8px">
@@ -1514,7 +1529,10 @@
           <div class="muted" style="font-size:13px">Pardavėjas ir atsakingas už produktą: <b>${esc(o.seller_legal_name || o.business_name)}</b>${o.seller_company_code ? ', įm. k. ' + esc(o.seller_company_code) : ''}. Dropis yra tik tarpininkas. <a href="#taisykles">Plačiau</a></div>
           ${o.lat != null ? '<div id="offerMap" aria-label="Atsiėmimo vieta žemėlapyje"></div>' : ''}
         </div>
-      </div></div>`;
+      </div></div>
+      <section id="showcase" class="hidden" style="margin-top:28px"><h2 style="font-size:22px;margin:0 0 4px">📸 Ką gavo kiti pirkėjai</h2><p class="muted" style="margin:0 0 12px">Tikri pirkėjų atsiliepimai apie šią įmonę</p><div class="showgrid" id="showGrid"></div></section>`;
+    if ($('dShare')) $('dShare').onclick = () => shareLink({ title: o.title, text: `Žiūrėk: ${o.title} – ${o.business_name} už ${eur(o.price)}${o.value ? ' vietoj ' + eur(o.value) : ''} per Dropis 😋`, hash: '#pasiulymas?id=' + o.id });
+    renderShowcase(o.seller_id);
     box.querySelectorAll('.thumbs button').forEach(b => b.onclick = () => {
       $('dCover').src = b.dataset.src; box.querySelectorAll('.thumbs button').forEach(x => x.classList.toggle('on', x === b));
     });
@@ -1778,8 +1796,8 @@
     say(msg, 'Kraunama…', true);
     const { data, error } = await db.from('reservations').select('*, offers(*)').eq('buyer_id', user.id).order('created_at', { ascending: false });
     if (error) return say(msg, 'Nepavyko užkrauti rezervacijų.');
-    const { data: mineR } = await db.from('seller_reviews').select('reservation_id, stars').eq('buyer_id', user.id);
-    const rated = {}; (mineR || []).forEach(x => rated[x.reservation_id] = x.stars);
+    const { data: mineR } = await db.from('seller_reviews').select('reservation_id, stars, text, photos').eq('buyer_id', user.id);
+    const rated = {}, myRev = {}; (mineR || []).forEach(x => { rated[x.reservation_id] = x.stars; myRev[x.reservation_id] = x; });
     say(msg, '');
     if (!data.length) { list.innerHTML = '<div class="empty">Dar neturi rezervacijų. <a href="#pasiulymai">Žiūrėti pasiūlymus</a></div>'; return; }
     list.innerHTML = data.map(r => {
@@ -1800,11 +1818,46 @@
           <div class="row-btns">${r.checkout_url ? `<a class="btn small" href="${esc(r.checkout_url)}">Apmokėti ${eur(r.amount)}</a>` : ''}<button class="btn ghost small" data-unpend="${r.id}">Atšaukti</button></div>` : ''}
         ${active ? `<div class="swipe" data-swipe="${r.id}" data-what="${esc(o.title)} · ${esc(o.business_name)}"><span>Perbrauk, kad atsiimtum →</span><div class="knob" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#04210F" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg></div></div>
           <p class="muted" style="margin:0;font-size:13px">Perbrauk tik būdamas vietoje, darbuotojo akivaizdoje.</p>
-          <button class="btn danger small" data-cancel="${r.id}" style="align-self:flex-start">Atšaukti rezervaciją</button>` : ''}
+          <div class="row-btns"><button class="btn ghost small" data-share-res="${r.id}">📤 Pasidalink su draugu</button><button class="btn danger small" data-cancel="${r.id}">Atšaukti rezervaciją</button></div>` : ''}
         ${r.status === 'atsiimta' && r.picked_up_at ? `<div class="muted">Atsiimta ${new Date(r.picked_up_at).toLocaleString('lt-LT')}</div>` : ''}
         ${r.status === 'atsiimta' ? `<div><b style="font-size:14px">${rated[r.id] ? 'Tavo įvertinimas' : 'Įvertink įmonę'}</b><div class="rate" data-rate="${r.id}">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" class="${(rated[r.id] || 0) >= n ? 'on' : ''}" aria-label="${n} žvaigždutės">★</button>`).join('')}</div></div>` : ''}
+        ${r.status === 'atsiimta' ? `<details class="revbox"${myRev[r.id] && (myRev[r.id].photos || []).length ? '' : ''}><summary class="linkbtn" style="cursor:pointer">${myRev[r.id] && (myRev[r.id].photos || []).length ? '📸 Tavo nuotraukos (' + myRev[r.id].photos.length + ')' : '📸 Parodyk, ką gavai'}</summary>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+            <span class="muted" style="font-size:14px">Nufotografuok maišelio turinį – tai labiausiai padeda kitiems apsispręsti, o įmonė pamatys, kad tau patiko.</span>
+            ${(myRev[r.id] && myRev[r.id].photos || []).length ? `<div class="revthumbs">${myRev[r.id].photos.map(u => `<img src="${esc(u)}" alt="Tavo nuotrauka">`).join('')}</div>` : ''}
+            <input type="file" accept="image/*" multiple data-rev-files="${r.id}" aria-label="Nuotraukos (iki 3)">
+            <textarea data-rev-text="${r.id}" maxlength="300" rows="2" placeholder="pvz., 5 bandelės ir batonas, viskas šviežia!">${esc((myRev[r.id] && myRev[r.id].text) || '')}</textarea>
+            <button class="btn small" data-rev-save="${r.id}" style="align-self:flex-start">Išsaugoti</button></div></details>` : ''}
         <div class="msg" id="mr-${r.id}"></div></div>`;
     }).join('');
+    list.querySelectorAll('[data-share-res]').forEach(b => b.onclick = () => {
+      const r = data.find(x => x.id === Number(b.dataset.shareRes)), o = r.offers || {};
+      shareLink({ title: o.title, text: `Ką tik rezervavau „${o.title}“ už ${eur(o.price)}${o.value ? ' vietoj ' + eur(o.value) : ''} per Dropis 😋 Pabandyk ir tu!`, hash: '#pasiulymas?id=' + o.id });
+    });
+    list.querySelectorAll('[data-rev-save]').forEach(b => b.onclick = async () => {
+      const id = Number(b.dataset.revSave), m = $('mr-' + id);
+      const stars = rated[id] || Number([...document.querySelectorAll(`[data-rate="${id}"] button.on`)].length) || 0;
+      if (!stars) return say(m, 'Pirmiausia pažymėk žvaigždutes viršuje.');
+      const files = [...(document.querySelector(`[data-rev-files="${id}"]`).files || [])].slice(0, 3);
+      b.disabled = true;
+      try {
+        let photos = null;
+        if (files.length) {
+          photos = [];
+          for (let i = 0; i < files.length; i++) {
+            say(m, `Keliamos nuotraukos (${i + 1}/${files.length})…`, true);
+            const blob = await shrink(files[i]), path = `${user.id}/${id}-${Date.now()}-${i}.jpg`;
+            const { error: ue } = await db.storage.from('review-photos').upload(path, blob, { contentType: 'image/jpeg' });
+            if (ue) throw new Error('Nepavyko įkelti nuotraukos.');
+            photos.push(db.storage.from('review-photos').getPublicUrl(path).data.publicUrl);
+          }
+        }
+        const { error } = await db.rpc('rate_seller', { p_reservation_id: id, p_stars: stars, p_text: document.querySelector(`[data-rev-text="${id}"]`).value, p_photos: photos });
+        if (error) throw error;
+        say(m, '📸 Ačiū! Tavo atsiliepimas padės kitiems pirkėjams.', true);
+        setTimeout(loadMyRes, 1500);
+      } catch (e) { say(m, e.message || translate(e)); b.disabled = false; }
+    });
     list.querySelectorAll('[data-swipe]').forEach(setupSwipe);
     list.querySelectorAll('[data-unpend]').forEach(b => b.onclick = async () => {
       const { error } = await db.rpc('cancel_pending', { p_id: Number(b.dataset.unpend) });
@@ -2795,6 +2848,76 @@
       blocked: '<div style="font-size:48px">⚠️</div><h2 style="margin:0">Paskelbti negalima</h2><p class="muted" style="margin:0">Patikrink įmonės duomenis Dropis paskyroje.</p>',
     };
     box.innerHTML = `<div class="panel" style="max-width:520px;margin:20px auto;text-align:center;align-items:center;display:flex;flex-direction:column;gap:12px">${msgs[r.status] || '<h2 style="margin:0">Nepavyko</h2><p class="muted" style="margin:0">Nuoroda neteisinga. Pasiūlymą gali paskelbti puslapyje „Įkelti pasiūlymą“.</p>'}<a href="#pardavimas" class="linkbtn">Atidaryti Dropis</a></div>`;
+  }
+
+  // ---------- Dalinimasis, poveikis, pirkėjų nuotraukos ----------
+  function shareUrl(hash) {
+    const nick = profile && profile.role === 'pirkejas' && profile.nickname ? '?k=' + encodeURIComponent(profile.nickname) : '';
+    return location.origin + '/' + nick + (hash || '');
+  }
+  async function shareLink({ title, text, hash }) {
+    const url = shareUrl(hash);
+    if (navigator.share) { try { await navigator.share({ title, text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    const m = document.createElement('div'); m.className = 'sharepop'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Pasidalink');
+    const enc = encodeURIComponent;
+    m.innerHTML = `<div class="sheet"><b style="font-size:18px">📤 Pasidalink su draugu</b>
+      <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${enc(text + ' ' + url)}">WhatsApp</a>
+      <a class="btn" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${enc(url)}">Facebook / Messenger</a>
+      <button class="btn ghost" type="button" data-copy>Kopijuoti nuorodą</button>
+      <button class="linkbtn" type="button" data-close>Uždaryti</button></div>`;
+    document.body.appendChild(m);
+    m.onclick = async (e) => {
+      if (e.target === m || e.target.closest('[data-close]')) m.remove();
+      if (e.target.closest('[data-copy]')) { try { await navigator.clipboard.writeText(text + ' ' + url); toast('Nuoroda nukopijuota', 2500); } catch (_) {} m.remove(); }
+    };
+  }
+  const plural = (n, one, few, many) => n % 10 === 1 && n % 100 !== 11 ? one : (n % 10 >= 2 && n % 10 <= 9 && (n % 100 < 11 || n % 100 > 19)) ? few : many;
+  async function renderImpact() {
+    const box = $('pImpact'); if (!box) return;
+    if (!profile || profile.role !== 'pirkejas') { box.classList.add('hidden'); return; }
+    const { data: d } = await db.rpc('my_impact');
+    box.classList.remove('hidden');
+    const bags = d ? Number(d.bags) : 0, saved = d ? Number(d.saved) : 0;
+    if (!bags) { box.innerHTML = '<b style="font-size:20px">💚 Tavo poveikis</b><span>Atsiimk pirmą maišelį – čia matysi, kiek sutaupei ir kiek maisto išgelbėjai.</span>'; return; }
+    box.innerHTML = `<b style="font-size:20px">💚 Tavo poveikis</b>
+      <div class="nums"><div><b>${eur(saved)}</b><span>sutaupei</span></div><div><b>${bags}</b><span>${plural(bags, 'maišelis', 'maišeliai', 'maišelių')} išgelbėta</span></div><div><b>~${bags} kg</b><span>maisto nepateko į šiukšles</span></div></div>
+      <button class="btn" type="button" id="impShare" style="background:#04210F;color:#fff;align-self:flex-start">📸 Pasidalink Instagram istorijoje</button>`;
+    $('impShare').onclick = async () => {
+      const blob = await storyImage(bags, saved);
+      const file = new File([blob], 'dropis-poveikis.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: 'Gelbėju maistą su Dropis 🌍 ' + shareUrl('') }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dropis-poveikis.png'; a.click();
+      toast('Paveikslėlis atsisiųstas – įkelk jį į Instagram istoriją 📸', 4000);
+    };
+  }
+  function storyImage(bags, saved) {
+    const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d');
+    x.fillStyle = '#22C55E'; x.fillRect(0, 0, 1080, 1920);
+    x.fillStyle = '#16A34A'; x.beginPath(); x.arc(980, 260, 260, 0, Math.PI * 2); x.fill(); x.beginPath(); x.arc(80, 1720, 220, 0, Math.PI * 2); x.fill();
+    const F = (w, s) => `${w} ${s}px Inter, system-ui, -apple-system, Segoe UI, Arial, sans-serif`;
+    x.fillStyle = '#04210F'; x.font = F(800, 150); x.textBaseline = 'alphabetic';
+    x.fillText('Dropis', 100, 360); const w = x.measureText('Dropis').width;
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(100 + w + 30, 342, 22, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#04210F'; x.font = F(700, 64); x.fillText('Aš jau išgelbėjau', 100, 720);
+    x.font = F(800, 260); x.fillText(String(bags), 100, 990);
+    x.font = F(800, 84); x.fillText(plural(bags, 'maišelį', 'maišelius', 'maišelių') + ' maisto', 100, 1110);
+    x.fillStyle = '#fff'; x.beginPath(); x.roundRect ? x.roundRect(100, 1220, 880, 230, 40) : x.rect(100, 1220, 880, 230); x.fill();
+    x.fillStyle = '#04210F'; x.font = F(700, 60); x.fillText('ir sutaupiau', 160, 1315);
+    x.font = F(800, 110); x.fillText(eur(saved), 160, 1420);
+    x.font = F(700, 52); x.fillText('Neišparduotas maistas – perpus pigiau', 100, 1640);
+    x.font = F(800, 64); x.fillText(location.host.replace(/^www\./, ''), 100, 1740);
+    return new Promise(res => c.toBlob(res, 'image/png'));
+  }
+  async function renderShowcase(sellerId) {
+    const sec = $('showcase'); if (!sec) return;
+    const { data } = await db.rpc('seller_showcase', { p_seller: sellerId });
+    const rows = data || [];
+    if (!rows.length) return;
+    $('showGrid').innerHTML = rows.map(r => `<div class="showcard">${(r.photos || [])[0] ? `<img src="${esc(r.photos[0])}" alt="Ką gavo pirkėjas" loading="lazy">` : ''}
+      <div class="b"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(r.buyer_nickname || 'Pirkėjas')}</b><span class="stars">${'★'.repeat(r.stars)}</span></div>
+      ${r.text ? `<span>${esc(r.text)}</span>` : ''}
+      <span class="muted" style="font-size:13px">${esc(r.title)} · už ${eur(r.price)}${r.value ? ' (vertė ' + eur(r.value) + ')' : ''}</span></div></div>`).join('');
+    sec.classList.remove('hidden');
   }
   function toast(text, ms) {
     const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = text;
