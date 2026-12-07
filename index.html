@@ -239,6 +239,16 @@
   .iosstep .num { flex:0 0 30px; height:30px; border-radius:50%; background:var(--green); color:#04210F; font-weight:800; display:flex; align-items:center; justify-content:center; }
   .iosstep .ico { flex:0 0 46px; height:46px; border-radius:12px; background:#F1F3F2; display:flex; align-items:center; justify-content:center; }
   .flabel { font-weight:600; }
+  .badge.last { background:#FDE2E1; color:#B42318; animation:lastPulse 1.6s ease-in-out infinite; }
+  @keyframes lastPulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.08); } }
+  .badge.pop { background:#EDE9FE; color:#5B21B6; }
+  .guar { font-size:14px; font-weight:700; color:#15803D; }
+  .watchers { display:flex; align-items:center; gap:8px; font-size:14px; color:#B42318; font-weight:700; }
+  .watchers i { width:8px; height:8px; border-radius:50%; background:#EF4444; box-shadow:0 0 0 0 rgba(239,68,68,.6); animation:livedot 1.6s infinite; }
+  @keyframes livedot { 70% { box-shadow:0 0 0 8px rgba(239,68,68,0); } 100% { box-shadow:0 0 0 0 rgba(239,68,68,0); } }
+  .savedbar { display:flex; align-items:center; gap:10px; background:#ECFDF3; border:1px solid #BBF7D0; color:#065F46; border-radius:14px; padding:10px 14px; font-weight:700; margin:0 0 14px; }
+  .savedbar:empty { display:none; }
+  @media (prefers-reduced-motion:reduce) { .badge.last, .watchers i { animation:none; } }
   .gbtn { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; background:#fff; font-weight:700; }
   .gwrap { display:flex; flex-direction:column; gap:12px; }
   .gwrap.hidden { display:none; }
@@ -419,6 +429,7 @@
     <div style="display:flex;justify-content:flex-end;margin:0 0 10px"><div class="viewtog" role="tablist" aria-label="Rodymo būdas"><button type="button" class="on" id="vList" aria-pressed="true">📋 Sąrašu</button><button type="button" id="vMap" aria-pressed="false">🗺️ Žemėlapyje</button></div></div>
     <div class="chips" id="chips" role="tablist" aria-label="Kategorijos"></div>
     <div class="msg" id="offersMsg" role="status"></div>
+    <div id="savedBar" class="savedbar" role="status"></div>
     <div id="homeRows"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px">
       <h2 id="allTitle" style="font-size:22px;margin:0">Visi pasiūlymai</h2>
@@ -562,9 +573,14 @@
       </details>
       <div class="cols3">
         <div class="field"><label for="oPrice">Kaina pirkėjui, €</label><input id="oPrice" inputmode="decimal" placeholder="pvz., 4,99"></div>
-        <div class="field"><label for="oValue">Tikra vertė, € (nebūtina)</label><input id="oValue" inputmode="decimal" placeholder="pvz., 12,00"></div>
+        <div class="field"><label for="oValue">Vertė ne mažesnė nei, €</label><input id="oValue" inputmode="decimal" placeholder="pvz., 10,00"></div>
         <div class="field"><label for="oQty">Kiek maišelių</label><input id="oQty" type="number" min="1" max="500" value="5"></div>
       </div>
+      <div class="cols2">
+        <div class="field"><label for="oMin">Mažiausiai vnt. maišelyje</label><input id="oMin" type="number" min="1" max="100" inputmode="numeric" placeholder="pvz., 4"></div>
+        <label class="consent" style="font-size:15px;color:var(--text);align-self:end;padding-bottom:12px"><input type="checkbox" id="oFresh"> 🥐 Pagaminta / iškepta šiandien</label>
+      </div>
+      <p class="muted" style="margin:-6px 0 0;font-size:13px">💡 Pirkėjai daug drąsiau perka, kai mato <b>vertę</b> ir <b>mažiausią kiekį</b>, pvz. „Bent 4 vnt. · vertė nuo 10 €“.</p>
       <div class="field"><span>Kada atsiimti?</span>
         <div class="tabs" role="radiogroup" aria-label="Atsiėmimo diena" style="max-width:360px">
           <button type="button" class="on" id="dayToday" role="radio" aria-checked="true">Šiandien</button>
@@ -1174,6 +1190,13 @@
   const isSpecial = (o) => o.featured || discount(o) >= 50;
   let heroes = new Set();
 
+  function guarantee(o) {
+    const g = [];
+    if (o.min_items) g.push(`Bent ${o.min_items} vnt.`);
+    if (o.value) g.push(`vertė nuo ${eur(o.value)}`);
+    return g.length ? g.join(' · ').replace(/^v/, 'V') : '';
+  }
+  let popTop = new Set();
   function offerCard(o, mine) {
     OFFERS[o.id] = o;
     const left = o.quantity_left, sold = left < 1, has = mine.has(o.id);
@@ -1185,14 +1208,17 @@
     const ph = (o.photos && o.photos.length) ? o.photos : [coverUrl(o.cover)];
     const tags = [
       isNow(o) ? '<span class="badge hot">⏰ Atsiimk dabar</span>' : '',
-      discount(o) >= 50 ? `<span class="badge hot">🔥 −${discount(o)} %</span>` : ''
+      discount(o) >= 50 ? `<span class="badge hot">🔥 −${discount(o)} %</span>` : '',
+      popTop.has(o.id) ? '<span class="badge pop">📈 Populiaru</span>' : '',
+      o.baked_today ? '<span class="badge veg">🥐 Šiandienos</span>' : ''
     ].join('');
     return `<div class="offer${sold ? ' sold' : ''}">${heartBtn(o.id)}<a class="olink" href="#pasiulymas?id=${o.id}">
       <div class="cover"><img src="${esc(ph[0])}" alt="${esc(o.title)}" loading="lazy">${heroes.has(o.seller_id) ? '<span class="toprated" title="Įmonė turi 10 ir daugiau teigiamų atsiliepimų">🏆 Geriausiai vertinama</span>' : ''}${ph.length > 1 ? `<span class="phcount">${ph.length} nuotr.</span>` : ''}</div>
       <div class="top"><div><h3>${esc(o.title)}</h3><div class="muted">${esc(o.business_name)}${o.city ? ' · ' + esc(o.city) : ''}</div>${ratingHtml(o.seller_id) ? `<div style="font-size:14px">${ratingHtml(o.seller_id)}</div>` : ''}${o.km != null ? `<div class="dist">${fmtKm(o.km)} nuo tavęs</div>` : ''}</div>
-      <span class="badge ${sold ? 'gray' : ''}">${sold ? 'Neliko' : 'Liko ' + left}</span></div>
+      <span class="badge ${sold ? 'gray' : left <= 2 ? 'last' : ''}">${sold ? 'Neliko' : left <= 2 ? `Liko tik ${left}!` : 'Liko ' + left}</span></div>
       ${tags.trim() ? `<div class="tagrow">${tags}</div>` : ''}
       <div class="kv"><span>Atsiėmimas</span><span>${esc(when(o.pickup_start, o.pickup_end))}</span></div>
+      ${guarantee(o) ? `<div class="guar">✅ ${esc(guarantee(o))}</div>` : ''}
       <div><span class="price">${eur(o.price)}</span>${o.value ? `<span class="old">${eur(o.value)}</span>` : ''} <span class="badge gray">${catName[o.category] || ''}</span></div>
       </a>${btn}<div class="msg" id="rm-${o.id}-${Math.random().toString(36).slice(2, 6)}"></div></div>`;
   }
@@ -1203,6 +1229,12 @@
     const q = db.from('offers').select('*').eq('active', true).gt('pickup_end', new Date().toISOString()).order('pickup_start');
     const [{ data: raw, error }, { data: hz }, { data: rt }, { data: pop }] = await Promise.all([q, db.rpc('local_heroes'), db.rpc('seller_ratings'), db.rpc('popular_offers'), loadPayInfo()]);
     popScore = {}; (pop || []).forEach(x => popScore[x.offer_id] = x.score);
+    popTop = new Set((pop || []).filter(x => x.score >= 5).slice(0, 3).map(x => x.offer_id));
+    db.rpc('saved_today').then(({ data: n }) => {
+      const b = $('savedBar'); if (!b) return;
+      const w = (k) => k % 10 === 1 && k % 100 !== 11 ? 'maišelis' : (k % 10 >= 2 && k % 10 <= 9 && (k % 100 < 11 || k % 100 > 19)) ? 'maišeliai' : 'maišelių';
+      b.innerHTML = n >= 5 ? `🌍 <span>Šiandien per Dropis išgelbėta <b>${n}</b> ${w(n)} maisto</span>` : '';
+    }, () => {});
     if (error) { say(msg, 'Nepavyko užkrauti pasiūlymų.'); return; }
     heroes = new Set((hz || []).map(h => h.seller_id));
     sRatings = {}; (rt || []).forEach(x => sRatings[x.seller_id] = x);
@@ -1346,7 +1378,7 @@
     $('homeMapNote').textContent = groups.size ? `Vietų žemėlapyje: ${groups.size}. Paspausk ant kainos, kad pamatytum pasiūlymus.` : 'Pagal pasirinktus filtrus pasiūlymų nėra.';
   }
 
-  let offerMap = null;
+  let offerMap = null, watchTimer = null;
   async function loadOfferPage(id) {
     const box = $('offerPage');
     if (offerMap) { offerMap.remove(); offerMap = null; }
@@ -1362,7 +1394,17 @@
     if (o) OFFERS[o.id] = o;
     if (!o) { box.innerHTML = '<div class="empty">Šis pasiūlymas nebegalioja arba buvo ištrintas. <a href="#">Žiūrėti kitus</a></div>'; return; }
     const own = user && o.seller_id === user.id;
-    if (!own) db.rpc('track_view', { p_offer_id: o.id, p_session: sessionId() }).then(() => {}, () => {});
+    if (!own) {
+      const ping = () => db.rpc('track_view', { p_offer_id: o.id, p_session: sessionId() }).then(() => {}, () => {});
+      const watch = async () => {
+        const el = $('dWatch'); if (!el || $('v-pasiulymas').classList.contains('hidden')) { clearInterval(watchTimer); return; }
+        const { data: n } = await db.rpc('offer_watchers', { p_offer_id: o.id, p_session: sessionId() });
+        el.classList.toggle('hidden', !(n >= 2));
+        if (n >= 2) el.querySelector('span').textContent = `${n} žmonės dabar žiūri šį pasiūlymą`;
+      };
+      clearInterval(watchTimer); ping(); setTimeout(watch, 1500);
+      watchTimer = setInterval(() => { ping(); watch(); }, 60000);
+    }
     await loadFavs();
     if (!sRatings[o.seller_id]) { const { data: rt } = await db.rpc('seller_ratings'); (rt || []).forEach(x => sRatings[x.seller_id] = x); }
     const ph = (o.photos && o.photos.length) ? o.photos : [coverUrl(o.cover)];
@@ -1407,6 +1449,9 @@
         <div style="display:flex;align-items:center;gap:10px"><div class="muted">${esc(o.business_name)}${o.city ? ' · ' + esc(o.city) : ''}${km != null ? ` · <span class="dist">${fmtKm(km)} nuo tavęs</span>` : ''}</div>${own ? '' : heartBtn(o.id, true)}</div>
         ${ratingHtml(o.seller_id) ? `<div>${ratingHtml(o.seller_id)} <span class="muted">pirkėjų įvertinimas</span></div>` : ''}
         <div><span class="bigprice">${eur(o.price)}</span>${o.value ? `<span class="old" style="font-size:18px">${eur(o.value)}</span>` : ''}${off ? `<span class="off">−${off} %</span>` : ''}</div>
+        ${guarantee(o) || o.baked_today ? `<div class="guar" style="font-size:16px">✅ ${esc([guarantee(o), o.baked_today ? 'pagaminta šiandien' : ''].filter(Boolean).join(' · '))}</div>` : ''}
+        ${o.quantity_left > 0 && o.quantity_left <= 2 ? `<div class="badge last" style="align-self:flex-start;font-size:14px">Liko tik ${o.quantity_left}!</div>` : ''}
+        <div class="watchers hidden" id="dWatch" aria-live="polite"><i aria-hidden="true"></i><span></span></div>
         ${action}
         <div class="msg" id="rm-${o.id}"></div>
         ${o.description ? `<div><h3 style="font-size:17px">Kas gali būti viduje?</h3><p class="muted" style="margin:6px 0 0;white-space:pre-line">${esc(o.description)}</p></div>` : '<p class="muted" style="margin:0">Staigmena: tikslus turinys priklauso nuo to, kas liko dienos pabaigoje.</p>'}
@@ -1887,10 +1932,11 @@
       title, description: $('oDesc').value.trim() || null, category: $('oCat').value,
       cover: (document.querySelector('input[name="oCover"]:checked') || {}).value || null, photos: urls,
       price, value, quantity: qty, vegan: $('oDiet').value === 'vegan', vegetarian: $('oDiet').value !== '',
-      start_time: $('oStart').value || null, end_time: $('oEnd').value || null });
+      start_time: $('oStart').value || null, end_time: $('oEnd').value || null,
+      min_items: parseInt($('oMin').value, 10) || null, baked_today: $('oFresh').checked });
     if (error) return say(msg, 'Nepavyko išsaugoti juodraščio.');
     say(msg, '💾 Juodraštis išsaugotas! Kai patvirtinsime įmonės duomenis, paskelbsi jį vienu paspaudimu.', true);
-    setReuse([]); $('oTitle').value = ''; $('oDesc').value = ''; $('oPrice').value = ''; $('oValue').value = ''; $('oDiet').value = '';
+    setReuse([]); $('oTitle').value = ''; $('oDesc').value = ''; $('oPrice').value = ''; $('oValue').value = ''; $('oDiet').value = ''; $('oMin').value = ''; $('oFresh').checked = false;
     pending.forEach(p => URL.revokeObjectURL(p.url)); pending = []; renderPending();
     loadDrafts();
   }
@@ -1920,6 +1966,7 @@
     $('oDiet').value = o.vegan ? 'vegan' : (o.vegetarian ? 'veg' : '');
     $('oPrice').value = String(o.price).replace('.', ','); $('oValue').value = o.value ? String(o.value).replace('.', ',') : '';
     $('oQty').value = o.quantity_total || o.quantity || 5;
+    $('oMin').value = o.min_items || ''; $('oFresh').checked = !!o.baked_today;
     renderCovers($('oCat').value, o.cover);
     const st = o.pickup_start ? hhmm(o.pickup_start) : String(o.start_time).slice(0, 5), en = o.pickup_end ? hhmm(o.pickup_end) : String(o.end_time).slice(0, 5);
     const now = new Date(), endToday = new Date(todayStr(0) + 'T' + en);
@@ -2056,20 +2103,22 @@
       seller_id: user.id, title, description: $('oDesc').value.trim() || null, category: $('oCat').value,
       vegan: $('oDiet').value === 'vegan', vegetarian: $('oDiet').value !== '',
       price, value, quantity_total: qty, pickup_start: start.toISOString(), pickup_end: end.toISOString(), photos: urls,
-      cover: (document.querySelector('input[name="oCover"]:checked') || {}).value || 'kita' });
+      cover: (document.querySelector('input[name="oCover"]:checked') || {}).value || 'kita',
+      min_items: parseInt($('oMin').value, 10) || null, baked_today: $('oFresh').checked });
     if (error) { console.error('offer insert', error); return say(msg, /[ąčęėįšųūž]/i.test(error.message || '') ? error.message : 'Nepavyko paskelbti (' + (error.code || '') + ': ' + (error.message || 'nežinoma klaida') + ')'); }
     if (repeatDays.length) {
       const { error: te } = await db.from('offer_templates').insert({
         seller_id: user.id, title, description: $('oDesc').value.trim() || null, category: $('oCat').value,
         price, value, quantity: qty, cover: (document.querySelector('input[name="oCover"]:checked') || {}).value || 'kita',
         photos: urls, vegan: $('oDiet').value === 'vegan', vegetarian: $('oDiet').value !== '',
-        weekdays: repeatDays, start_time: s, end_time: en, last_posted_on: date });
+        weekdays: repeatDays, start_time: s, end_time: en, last_posted_on: date,
+        min_items: parseInt($('oMin').value, 10) || null, baked_today: $('oFresh').checked });
       if (te) say(msg, 'Pasiūlymas paskelbtas, bet automatinio kartojimo įjungti nepavyko: ' + (te.message || ''));
       else say(msg, '✅ Pasiūlymas paskelbtas ir bus kartojamas automatiškai!', true);
     } else say(msg, 'Pasiūlymas paskelbtas!', true);
     if (fromDraft) { await db.from('offer_drafts').delete().eq('id', fromDraft); fromDraft = null; }
     $('oRepeat').checked = false; $('oRepeatDays').classList.add('hidden'); setReuse([]);
-    $('oTitle').value = ''; $('oDesc').value = ''; $('oPrice').value = ''; $('oValue').value = ''; $('oDiet').value = '';
+    $('oTitle').value = ''; $('oDesc').value = ''; $('oPrice').value = ''; $('oValue').value = ''; $('oDiet').value = ''; $('oMin').value = ''; $('oFresh').checked = false;
     pending.forEach(p => URL.revokeObjectURL(p.url)); pending = []; renderPending();
     loadSellerOffers();
   });
