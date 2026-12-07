@@ -239,6 +239,18 @@
   .iosstep .num { flex:0 0 30px; height:30px; border-radius:50%; background:var(--green); color:#04210F; font-weight:800; display:flex; align-items:center; justify-content:center; }
   .iosstep .ico { flex:0 0 46px; height:46px; border-radius:12px; background:#F1F3F2; display:flex; align-items:center; justify-content:center; }
   .flabel { font-weight:600; }
+  .frow { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:14px 0 12px; }
+  .frow .viewtog { margin:0; }
+  .fbtn { display:inline-flex; align-items:center; gap:8px; background:#fff; min-height:44px; padding:0 16px; }
+  .fcount { background:var(--green); color:#04210F; border-radius:999px; padding:0 7px; font-size:12px; font-weight:800; }
+  .fsheet { position:fixed; inset:0; z-index:65; background:rgba(4,33,15,.5); display:flex; align-items:flex-end; justify-content:center; padding:0; }
+  .fsheet.hidden { display:none; }
+  .fsheet .sheet { background:var(--bg, #F5F7F4); width:min(100%,560px); border-radius:22px 22px 0 0; padding:20px; display:flex; flex-direction:column; gap:16px; max-height:90vh; overflow:auto; }
+  @media (min-width:700px) { .fsheet { align-items:center; } .fsheet .sheet { border-radius:22px; } }
+  .fsheet .filters { display:flex; flex-direction:column; align-items:stretch; gap:12px; }
+  .fsheet .filters select { width:100%; }
+  .fsheet .filters .fg { display:flex; flex-direction:column; gap:6px; }
+  .chip.more { background:#fff; }
   .badge.last { background:#FDE2E1; color:#B42318; animation:lastPulse 1.6s ease-in-out infinite; }
   @keyframes lastPulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.08); } }
   .badge.pop { background:#EDE9FE; color:#5B21B6; }
@@ -426,7 +438,7 @@
         <span class="fg"><label class="muted" for="fSort" style="align-self:center;font-weight:600">Rikiuoti</label><select id="fSort" aria-label="Rikiuoti"><option value="dist" selected>Arčiausiai</option><option value="price">Pigiausi</option><option value="rating">Geriausiai įvertinti</option></select></span>
       </div>
     </div>
-    <div style="display:flex;justify-content:flex-end;margin:0 0 10px"><div class="viewtog" role="tablist" aria-label="Rodymo būdas"><button type="button" class="on" id="vList" aria-pressed="true">📋 Sąrašu</button><button type="button" id="vMap" aria-pressed="false">🗺️ Žemėlapyje</button></div></div>
+    <div class="frow"><button type="button" class="btn ghost fbtn" id="fOpen" aria-haspopup="dialog">⚙️ Filtrai <span class="fcount hidden" id="fCount"></span></button><div class="viewtog" role="tablist" aria-label="Rodymo būdas"><button type="button" class="on" id="vList" aria-pressed="true">📋 Sąrašu</button><button type="button" id="vMap" aria-pressed="false">🗺️ Žemėlapyje</button></div></div>
     <div class="chips" id="chips" role="tablist" aria-label="Kategorijos"></div>
     <div class="msg" id="offersMsg" role="status"></div>
     <div id="savedBar" class="savedbar" role="status"></div>
@@ -437,6 +449,15 @@
     <div id="homeMapWrap" class="hidden"><div id="homeMap" aria-label="Pasiūlymų žemėlapis"></div><p class="muted" id="homeMapNote" style="font-size:13px;margin:8px 0 0"></p></div>
     <div class="offers" id="offersList"></div>
 
+    <div id="filterSheet" class="fsheet hidden" role="dialog" aria-modal="true" aria-labelledby="fsTitle">
+      <div class="sheet">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h2 id="fsTitle" style="margin:0;font-size:22px">⚙️ Filtrai</h2><button type="button" class="linkbtn" id="fClose" aria-label="Uždaryti" style="font-size:24px;text-decoration:none">✕</button></div>
+        <div id="fSheetBody"></div>
+        <div class="row-btns" style="justify-content:space-between"><button type="button" class="btn ghost" id="fReset">Išvalyti</button><button type="button" class="btn" id="fApply">Rodyti pasiūlymus</button></div>
+      </div>
+    </div>
+
+    <div id="guestInfo">
     <section class="block">
       <h2>Laimi visi</h2>
       <div class="grid3">
@@ -446,7 +467,6 @@
       </div>
     </section>
 
-    <div id="guestInfo">
     <section class="block">
       <h2>Kaip tai veikia</h2>
       <div class="grid3">
@@ -1143,9 +1163,13 @@
     ['@dabar', 'Atsiimk dabar', '⏰'],
     ['@ypatingi', 'Ypatingi pasiūlymai', '🔥']
   ];
-  let selChip = '';
+  let selChip = '', chipsAll = false;
   function renderChips() {
-    $('chips').innerHTML = CHIPS.map(([k, t, e]) => `<button type="button" role="tab" aria-selected="${k === selChip}" class="chip ${k === selChip ? 'on' : ''}" data-chip="${k}"><span class="em" aria-hidden="true">${e}</span>${t}</button>`).join('');
+    const idx = CHIPS.findIndex(c => c[0] === selChip);
+    const list = (chipsAll || idx >= 5) ? CHIPS : CHIPS.slice(0, 5);
+    $('chips').innerHTML = list.map(([k, t, e]) => `<button type="button" role="tab" aria-selected="${k === selChip}" class="chip ${k === selChip ? 'on' : ''}" data-chip="${k}"><span class="em" aria-hidden="true">${e}</span>${t}</button>`).join('')
+      + (idx >= 5 ? '' : `<button type="button" class="chip more" id="chipMore" aria-expanded="${chipsAll}">${chipsAll ? 'Mažiau' : 'Daugiau…'}</button>`);
+    if ($('chipMore')) $('chipMore').onclick = () => { chipsAll = !chipsAll; renderChips(); };
     $('chips').querySelectorAll('[data-chip]').forEach(b => b.onclick = () => {
       selChip = b.dataset.chip; renderChips(); loadOffers();
       b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
@@ -1154,6 +1178,26 @@
   renderChips();
   $('fDist').onchange = loadOffers;
   ['fDay', 'fFrom', 'fTo', 'fSort', 'fDiet'].forEach(id => $(id).onchange = loadOffers);
+
+  // ---------- Filtrų langas ----------
+  const fSheetBody = $('fSheetBody'), filtersEl = document.querySelector('#v-home .filters');
+  if (filtersEl && fSheetBody) fSheetBody.appendChild(filtersEl);
+  const F_IDS = ['fDist', 'fDiet', 'fDay', 'fFrom', 'fTo', 'fSort'];
+  const fDefaults = Object.fromEntries(F_IDS.map(id => [id, $(id).value]));
+  function updateFilterCount() {
+    const n = F_IDS.filter(id => id !== 'fSort' && $(id).value !== fDefaults[id]).length;
+    $('fCount').textContent = n; $('fCount').classList.toggle('hidden', !n);
+  }
+  const openFilters = () => { $('filterSheet').classList.remove('hidden'); document.body.style.overflow = 'hidden'; setTimeout(() => $('fClose').focus(), 50); };
+  const closeFilters = () => { $('filterSheet').classList.add('hidden'); document.body.style.overflow = ''; updateFilterCount(); $('fOpen').focus(); };
+  $('fOpen').onclick = openFilters;
+  $('fClose').onclick = closeFilters;
+  $('fApply').onclick = closeFilters;
+  $('filterSheet').addEventListener('click', (e) => { if (e.target.id === 'filterSheet') closeFilters(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('filterSheet').classList.contains('hidden')) closeFilters(); });
+  $('fReset').onclick = () => { F_IDS.forEach(id => { $(id).value = fDefaults[id]; }); updateFilterCount(); loadOffers(); };
+  F_IDS.forEach(id => $(id).addEventListener('change', updateFilterCount));
+  updateFilterCount();
   let sRatings = {}, popScore = {};
   function sessionId() {
     try { let v = localStorage.getItem('dropis_sid'); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('dropis_sid', v); } return v; }
