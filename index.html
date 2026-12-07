@@ -239,6 +239,15 @@
   .iosstep .num { flex:0 0 30px; height:30px; border-radius:50%; background:var(--green); color:#04210F; font-weight:800; display:flex; align-items:center; justify-content:center; }
   .iosstep .ico { flex:0 0 46px; height:46px; border-radius:12px; background:#F1F3F2; display:flex; align-items:center; justify-content:center; }
   .flabel { font-weight:600; }
+  .coverpeek { display:flex; align-items:center; gap:12px; font-size:14px; color:var(--muted); }
+  .coverpeek img { width:64px; height:48px; object-fit:cover; border-radius:10px; background:#eee; }
+  .omore { border:1px solid var(--line); border-radius:16px; background:#fff; }
+  .omore > summary { list-style:none; cursor:pointer; padding:14px 16px; display:flex; flex-direction:column; gap:2px; font-weight:700; }
+  .omore > summary::-webkit-details-marker { display:none; }
+  .omore > summary span::after { content:' ▾'; }
+  .omore[open] > summary span::after { content:' ▴'; }
+  .omore > summary small { font-weight:400; font-size:13px; }
+  .omore-body { display:flex; flex-direction:column; gap:16px; padding:0 16px 16px; }
   .impact { background:linear-gradient(135deg,#22C55E,#16A34A); color:#04210F; border:none; }
   .impact .nums { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
   .impact .nums div { background:rgba(255,255,255,.85); border-radius:14px; padding:12px; text-align:center; }
@@ -586,7 +595,6 @@
     </div>
     <form class="panel" id="offerForm" novalidate style="max-width:none;margin-bottom:24px">
       <h3>Naujas pasiūlymas</h3>
-      <div class="field"><label for="oTitle">Pavadinimas</label><input id="oTitle" placeholder="pvz., Kepinių staigmenos maišelis" maxlength="80"></div>
       <div class="field"><span class="flabel" id="oCatLbl">Kategorija</span>
         <div class="catpick" role="radiogroup" aria-labelledby="oCatLbl">
           <label><input type="radio" name="oCatPick" value="patiekalai"><span class="ce" aria-hidden="true">🍲</span><b>Patiekalai</b><small>Karšti ir šalti patiekalai, sriubos, salotos, sumuštiniai, burgeriai, picos, sušiai</small></label>
@@ -597,15 +605,7 @@
           <label><input type="radio" name="oCatPick" value="kita"><span class="ce" aria-hidden="true">🎁</span><b>Kita</b><small>Kas netinka kitoms kategorijoms, pvz., mišrus maišelis</small></label>
         </div>
         <select id="oCat" hidden aria-hidden="true" tabindex="-1"><option value="patiekalai">Patiekalai</option><option value="kepiniai" selected>Kepiniai</option><option value="bakaleja">Parduotuvių produktai</option><option value="saldumynai">Saldumynai ir užkandžiai</option><option value="gerimai">Nealkoholiniai gėrimai</option><option value="kita">Kita</option></select></div>
-      <div class="field"><label for="oDiet">Dieta</label>
-        <select id="oDiet" aria-label="Dieta"><option value="" selected>Nėra</option><option value="veg">🥗 Vegetariška</option><option value="vegan">🌱 Veganiška</option></select>
-        <span class="muted" style="font-size:13px">Pažymėk tik jei tikrai tinka: <b>vegetariška</b> – be mėsos ir žuvies, <b>veganiška</b> – be jokių gyvūninės kilmės produktų (be pieno, kiaušinių, medaus). Jei paliksi „Nėra“, pasiūlymas bus rodomas žmonėms be šių dietų.</span>
-      </div>
-      <div class="field"><label for="oDesc">Kas gali būti viduje? (nebūtina)</label><textarea id="oDesc" maxlength="500" placeholder="pvz., dienos duona, bandelės, pyragėliai"></textarea></div>
-      <div class="field"><span class="flabel">Pasirink nuotrauką</span><span class="muted" style="font-size:13px;margin-top:-4px">Rodomos nuotraukos pagal pasirinktą kategoriją.</span><div class="covers" id="oCovers" role="radiogroup" aria-label="Nuotrauka"></div></div>
-      <details><summary class="linkbtn" style="cursor:pointer">📷 Arba įkelk savo nuotraukas (nebūtina, iki 4)</summary>
-        <div class="field" style="margin-top:10px"><div class="ph-grid" id="oPhotos"></div><span style="font-size:13px">Jei įkelsi savų nuotraukų, jos bus rodomos vietoj pasirinkto paveikslėlio.</span></div>
-      </details>
+      <div class="field"><label for="oTitle">Pavadinimas</label><input id="oTitle" placeholder="pvz., Kepinių staigmenos maišelis" maxlength="80"></div>
       <div class="cols3">
         <div class="field"><label for="oPrice">Kaina pirkėjui, €</label><input id="oPrice" inputmode="decimal" placeholder="pvz., 4,99"></div>
         <div class="field"><label for="oValue">Vertė ne mažesnė nei, €</label><input id="oValue" inputmode="decimal" placeholder="pvz., 10,00"></div>
@@ -613,7 +613,6 @@
       </div>
       <div class="cols2">
         <div class="field"><label for="oMin">Mažiausiai vnt. maišelyje</label><input id="oMin" type="number" min="1" max="100" inputmode="numeric" placeholder="pvz., 4"></div>
-        <label class="consent" style="font-size:15px;color:var(--text);align-self:end;padding-bottom:12px"><input type="checkbox" id="oFresh"> 🥐 Pagaminta / iškepta šiandien</label>
       </div>
       <p class="muted" style="margin:-6px 0 0;font-size:13px">💡 Pirkėjai daug drąsiau perka, kai mato <b>vertę</b> ir <b>mažiausią kiekį</b>, pvz. „Bent 4 vnt. · vertė nuo 10 €“.</p>
       <div class="field"><span>Kada atsiimti?</span>
@@ -628,11 +627,24 @@
         <div class="field"><label for="oEnd">Iki</label><select id="oEnd"><option>06:00</option><option>06:30</option><option>07:00</option><option>07:30</option><option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option><option selected>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option><option>22:30</option><option>23:00</option><option>23:30</option></select></div>
       </div>
       <div class="card" id="pickPreview" style="padding:12px 16px;font-weight:600;background:var(--green-l);border-color:#BDEFCF"></div>
+      <div class="coverpeek" id="coverPeek"><img id="coverPeekImg" alt=""><span id="coverPeekTxt">Nuotrauka parinkta pagal kategoriją</span><button type="button" class="linkbtn" id="coverPeekBtn">Keisti</button></div>
+      <details id="oMore" class="omore"><summary><span>⚙️ Daugiau nustatymų</span><small class="muted" id="oMoreHint">dieta, aprašymas, nuotrauka, kartojimas</small></summary><div class="omore-body">
+      <div class="field"><label for="oDiet">Dieta</label>
+        <select id="oDiet" aria-label="Dieta"><option value="" selected>Nėra</option><option value="veg">🥗 Vegetariška</option><option value="vegan">🌱 Veganiška</option></select>
+        <span class="muted" style="font-size:13px">Pažymėk tik jei tikrai tinka: <b>vegetariška</b> – be mėsos ir žuvies, <b>veganiška</b> – be jokių gyvūninės kilmės produktų (be pieno, kiaušinių, medaus). Jei paliksi „Nėra“, pasiūlymas bus rodomas žmonėms be šių dietų.</span>
+      </div>
+      <div class="field"><label for="oDesc">Kas gali būti viduje? (nebūtina)</label><textarea id="oDesc" maxlength="500" placeholder="pvz., dienos duona, bandelės, pyragėliai"></textarea></div>
+      <div class="field"><span class="flabel">Pasirink nuotrauką</span><span class="muted" style="font-size:13px;margin-top:-4px">Rodomos nuotraukos pagal pasirinktą kategoriją.</span><div class="covers" id="oCovers" role="radiogroup" aria-label="Nuotrauka"></div></div>
+      <details><summary class="linkbtn" style="cursor:pointer">📷 Arba įkelk savo nuotraukas (nebūtina, iki 4)</summary>
+        <div class="field" style="margin-top:10px"><div class="ph-grid" id="oPhotos"></div><span style="font-size:13px">Jei įkelsi savų nuotraukų, jos bus rodomos vietoj pasirinkto paveikslėlio.</span></div>
+      </details>
+      <label class="consent" style="font-size:15px;color:var(--text);"><input type="checkbox" id="oFresh"> 🥐 Pagaminta / iškepta šiandien</label>
       <div class="optbox">
         <label class="consent" style="font-size:16px;color:var(--text);font-weight:700"><input type="checkbox" id="oRepeat"> 🔁 Kartoti automatiškai</label>
         <span class="muted" style="font-size:14px">Nebūtina. Pasiūlymas pats bus paskelbtas pasirinktomis dienomis (7:00 ryto) su tuo pačiu laiku, kaina ir kiekiu – nereikės pildyti kasdien.</span>
         <div class="days hidden" id="oRepeatDays"><label><input type="checkbox" value="1" checked>Pr</label><label><input type="checkbox" value="2" checked>An</label><label><input type="checkbox" value="3" checked>Tr</label><label><input type="checkbox" value="4" checked>Kt</label><label><input type="checkbox" value="5" checked>Pn</label><label><input type="checkbox" value="6" >Š</label><label><input type="checkbox" value="7" >S</label></div>
       </div>
+      </div></details>
       <div class="msg ok hidden" id="oReuse"></div>
       <button class="btn" type="submit">Paskelbti pasiūlymą</button>
       <div class="msg" id="offerMsg" role="status"></div>
@@ -1944,11 +1956,24 @@
   const STOCK = {"patiekalai": ["photo-1554433607-66b5efe9d304", "photo-1534790566855-4cb788d389ec", "photo-1776260699183-ec2f28b1047f", "photo-1676300187347-6f60002fd83e", "photo-1676300187485-8bd01a71d755", "photo-1542834369-f10ebf06d3e0", "photo-1458642849426-cfb724f15ef7", "photo-1629978444632-9f63ba0eff47", "photo-1621608953630-00d9eb860392", "photo-1597692493647-25bd4240a3f2"], "kepiniai": ["photo-1694632288834-17d86b340745", "photo-1768203633104-cad5a3802958", "photo-1623334044303-241021148842", "photo-1763207291761-e27bb059d851", "photo-1681218079567-35aef7c8e7e4", "photo-1764281469526-e1c378515e6f", "photo-1693407839053-04089e33b60d", "photo-1509440159596-0249088772ff", "photo-1608198093002-ad4e005484ec", "photo-1785386451920-a22dc8eb1206"], "bakaleja": ["photo-1792407041690-97759515268b", "photo-1542901031-ec5eeb518e83", "photo-1768758922609-fd805f703507", "photo-1668094497457-29f4bd775c95", "photo-1692311590333-11db3b128650", "photo-1717957352201-1d3ee984b6ed", "photo-1605591084945-30eb88b6f973", "photo-1457296898342-cdd24585d095", "photo-1610348725531-843dff563e2c", "photo-1706784694581-4c6e001c3c37"], "saldumynai": ["photo-1528751014936-863e6e7a319c", "photo-1534119428213-bd2626145164", "photo-1533134242443-d4fd215305ad", "photo-1768260732302-12822bd6427b", "photo-1650147880857-95b822f65ff9", "photo-1706616999454-91cbfd264e32", "photo-1643094264639-955fdb53cfc7", "photo-1747582365484-3f110971bad8", "photo-1584847801423-852691e41bc7", "photo-1543158181-1274e5362710"], "gerimai": ["photo-1622597467836-f3285f2131b8", "photo-1579954115545-a95591f28bfc", "photo-1757597738356-11d378869593", "photo-1622597468620-656aa1f981ea", "photo-1635625894879-c1ead4c93876", "photo-1507281549113-040fcfef650e", "photo-1656936632107-0bfa69ea06de", "photo-1496318447583-f524534e9ce1", "photo-1461023058943-07fcbe16d735", "photo-1629688825560-917b9727c15b"], "kita": ["photo-1616429368325-d5d7542b0ec3", "photo-1695245503558-5cdb37f49092", "photo-1652262968340-b735524f9ae4", "photo-1633414654227-2b5ea828b3ef", "photo-1648587456176-4969b0124b12", "photo-1652862730730-26712af6bcac", "photo-1621241441637-ea2d3f59db32", "photo-1593759608142-e9b18c0dbe86", "photo-1782912402671-4237aaae120e", "photo-1597514402413-17eac2b501c0"]};
   Object.entries(STOCK).forEach(([c, ids]) => ids.forEach((id, i) => { COVER_IMG[c + '-' + (i + 1)] = 'https://images.unsplash.com/' + id + '?auto=format&fit=crop&w=800&h=600&q=70'; }));
   const coverUrl = (k) => COVER_IMG[k] || COVER_IMG_OLD_KITA;
+  function coverPeek() {
+    const img = $('coverPeekImg'); if (!img) return;
+    const own = (typeof pending !== 'undefined' && pending.length) ? pending[0].url : (reusePhotos && reusePhotos[0]);
+    const r = document.querySelector('#oCovers input[name="oCover"]:checked'), ci = r && r.parentElement.querySelector('img');
+    img.src = own || (ci ? ci.src : '');
+    $('coverPeekTxt').textContent = own ? 'Bus rodomos tavo nuotraukos' : 'Nuotrauka parinkta pagal kategoriją';
+  }
+  function syncMore() {
+    const used = $('oDiet').value || $('oDesc').value.trim() || $('oFresh').checked || $('oRepeat').checked || (typeof pending !== 'undefined' && pending.length) || !$('oReuse').classList.contains('hidden');
+    if (used) $('oMore').open = true;
+    coverPeek();
+  }
   function renderCovers(cat, sel) {
     const ids = STOCK[cat] || STOCK.kita, c = STOCK[cat] ? cat : 'kita';
     if (!sel || !COVER_IMG[sel] || !sel.startsWith(c + '-')) sel = c + '-1';
     $('oCovers').innerHTML = ids.map((id, i) => { const k = c + '-' + (i + 1); return `<label><input type="radio" name="oCover" value="${k}" ${k === sel ? 'checked' : ''} aria-label="Nuotrauka ${i + 1}"><img src="https://images.unsplash.com/${id}?auto=format&fit=crop&w=320&h=240&q=60" alt="" loading="lazy"></label>`; }).join('');
   }
+    setTimeout(coverPeek, 0);
   // ---------- Pardavėjo pasiūlymai ----------
   let requireComp = true;
   let pending = [];
@@ -1963,7 +1988,7 @@
     if (!r.checked) return; $('oCat').value = r.value; $('oCat').dispatchEvent(new Event('change'));
   }));
   $('oCat').addEventListener('change', () => {
-    renderCovers($('oCat').value);
+    renderCovers($('oCat').value); coverPeek();
   });
   renderCovers($('oCat').value);
   function shrink(file) {
@@ -1981,7 +2006,7 @@
     });
   }
   function renderPending() {
-    const box = $('oPhotos');
+    const box = $('oPhotos'); setTimeout(coverPeek, 0);
     box.innerHTML = pending.map((p, i) => `<div class="ph"><img src="${p.url}" alt="Nuotrauka ${i + 1}"><button type="button" data-rm="${i}" aria-label="Pašalinti nuotrauką">×</button></div>`).join('') +
       (pending.length < 4 ? `<label class="ph add"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Pridėti<input type="file" id="oFiles" accept="image/jpeg,image/png,image/webp" multiple aria-label="Pridėti nuotraukų"></label>` : '');
     box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const i = Number(b.dataset.rm); URL.revokeObjectURL(pending[i].url); pending.splice(i, 1); renderPending(); });
@@ -2028,6 +2053,7 @@
   $('oRepeat').onchange = () => $('oRepeatDays').classList.toggle('hidden', !$('oRepeat').checked);
   let reusePhotos = [];
   function setReuse(urls) {
+    setTimeout(coverPeek, 0);
     reusePhotos = urls || [];
     $('oReuse').classList.toggle('hidden', !reusePhotos.length);
     $('oReuse').innerHTML = reusePhotos.length ? `📷 Bus naudojamos ankstesnės nuotraukos (${reusePhotos.length}). <button type="button" class="linkbtn" id="oReuseX">Nenaudoti</button>` : '';
@@ -2101,6 +2127,7 @@
     setPickDay(endToday > now ? 0 : 1);
     $('oStart').value = st; $('oEnd').value = en; pickPreview();
     setReuse(o.photos || []);
+    syncMore();
     $('offerForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
     toast(canPost ? '🔁 Užpildyta. Patikrink ir spausk „Paskelbti“.' : '✏️ Juodraštis atidarytas formoje. Pakeitęs spausk „Išsaugoti juodraštį“.', 4000);
   }
@@ -2210,8 +2237,12 @@
     after();
   }
 
+  $('oCovers').addEventListener('change', coverPeek);
+  $('coverPeekBtn').onclick = () => { $('oMore').open = true; $('oCovers').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  try { if (localStorage.getItem('dropisMore') === '1') $('oMore').open = true; } catch (_) {}
   $('offerForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    try { if ($('oDiet').value || $('oDesc').value.trim() || $('oFresh').checked || $('oRepeat').checked || pending.length) localStorage.setItem('dropisMore', '1'); } catch (_) {}
     const msg = $('offerMsg');
     if (!canPost) return saveDraft();
     const title = $('oTitle').value.trim(), price = toNum($('oPrice').value), value = toNum($('oValue').value);
