@@ -2381,7 +2381,7 @@
       if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Spausk dar kartą (išsitrins ir šios vietos automatiniai pasiūlymai)'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Ištrinti'; }, 5000); return; }
       const { error } = await db.from('seller_locations').delete().eq('id', Number(b.dataset.locDel));
       if (error) return say($('sLocMsg'), 'Nepavyko ištrinti vietos.');
-      toast('Vieta ištrinta', 2500); loadSellerLocs();
+      say($('sLocMsg'), ''); toast('Vieta ištrinta', 2500); loadSellerLocs();
     });
   }
   function renderLocSelect() {
