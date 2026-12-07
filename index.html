@@ -250,6 +250,8 @@
   .fsheet .filters { display:flex; flex-direction:column; align-items:stretch; gap:12px; }
   .fsheet .filters select { width:100%; }
   .fsheet .filters .fg { display:flex; flex-direction:column; gap:6px; }
+  .fsheet .filters .fg label { align-self:flex-start !important; text-align:left; color:var(--text); }
+  .fsheet #fClear { display:none !important; }
   .chip.more { background:#fff; }
   .badge.last { background:#FDE2E1; color:#B42318; animation:lastPulse 1.6s ease-in-out infinite; }
   @keyframes lastPulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.08); } }
@@ -1181,7 +1183,14 @@
 
   // ---------- Filtrų langas ----------
   const fSheetBody = $('fSheetBody'), filtersEl = document.querySelector('#v-home .filters');
-  if (filtersEl && fSheetBody) fSheetBody.appendChild(filtersEl);
+  if (filtersEl && fSheetBody) {
+    fSheetBody.appendChild(filtersEl);
+    [['fDist', 'Atstumas'], ['fDay', 'Atsiėmimo diena']].forEach(([id, t]) => {
+      const el = $(id), w = document.createElement('span'); w.className = 'fg';
+      w.innerHTML = `<label class="muted" for="${id}" style="font-weight:600">${t}</label>`;
+      el.parentNode.insertBefore(w, el); w.appendChild(el);
+    });
+  }
   const F_IDS = ['fDist', 'fDiet', 'fDay', 'fFrom', 'fTo', 'fSort'];
   const fDefaults = Object.fromEntries(F_IDS.map(id => [id, $(id).value]));
   function updateFilterCount() {
