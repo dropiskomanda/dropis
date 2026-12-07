@@ -1609,12 +1609,12 @@
 
 
   // ---------- Valdymo skydas ----------
-  const ATABS = [['suvestine', '📊 Suvestinė'], ['uzsakymai', '🧾 Užsakymai'], ['imones', '🏪 Įmonės'], ['pirkejai', '👤 Pirkėjai'], ['problemos', '⚠️ Problemos'], ['nustatymai', '⚙️ Nustatymai']];
+  const ATABS = [['suvestine', '📊 Suvestinė'], ['uzsakymai', '🧾 Užsakymai'], ['imones', '🏪 Įmonės'], ['pirkejai', '👤 Pirkėjai'], ['problemos', '⚠️ Problemos'], ['atsiliepimai', '📸 Atsiliepimai'], ['nustatymai', '⚙️ Nustatymai']];
   let aTab = 'suvestine', aPending = 0;
   const dt = (x) => x ? new Date(x).toLocaleString('lt-LT', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
   const dd = (x) => x ? new Date(x).toLocaleDateString('lt-LT') : '';
   function renderATabs() {
-    $('aTabs').innerHTML = ATABS.map(([k, t]) => `<button type="button" class="${k === aTab ? 'on' : ''}" data-at="${k}">${t}${k === 'imones' && aPending ? `<span class="cnt">${aPending}</span>` : ''}</button>`).join('');
+    $('aTabs').innerHTML = ATABS.map(([k, t]) => `<button type="button" class="${k === aTab ? 'on' : ''}" data-at="${k}">${t}${k === 'imones' && aPending ? `<span class="cnt">${aPending}</span>` : ''}${k === 'atsiliepimai' && aRevPending ? `<span class="cnt">${aRevPending}</span>` : ''}</button>`).join('');
     $('aTabs').querySelectorAll('[data-at]').forEach(b => b.onclick = () => { aTab = b.dataset.at; loadAdmin(); });
   }
   async function arpc(fn, args) {
@@ -1622,12 +1622,33 @@
     if (error) { say($('aMsg'), translate(error)); throw error; }
     say($('aMsg'), ''); return data;
   }
+  let aRevPending = 0;
+  function aReviews(rows) {
+    $('aBody').innerHTML = `<p class="muted" style="margin:0 0 12px">Pirkėjų nuotraukos ir tekstai rodomi kitiems tik tau patvirtinus. Žvaigždutės į įmonės įvertinimą įskaičiuojamos iš karto.</p>` +
+      (rows.length ? `<div class="showgrid">${rows.map(r => `<div class="showcard" id="ar-${r.id}">
+        ${(r.photos || []).length ? `<div style="display:flex;gap:4px">${r.photos.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener" style="flex:1"><img src="${esc(u)}" alt="Pirkėjo nuotrauka" style="aspect-ratio:1"></a>`).join('')}</div>` : ''}
+        <div class="b"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(r.buyer_nickname || 'Pirkėjas')}</b><span class="stars">${'★'.repeat(r.stars)}</span></div>
+        ${r.text ? `<span>${esc(r.text)}</span>` : '<span class="muted">(be teksto)</span>'}
+        <span class="muted" style="font-size:13px">${esc(r.business_name || '')} · ${esc(r.title)} · ${eur(r.price)}</span>
+        <div class="row-btns" style="margin-top:6px"><button class="btn small" data-rv-ok="${r.id}">✅ Skelbti</button><button class="btn danger small" data-rv-no="${r.id}">✖ Neskelbti</button></div></div></div>`).join('')}</div>`
+      : '<div class="msg ok">Naujų atsiliepimų, laukiančių patvirtinimo, nėra.</div>');
+    const decide = async (id, ok) => {
+      await arpc('admin_review_decide', { p_id: id, p_ok: ok });
+      const el = $('ar-' + id); if (el) el.remove();
+      aRevPending = Math.max(0, aRevPending - 1); renderATabs();
+      toast(ok ? 'Paskelbta' : 'Nepaskelbta', 2000);
+      if (!aRevPending) aReviews([]);
+    };
+    $('aBody').querySelectorAll('[data-rv-ok]').forEach(b => b.onclick = () => decide(Number(b.dataset.rvOk), true));
+    $('aBody').querySelectorAll('[data-rv-no]').forEach(b => b.onclick = () => decide(Number(b.dataset.rvNo), false));
+  }
   async function loadAdmin() {
     renderATabs();
     const body = $('aBody');
     body.innerHTML = '<div class="msg ok">Kraunama…</div>';
     try {
-      const st = await arpc('admin_stats'); aPending = st.companies_pending; renderATabs();
+      const [st, pr] = await Promise.all([arpc('admin_stats'), arpc('admin_pending_reviews')]); aPending = st.companies_pending; aRevPending = (pr || []).length; renderATabs();
+      if (aTab === 'atsiliepimai') return aReviews(pr || []);
       if (aTab === 'suvestine') return aStats(st);
       if (aTab === 'uzsakymai') return aOrders();
       if (aTab === 'imones') return aCompanies();
@@ -1796,7 +1817,7 @@
     say(msg, 'Kraunama…', true);
     const { data, error } = await db.from('reservations').select('*, offers(*)').eq('buyer_id', user.id).order('created_at', { ascending: false });
     if (error) return say(msg, 'Nepavyko užkrauti rezervacijų.');
-    const { data: mineR } = await db.from('seller_reviews').select('reservation_id, stars, text, photos').eq('buyer_id', user.id);
+    const { data: mineR } = await db.from('seller_reviews').select('reservation_id, stars, text, photos, approved').eq('buyer_id', user.id);
     const rated = {}, myRev = {}; (mineR || []).forEach(x => { rated[x.reservation_id] = x.stars; myRev[x.reservation_id] = x; });
     say(msg, '');
     if (!data.length) { list.innerHTML = '<div class="empty">Dar neturi rezervacijų. <a href="#pasiulymai">Žiūrėti pasiūlymus</a></div>'; return; }
@@ -1824,6 +1845,7 @@
         ${r.status === 'atsiimta' ? `<details class="revbox"${myRev[r.id] && (myRev[r.id].photos || []).length ? '' : ''}><summary class="linkbtn" style="cursor:pointer">${myRev[r.id] && (myRev[r.id].photos || []).length ? '📸 Tavo nuotraukos (' + myRev[r.id].photos.length + ')' : '📸 Parodyk, ką gavai'}</summary>
           <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
             <span class="muted" style="font-size:14px">Nufotografuok maišelio turinį – tai labiausiai padeda kitiems apsispręsti, o įmonė pamatys, kad tau patiko.</span>
+            ${myRev[r.id] && ((myRev[r.id].photos || []).length || myRev[r.id].text) ? `<span style="font-size:14px">${myRev[r.id].approved === true ? '✅ Paskelbta' : myRev[r.id].approved === false ? '✖ Nepaskelbta' : '⏳ Laukia peržiūros'}</span>` : ''}
             ${(myRev[r.id] && myRev[r.id].photos || []).length ? `<div class="revthumbs">${myRev[r.id].photos.map(u => `<img src="${esc(u)}" alt="Tavo nuotrauka">`).join('')}</div>` : ''}
             <input type="file" accept="image/*" multiple data-rev-files="${r.id}" aria-label="Nuotraukos (iki 3)">
             <textarea data-rev-text="${r.id}" maxlength="300" rows="2" placeholder="pvz., 5 bandelės ir batonas, viskas šviežia!">${esc((myRev[r.id] && myRev[r.id].text) || '')}</textarea>
@@ -1854,7 +1876,7 @@
         }
         const { error } = await db.rpc('rate_seller', { p_reservation_id: id, p_stars: stars, p_text: document.querySelector(`[data-rev-text="${id}"]`).value, p_photos: photos });
         if (error) throw error;
-        say(m, '📸 Ačiū! Tavo atsiliepimas padės kitiems pirkėjams.', true);
+        say(m, '📸 Ačiū! Atsiliepimas bus parodytas kitiems, kai jį peržiūrėsime.', true);
         setTimeout(loadMyRes, 1500);
       } catch (e) { say(m, e.message || translate(e)); b.disabled = false; }
     });
