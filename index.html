@@ -595,6 +595,7 @@
     </div>
     <form class="panel" id="offerForm" novalidate style="max-width:none;margin-bottom:24px">
       <h3>Naujas pasiūlymas</h3>
+      <div class="field hidden" id="oLocBox"><label for="oLoc">📍 Kurioje vietoje atsiimti?</label><select id="oLoc"></select></div>
       <div class="field"><span class="flabel" id="oCatLbl">Kategorija</span>
         <div class="catpick" role="radiogroup" aria-labelledby="oCatLbl">
           <label><input type="radio" name="oCatPick" value="patiekalai"><span class="ce" aria-hidden="true">🍲</span><b>Patiekalai</b><small>Karšti ir šalti patiekalai, sriubos, salotos, sumuštiniai, burgeriai, picos, sušiai</small></label>
@@ -678,6 +679,20 @@
       <button class="btn" type="submit">Išsaugoti</button>
       <div class="msg" id="bizMsg" role="status"></div>
     </form>
+
+    <div class="panel" id="locPanel" style="margin-top:20px">
+      <h2 style="margin:0">📍 Mano vietos</h2>
+      <p class="muted" style="margin:0">Turite kelias kavines, kepyklas ar valgyklas? Pridėkite jas čia – kurdami pasiūlymą pasirinksite, kurioje vietoje jį atsiimti. Visos vietos valdomos iš šios paskyros, o pinigai eina į vieną sąskaitą.</p>
+      <div class="list" id="sLocList"></div>
+      <details id="sLocAdd" class="omore"><summary><span>➕ Pridėti vietą</span></summary><div class="omore-body">
+        <div class="field"><label for="lName">Vietos pavadinimas</label><input id="lName" maxlength="80" placeholder="pvz., Žirmūnai arba PC Akropolis"></div>
+        <div class="field"><label for="lAddr">Atsiėmimo adresas</label><input id="lAddr" maxlength="200" placeholder="Gatvė, namo nr."></div>
+        <div class="field"><label for="lCity">Miestas</label><select id="lCity"></select></div>
+        <div class="row-btns" style="align-items:center"><button class="btn ghost small" type="button" id="lMapBtn">Pažymėti žemėlapyje</button><span class="muted" id="lMapState">Vieta dar nepažymėta</span></div>
+        <button class="btn" type="button" id="lSave">Pridėti vietą</button>
+      </div></details>
+      <div class="msg" id="sLocMsg" role="status"></div>
+    </div>
 
     <div class="panel" id="payPanel" style="margin-top:20px">
       <h2 style="margin:0">💳 Išmokos</h2>
@@ -2098,7 +2113,7 @@
       cover: (document.querySelector('input[name="oCover"]:checked') || {}).value || null, photos: urls,
       price, value, quantity: qty, vegan: $('oDiet').value === 'vegan', vegetarian: $('oDiet').value !== '',
       start_time: $('oStart').value || null, end_time: $('oEnd').value || null,
-      min_items: parseInt($('oMin').value, 10) || null, baked_today: $('oFresh').checked });
+      min_items: parseInt($('oMin').value, 10) || null, baked_today: $('oFresh').checked, location_id: Number($('oLoc').value) || null });
     if (error) return say(msg, 'Nepavyko išsaugoti juodraščio.');
     say(msg, '💾 Juodraštis išsaugotas! Kai patvirtinsime įmonės duomenis, paskelbsi jį vienu paspaudimu.', true);
     setReuse([]); $('oTitle').value = ''; $('oDesc').value = ''; $('oPrice').value = ''; $('oValue').value = ''; $('oDiet').value = ''; $('oMin').value = ''; $('oFresh').checked = false;
@@ -2132,6 +2147,7 @@
     $('oPrice').value = String(o.price).replace('.', ','); $('oValue').value = o.value ? String(o.value).replace('.', ',') : '';
     $('oQty').value = o.quantity_total || o.quantity || 5;
     $('oMin').value = o.min_items || ''; $('oFresh').checked = !!o.baked_today;
+    $('oLoc').value = o.location_id && sellerLocs.some(l => l.id === o.location_id) ? String(o.location_id) : '';
     renderCovers($('oCat').value, o.cover);
     const st = o.pickup_start ? hhmm(o.pickup_start) : String(o.start_time).slice(0, 5), en = o.pickup_end ? hhmm(o.pickup_end) : String(o.end_time).slice(0, 5);
     const now = new Date(), endToday = new Date(todayStr(0) + 'T' + en);
@@ -2149,7 +2165,7 @@
     const dn = ['', 'Pr', 'An', 'Tr', 'Kt', 'Pn', 'Š', 'S'];
     $('tplList').innerHTML = rows.map(t => `<div class="res">
       <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h3>${esc(t.title)}</h3>
-        <div class="muted">${t.weekdays.slice().sort().map(d => dn[d]).join(', ')} · ${String(t.start_time).slice(0, 5)}–${String(t.end_time).slice(0, 5)} · ${eur(t.price)} · ${t.quantity} maiš.</div>
+        <div class="muted">${t.location_id ? '📍 ' + esc((sellerLocs.find(l => l.id === t.location_id) || {}).name || 'Kita vieta') + ' · ' : ''}${t.weekdays.slice().sort().map(d => dn[d]).join(', ')} · ${String(t.start_time).slice(0, 5)}–${String(t.end_time).slice(0, 5)} · ${eur(t.price)} · ${t.quantity} maiš.</div>
         ${t.last_error ? `<div class="msg" style="margin-top:6px">⚠️ ${esc(t.last_error)}</div>` : ''}</div>
         <span class="badge ${t.active ? '' : 'gray'}">${t.active ? 'Įjungtas' : 'Pristabdytas'}</span></div>
       <div class="row-btns">
@@ -2187,6 +2203,7 @@
         ${payInfo.on ? step(okPay, s3 && !okPay, 4, okPay ? 'Išmokos prijungtos' : '<a href="#verslas">Prijunk banko sąskaitą išmokoms gauti →</a>') : ''}</div>`;
     }
     renderSellerStats();
+    await loadSellerLocs();
     if (profile && profile.address && profile.lat == null) geocodeProfile();
     canPost = okBiz && okComp && okPay;
     { const sb = $('offerForm').querySelector('button[type="submit"]'); sb.disabled = false; sb.textContent = canPost ? 'Paskelbti pasiūlymą' : '💾 Išsaugoti juodraštį'; }
@@ -2278,7 +2295,7 @@
       vegan: $('oDiet').value === 'vegan', vegetarian: $('oDiet').value !== '',
       price, value, quantity_total: qty, pickup_start: start.toISOString(), pickup_end: end.toISOString(), photos: urls,
       cover: (document.querySelector('input[name="oCover"]:checked') || {}).value || 'kita',
-      min_items: parseInt($('oMin').value, 10) || null, baked_today: $('oFresh').checked });
+      min_items: parseInt($('oMin').value, 10) || null, baked_today: $('oFresh').checked, location_id: Number($('oLoc').value) || null });
     if (error) { console.error('offer insert', error); return say(msg, /[ąčęėįšųūž]/i.test(error.message || '') ? error.message : 'Nepavyko paskelbti (' + (error.code || '') + ': ' + (error.message || 'nežinoma klaida') + ')'); }
     if (repeatDays.length) {
       const { error: te } = await db.from('offer_templates').insert({
@@ -2286,7 +2303,7 @@
         price, value, quantity: qty, cover: (document.querySelector('input[name="oCover"]:checked') || {}).value || 'kita',
         photos: urls, vegan: $('oDiet').value === 'vegan', vegetarian: $('oDiet').value !== '',
         weekdays: repeatDays, start_time: s, end_time: en, last_posted_on: date,
-        min_items: parseInt($('oMin').value, 10) || null, baked_today: $('oFresh').checked });
+        min_items: parseInt($('oMin').value, 10) || null, baked_today: $('oFresh').checked, location_id: Number($('oLoc').value) || null });
       if (te) say(msg, 'Pasiūlymas paskelbtas, bet automatinio kartojimo įjungti nepavyko: ' + (te.message || ''));
       else say(msg, '✅ Pasiūlymas paskelbtas ir bus kartojamas automatiškai!', true);
     } else say(msg, 'Pasiūlymas paskelbtas!', true);
@@ -2339,8 +2356,63 @@
     $('bPhone').value = profile.phone || '';
     bizPoint = profile.lat != null ? { lat: profile.lat, lng: profile.lng } : null;
     $('bMapState').textContent = bizPoint ? '✓ Vieta pažymėta' : 'Vieta dar nepažymėta';
+    if (!$('lCity').options.length) $('lCity').innerHTML = $('bCity').innerHTML;
+    if (!$('lAddr').value) $('lCity').value = profile.city || 'Vilnius';
+    loadSellerLocs();
   }
   let bizPoint = null;
+
+  // ---------- Įmonės vietos ----------
+  let sellerLocs = [], locPoint = null;
+  async function loadSellerLocs() {
+    if (!user) { sellerLocs = []; return sellerLocs; }
+    const { data } = await db.from('seller_locations').select('*').eq('seller_id', user.id).order('created_at');
+    sellerLocs = data || [];
+    renderSellerLocs(); renderLocSelect();
+    return sellerLocs;
+  }
+  function renderSellerLocs() {
+    const box = $('sLocList');
+    const main = profile && profile.address ? `<div class="res"><h3>Pagrindinė vieta</h3><div class="muted">${esc(fullAddr(profile))} · keičiama viršuje, „Verslo duomenyse“</div></div>` : '';
+    box.innerHTML = main + sellerLocs.map(l => `<div class="res"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap">
+      <div><h3>${esc(l.name)}</h3><div class="muted">${esc(fullAddr(l))}</div></div>
+      <button class="btn danger small" type="button" data-loc-del="${l.id}">Ištrinti</button></div></div>`).join('');
+    box.querySelectorAll('[data-loc-del]').forEach(b => b.onclick = async () => {
+      if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Spausk dar kartą (išsitrins ir šios vietos automatiniai pasiūlymai)'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Ištrinti'; }, 5000); return; }
+      const { error } = await db.from('seller_locations').delete().eq('id', Number(b.dataset.locDel));
+      if (error) return say($('sLocMsg'), 'Nepavyko ištrinti vietos.');
+      toast('Vieta ištrinta', 2500); loadSellerLocs();
+    });
+  }
+  function renderLocSelect() {
+    const sel = $('oLoc'), keep = sel.value;
+    $('oLocBox').classList.toggle('hidden', !sellerLocs.length);
+    sel.innerHTML = `<option value="">Pagrindinė vieta${profile && profile.address ? ' – ' + esc(fullAddr(profile)) : ''}</option>`
+      + sellerLocs.map(l => `<option value="${l.id}">${esc(l.name)} – ${esc(fullAddr(l))}</option>`).join('');
+    sel.value = [...sel.options].some(o => o.value === keep) ? keep : '';
+  }
+  $('lAddr').addEventListener('input', () => { locPoint = null; $('lMapState').textContent = 'Vieta dar nepažymėta'; });
+  $('lMapBtn').onclick = () => openMap({ title: 'Kur pirkėjai atsiims šioje vietoje?', start: locPoint, query: [$('lAddr').value, $('lCity').value].filter(Boolean).join(', '),
+    onSave: (pt) => { locPoint = { lat: pt.lat, lng: pt.lng }; if (!$('lAddr').value.trim()) $('lAddr').value = pt.short; $('lMapState').textContent = '✓ Vieta pažymėta'; } });
+  $('lSave').onclick = async () => {
+    const msg = $('sLocMsg');
+    const row = { seller_id: user.id, name: $('lName').value.trim(), address: $('lAddr').value.trim(), city: $('lCity').value };
+    if (!row.name) return say(msg, 'Įrašyk vietos pavadinimą, pvz., „Žirmūnai“.');
+    if (row.address.length < 3) return say(msg, 'Įrašyk adresą.');
+    if (!locPoint) {
+      say(msg, 'Ieškoma adreso žemėlapyje…', true);
+      const found = await geoSearch(row.address + ', ' + row.city);
+      if (found[0]) locPoint = { lat: found[0].lat, lng: found[0].lng };
+      else return say(msg, 'Adreso nepavyko rasti. Spausk „Pažymėti žemėlapyje“.');
+    }
+    row.lat = locPoint.lat; row.lng = locPoint.lng;
+    const { error } = await db.from('seller_locations').insert(row);
+    if (error) return say(msg, 'Nepavyko pridėti vietos.');
+    $('lName').value = ''; $('lAddr').value = ''; locPoint = null; $('lMapState').textContent = 'Vieta dar nepažymėta';
+    $('sLocAdd').open = false;
+    say(msg, '✓ Vieta pridėta! Kurdamas pasiūlymą galėsi ją pasirinkti.', true);
+    loadSellerLocs();
+  };
   $('bMapBtn').onclick = () => openMap({ title: 'Kur pirkėjai atsiims užsakymus?', start: bizPoint, query: [$('bAddr').value, $('bCity').value].filter(Boolean).join(', '),
     onSave: (pt) => { bizPoint = { lat: pt.lat, lng: pt.lng }; if (!$('bAddr').value.trim()) $('bAddr').value = pt.short; $('bMapState').textContent = '✓ Vieta pažymėta'; } });
   $('bizForm').addEventListener('submit', async (e) => {
@@ -2358,6 +2430,7 @@
     const { error } = await db.from('profiles').update(upd).eq('id', user.id);
     if (error) return say(msg, 'Nepavyko išsaugoti.');
     Object.assign(profile, upd);
+    renderSellerLocs(); renderLocSelect();
     $('bMapState').textContent = '✓ Vieta pažymėta';
     say(msg, 'Išsaugota! Nauji pasiūlymai bus rodomi šioje vietoje.', true);
   });
