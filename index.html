@@ -2654,11 +2654,11 @@
       <span class="muted" style="font-size:14px;margin-top:-6px">${rev > 0 ? 'iš to, ką kitaip būtumėte išmetę' : 'Paskelbkite pasiūlymą – pirmieji pirkėjai dažnai atsiranda tą pačią dieną.'}</span>
       <div class="row"><span>🛍️ <b>${t.bags || 0}</b> parduota maišelių</span><span>🌍 <b>~${t.bags || 0} kg</b> išgelbėto maisto</span><span>👥 <b>${t.new_customers || 0}</b> nauji klientai</span>${d.reviews ? `<span>⭐ <b>${Number(d.rating).toFixed(1).replace('.', ',')}</b> (${d.reviews})</span>` : ''}</div>
       ${pct != null ? `<span style="font-size:14px;font-weight:700;color:${pct >= 0 ? 'var(--green-d)' : '#B42318'}">${pct >= 0 ? '+' : ''}${pct} % lyginant su praeitu mėnesiu</span>` : ''}
-      <details style="margin-top:4px"><summary class="linkbtn" style="cursor:pointer">⏰ Kasdienis priminimas: ${profile.remind_on === false ? 'išjungtas' : 'kasdien ' + String(profile.remind_time || '16:00').slice(0, 5)}</summary>
+      <details style="margin-top:4px"><summary class="linkbtn" style="cursor:pointer">⏰ Kasdienis priminimas: ${profile.remind_on === false ? 'išjungtas' : 'kasdien ' + String(profile.remind_time || '13:00').slice(0, 5)}</summary>
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
           <span class="muted" style="font-size:14px">Dienomis, kai dar nieko nepaskelbėte, atsiųsime laišką su mygtukais „3 / 5 / 10 maišelių“ – paspaudus pasiūlymas paskelbiamas iškart, toks pat kaip paskutinis.</span>
           <label class="consent" style="font-size:15px;color:var(--text)"><input type="checkbox" id="remOn" ${profile.remind_on === false ? '' : 'checked'}> Siųsti priminimą</label>
-          <div class="field" style="max-width:180px"><label for="remTime">Laikas</label><select id="remTime">${['10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'].map(h => `<option ${String(profile.remind_time || '16:00').slice(0, 5) === h ? 'selected' : ''}>${h}</option>`).join('')}</select></div>
+          <div class="field" style="max-width:180px"><label for="remTime">Laikas</label><select id="remTime">${['10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'].map(h => `<option ${String(profile.remind_time || '13:00').slice(0, 5) === h ? 'selected' : ''}>${h}</option>`).join('')}</select></div>
           <button class="btn small" type="button" id="remSave" style="align-self:flex-start">Išsaugoti</button></div></details>`;
     $('remSave').onclick = async () => {
       const upd = { remind_on: $('remOn').checked, remind_time: $('remTime').value };
