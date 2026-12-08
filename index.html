@@ -103,6 +103,20 @@
     .promo-tag .o { margin-top:6px; font-size:17px; }
   }
   @media (prefers-reduced-motion:reduce) { .promo-dot, .promo-track, .promo-tag { animation:none; } }
+  .promo-how { display:inline-block; margin-top:12px; font-weight:800; color:#04210F; text-decoration:underline; text-underline-offset:3px; }
+  .how-hero { background:#22C55E; color:#04210F; border-radius:28px; padding:clamp(22px,4vw,36px); box-shadow:8px 9px 0 #16A34A; margin-bottom:28px; }
+  .how-hero h1 { margin:0 0 10px; font-size:clamp(28px,5vw,44px); font-weight:800; letter-spacing:-.02em; text-shadow:3px 3px 0 #16A34A; }
+  .how-hero p { margin:0; font-size:clamp(16px,2vw,19px); font-weight:500; color:#06341A; max-width:36em; }
+  .how-t { font-size:clamp(22px,3vw,30px); margin:8px 0 14px; letter-spacing:-.01em; }
+  .how-steps { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:16px; }
+  .how-step { background:#fff; border:1px solid var(--line); border-radius:22px; padding:18px; display:flex; flex-direction:column; gap:6px; box-shadow:5px 6px 0 #DCFCE7; }
+  .how-step .n { width:40px; height:40px; border-radius:50%; background:#22C55E; color:#04210F; display:grid; place-items:center; font-weight:800; font-size:20px; margin-bottom:4px; }
+  .how-step b { font-size:18px; }
+  .how-step span:last-child { color:#5B665E; }
+  .how-note { background:#F0FDF4; border:1px solid #BBF7D0; border-radius:16px; padding:14px 16px; margin-bottom:10px; }
+  .how-cta { display:flex; gap:10px; flex-wrap:wrap; margin:22px 0 10px; }
+  @media (max-width:900px) { .how-steps { grid-template-columns:1fr 1fr; } }
+  @media (max-width:560px) { .how-steps { grid-template-columns:1fr; } }
   .rate.locked button { cursor:default; opacity:1; }
   .wallet { display:flex; flex-direction:column; gap:2px; background:#F0FDF4; border:1px solid #BBF7D0; border-radius:16px; padding:14px 16px; }
   .wallet b { font-size:30px; letter-spacing:-.02em; }
@@ -447,6 +461,7 @@
           <div class="promo-logo" aria-hidden="true">Dropis<span class="promo-dot"></span></div>
           <h1 class="promo-h">Neišparduotas maistas – perpus pigiau.</h1>
           <div class="promo-cats">Kepyklos · Kavinės · Valgyklos · Parduotuvės</div>
+          <a href="#kaip" class="promo-how">Kaip tai veikia? →</a>
           <div class="promo-tick" aria-label="Rezervuok · Atsiimk · Sutaupyk"><div class="promo-track" aria-hidden="true"><span>Rezervuok · Atsiimk · Sutaupyk ·&nbsp;</span><span>Rezervuok · Atsiimk · Sutaupyk ·&nbsp;</span></div></div>
         </div>
         <div class="promo-r" aria-hidden="true">
@@ -517,7 +532,7 @@
         <div class="list">
           <div class="card">Parduok tai, ką kitaip tektų išmesti</div>
           <div class="card">Darbuotojams nereikia nei telefono, nei skenerio</div>
-          <div class="card">Pirmosios įmonės prisijungia nemokamai</div>
+          <div class="card">Pirmosios įmonės prisijungia be komisinio</div>
         </div>
       </div>
     </section>
@@ -804,6 +819,31 @@
     <div id="aBody"></div>
   </div>
 
+  <!-- KAIP TAI VEIKIA -->
+  <div id="v-kaip" class="view hidden">
+    <section class="how-hero">
+      <h1>Kaip veikia Dropis?</h1>
+      <p>Kepyklos, kavinės ir parduotuvės vakare dažnai turi neparduoto maisto. Per Dropis jį gauni perpus pigiau, o maistas nenukeliauja į šiukšliadėžę.</p>
+    </section>
+    <h2 class="how-t">🛍️ Pirkėjams</h2>
+    <div class="how-steps">
+      <div class="how-step"><span class="n">1</span><b>Rask pasiūlymą</b><span>Pagrindiniame puslapyje ar žemėlapyje matai, kas šalia tavęs šiandien turi neparduoto maisto ir kiek jis kainuoja.</span></div>
+      <div class="how-step"><span class="n">2</span><b>Rezervuok ir sumokėk</b><span>Rezervuoji maišelį programėlėje. Kiekis ribotas, todėl kas pirmas – tas laimi.</span></div>
+      <div class="how-step"><span class="n">3</span><b>Atsiimk nurodytu laiku</b><span>Ateini į vietą, darbuotojo akivaizdoje perbrauki „Atsiimti“ ir gauni maišelį.</span></div>
+      <div class="how-step"><span class="n">4</span><b>Įvertink</b><span>Pažymėk žvaigždutes ir parodyk, ką gavai – taip padedi kitiems išsirinkti.</span></div>
+    </div>
+    <div class="how-note">🎁 <b>Kas maišelyje?</b> Dažniausiai tai staigmena – tai, kas tą dieną liko neparduota. Matysi kategoriją (kepiniai, patiekalai, desertai…) ir apytikslę vertę.</div>
+    <div class="how-note">⏰ <b>Negali ateiti?</b> Rezervaciją atšaukti gali ne vėliau kaip 2 val. iki atsiėmimo pradžios.</div>
+    <h2 class="how-t">🏪 Įmonėms</h2>
+    <div class="how-steps">
+      <div class="how-step"><span class="n">1</span><b>Užsiregistruok</b><span>Susikuri įmonės paskyrą ir prisijungi banko sąskaitą išmokoms. Užtrunka apie 5 minutes.</span></div>
+      <div class="how-step"><span class="n">2</span><b>Įkelk pasiūlymą</b><span>Nurodai, kiek maišelių turi, kainą ir atsiėmimo laiką. Kitą dieną pakartoji vienu paspaudimu.</span></div>
+      <div class="how-step"><span class="n">3</span><b>Atiduok maišelį</b><span>Pirkėjas ateina, parodo telefoną ir perbraukia „Atsiimti“. Jokio skenerio ar papildomos įrangos.</span></div>
+      <div class="how-step"><span class="n">4</span><b>Gauk pinigus</b><span>Pinigai kaupiasi tavo Dropis piniginėje ir kas mėnesį pervedami į banką. Komisinio iki 2027 m. birželio nėra – tik 0,45 € mokėjimo mokestis.</span></div>
+    </div>
+    <div class="how-cta"><a class="btn" href="#">Žiūrėti pasiūlymus</a><a class="btn ghost" href="#registracija?imone" data-role="pardavejas">Registruoti įmonę</a></div>
+  </div>
+
   <!-- D.U.K. IR TAISYKLĖS -->
   <div id="v-taisykles" class="view hidden">
     <div class="legal">
@@ -890,6 +930,7 @@
 
   <footer>
     <span>© Dropis, dropis.lt</span>
+    <span><a href="#kaip">Kaip tai veikia</a></span>
     <span><a href="#taisykles">D.U.K. ir taisyklės</a></span>
     <span>Kontaktai: <a href="mailto:info@dropis.lt">info@dropis.lt</a></span>
   </footer>
@@ -1015,7 +1056,7 @@
     }
   }
 
-  const views = ['home', 'greitai', 'pasiulymas', 'registracija', 'rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis', 'taisykles', 'admin'];
+  const views = ['home', 'kaip', 'greitai', 'pasiulymas', 'registracija', 'rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis', 'taisykles', 'admin'];
   function route() {
     if (recoveryMode) { showRecovery(); return; }
     const [h, q] = location.hash.replace('#', '').split('?');
