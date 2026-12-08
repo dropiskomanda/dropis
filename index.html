@@ -251,11 +251,15 @@
   .omore[open] > summary span::after { content:' ▴'; }
   .omore > summary small { font-weight:400; font-size:13px; }
   .omore-body { display:flex; flex-direction:column; gap:16px; padding:0 16px 16px; }
-  .impact { background:linear-gradient(135deg,#22C55E,#16A34A); color:#04210F; border:none; }
-  .impact .nums { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-  .impact .nums div { background:rgba(255,255,255,.85); border-radius:14px; padding:12px; text-align:center; }
-  .impact .nums b { display:block; font-size:clamp(20px,5vw,28px); font-weight:800; }
-  .impact .nums span { font-size:13px; }
+  .impact { background:#22C55E; color:#04210F; border:none; border-radius:28px; padding:clamp(20px,4vw,30px); box-shadow:8px 9px 0 #16A34A; gap:14px; position:relative; overflow:hidden; }
+  .impact::after { content:""; position:absolute; right:-40px; top:-40px; width:160px; height:160px; border-radius:50%; background:rgba(255,255,255,.14); pointer-events:none; }
+  .impact > b:first-child { font-size:clamp(24px,5vw,32px) !important; font-weight:800; letter-spacing:-.02em; text-shadow:3px 3px 0 #16A34A; }
+  .impact > span { font-weight:600; color:#06341A; }
+  .impact .nums { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; position:relative; z-index:1; }
+  .impact .nums div { background:#fff; border-radius:18px; padding:14px 10px; text-align:center; box-shadow:4px 5px 0 #16A34A; }
+  .impact .nums b { display:block; font-size:clamp(22px,5.5vw,32px); font-weight:800; letter-spacing:-.02em; color:#15803D; }
+  .impact .nums span { font-size:13px; color:#3F4A42; font-weight:600; }
+  .impact .btn { position:relative; z-index:1; box-shadow:4px 5px 0 #16A34A; }
   .showgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; }
   .showcard { background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
   .showcard img { width:100%; aspect-ratio:4/3; object-fit:cover; display:block; }
