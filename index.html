@@ -1221,8 +1221,7 @@
   const CHIPS = [
     ['', 'Visi', '✨'], ['patiekalai', 'Patiekalai', '🍲'], ['kepiniai', 'Kepiniai', '🥐'], ['bakaleja', 'Parduotuvių produktai', '🛒'],
     ['saldumynai', 'Saldumynai ir užkandžiai', '🍬'], ['gerimai', 'Nealkoholiniai gėrimai', '🥤'], ['kita', 'Kita', '🎁'],
-    ['@dabar', 'Atsiimk dabar', '⏰'],
-    ['@ypatingi', 'Ypatingi pasiūlymai', '🔥']
+    ['@dabar', 'Atsiimk dabar', '⏰']
   ];
   let selChip = '', chipsAll = false;
   function renderChips() {
@@ -1368,7 +1367,7 @@
       const { data: r } = await db.from('reservations').select('offer_id,status').eq('buyer_id', user.id);
       (r || []).filter(x => x.status !== 'atsaukta' && x.status !== 'laukia_mokejimo').forEach(x => mine.add(x.offer_id));
     }
-    const filters = { '@megstami': o => favOffers.has(o.id), '@dabar': isNow, '@herojai': o => heroes.has(o.seller_id), '@ypatingi': isSpecial };
+    const filters = { '@megstami': o => favOffers.has(o.id), '@dabar': isNow, '@herojai': o => heroes.has(o.seller_id) };
     let shown = data;
     if (selChip) shown = data.filter(filters[selChip] || (o => o.category === selChip));
     shown = sortOffers(shown);
@@ -1380,7 +1379,6 @@
       const popular = data.filter(o => popScore[o.id]).sort((a, b) => popScore[b.id] - popScore[a.id]).slice(0, 8);
       const sec = [
         ['⏰ Atsiimk dabar', 'Atsiėmimas vyksta dabar arba prasidės per valandą', data.filter(isNow)],
-        ['🔥 Ypatingi pasiūlymai', 'Didžiausios nuolaidos ir išskirti partneriai', data.filter(isSpecial)],
         ['📈 Šiandien populiariausi', 'Daugiausiai žiūrimi, rezervuojami ir pažymimi ❤️ šiandien', popular]
       ].filter(x => x[2].length);
       rows.innerHTML = sec.map(([t, d, arr]) => `<section class="rowsec"><h2>${t}</h2><p class="muted">${d}</p><div class="hrow">${arr.map(o => offerCard(o, mine)).join('')}</div></section>`).join('');
