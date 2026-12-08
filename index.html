@@ -472,6 +472,10 @@
     </div>
     <div id="homeMapWrap" class="hidden"><div id="homeMap" aria-label="Pasiūlymų žemėlapis"></div><p class="muted" id="homeMapNote" style="font-size:13px;margin:8px 0 0"></p></div>
     <div class="offers" id="offersList"></div>
+    <a href="#laukiu" id="waitCta" class="panel hidden" style="max-width:none;margin-top:16px;text-decoration:none;color:inherit;flex-direction:row;align-items:center;gap:14px">
+      <span style="font-size:34px" aria-hidden="true">🔔</span>
+      <span style="display:flex;flex-direction:column;gap:2px"><b style="font-size:17px">Šalia tavęs dar mažai pasiūlymų?</b><span class="muted">Palik el. paštą – pranešime, kai atsiras. →</span></span>
+    </a>
 
     <div id="filterSheet" class="fsheet hidden" role="dialog" aria-modal="true" aria-labelledby="fsTitle">
       <div class="sheet">
@@ -797,6 +801,20 @@
     <div id="aBody"></div>
   </div>
 
+  <!-- LAUKIANČIŲJŲ SĄRAŠAS -->
+  <div id="v-laukiu" class="view hidden">
+    <form class="panel" id="waitForm" style="margin:0 auto" novalidate>
+      <div style="font-size:44px" aria-hidden="true">🔔</div>
+      <h1 style="margin:0;font-size:28px">Pranešime, kai šalia tavęs atsiras pasiūlymų</h1>
+      <p class="muted" style="margin:0">Dropis – kepyklų, kavinių ir valgyklų neparduotas maistas perpus pigiau. Kol šalia tavęs pasiūlymų dar mažai, palik el. paštą ir gausi vieną laišką, kai atsiras pirmasis.</p>
+      <div class="field"><label for="wEmail">El. paštas</label><input id="wEmail" type="email" autocomplete="email" maxlength="200" placeholder="tavo@pastas.lt" required></div>
+      <div class="field"><label for="wPlace">Kur nori gauti pasiūlymus?</label><input id="wPlace" maxlength="200" placeholder="pvz., Žirmūnai, Vilnius arba gatvė ir miestas"></div>
+      <span class="muted" style="font-size:13px">Pranešime, kai pasiūlymas atsiras iki 5 km nuo šios vietos. El. paštą naudosime tik šiam vienam laiškui.</span>
+      <button class="btn" type="submit" id="wBtn">Pranešti man</button>
+      <div class="msg" id="wMsg" role="status"></div>
+    </form>
+  </div>
+
   <!-- D.U.K. IR TAISYKLĖS -->
   <div id="v-taisykles" class="view hidden">
     <div class="legal">
@@ -1002,7 +1020,7 @@
     }
   }
 
-  const views = ['home', 'greitai', 'pasiulymas', 'registracija', 'rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis', 'taisykles', 'admin'];
+  const views = ['home', 'laukiu', 'greitai', 'pasiulymas', 'registracija', 'rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis', 'taisykles', 'admin'];
   function route() {
     if (recoveryMode) { showRecovery(); return; }
     const [h, q] = location.hash.replace('#', '').split('?');
@@ -1020,6 +1038,7 @@
     if (v === 'registracija') showTab(q === 'prisijungti' || q === 'kita' || (!q && getAccs().length > 0));
     if (v === 'home') { $('guestInfo').classList.toggle('hidden', !!user); loadOffers(); }
     if (v === 'greitai') quickPost(q);
+    if (v === 'laukiu') { say($('wMsg'), ''); if (!$('wPlace').value && curLoc) $('wPlace').value = curLoc.label || ''; }
     if (v === 'pasiulymas') loadOfferPage(Number(new URLSearchParams(q || '').get('id')));
     if (v === 'rezervacijos') { const mk = new URLSearchParams(q || '').get('mok'); if (mk) confirmPaid(Number(mk)); else loadMyRes(); }
     if (v === 'pardavimas') loadSellerOffers();
@@ -1369,6 +1388,7 @@
     }
     $('allTitle').textContent = selChip === '@megstami' ? '❤️ Mėgstami' : selChip ? (CHIPS.find(c => c[0] === selChip) || [, ''])[1] : 'Visi pasiūlymai';
     lastShown = shown;
+    $('waitCta').classList.toggle('hidden', !!(shown.length >= 3 || (profile && profile.role === 'pardavejas')));
     if (homeView === 'map') renderHomeMap();
     list.innerHTML = shown.length ? shown.map(o => offerCard(o, mine)).join('') : `<div class="empty">${diet && !data.length ? 'Pasiūlymų pagal pasirinktą dietą dabar nėra.' : timeFilter ? 'Pasirinktu atsiėmimo laiku pasiūlymų nėra. Pabandyk kitą laiką.' : !selChip ? ($('fDay').value === '0' ? 'Šiandien pasiūlymų nėra. Pažiūrėk, kas siūloma rytoj.' : 'Rytojui pasiūlymų dar nėra.') : selChip === '@megstami' ? (favOffers.size ? 'Tavo pažymėti pasiūlymai jau pasibaigė arba neatitinka filtrų.' : 'Dar neturi mėgstamų. Paspausk ♡ pasiūlymo kampe, ir jis atsiras čia.') : selChip ? 'Šioje kategorijoje pasiūlymų dabar nėra.' : empty}</div>`;
     document.querySelectorAll('#v-home [data-reserve]').forEach(b => b.onclick = () => {
@@ -1696,7 +1716,18 @@
       if (aTab === 'nustatymai') return aSettings();
     } catch (e) { body.innerHTML = ''; }
   }
+  async function aWaitStats() {
+    try {
+      const w = await arpc('admin_waitlist_stats');
+      const box = document.createElement('div');
+      box.innerHTML = `<h3 style="margin:20px 0 10px">Laukiančių pirkėjų sąrašas</h3><div class="stats">${stat(w.total, 'Paliko el. paštą', true)}${stat(w.waiting, 'Dar laukia pasiūlymo')}</div>`
+        + (w.by_city.length ? `<p class="muted" style="margin:10px 0 0">${w.by_city.map(c => esc(c.city) + ': <b>' + c.n + '</b>').join(' · ')}</p>` : '')
+        + `<p class="muted" style="margin:6px 0 0;font-size:13px">Nuoroda dalintis: <b>dropis.vercel.app/#laukiu</b></p>`;
+      $('aBody').appendChild(box);
+    } catch (e) {}
+  }
   function aStats(st) {
+    setTimeout(aWaitStats, 0);
     const pct = (st.picked_total + st.cancelled_total) ? Math.round(st.picked_total / (st.picked_total + st.cancelled_total) * 100) : 0;
     $('aBody').innerHTML = `
       <h3 style="margin:0 0 10px">Šiandien</h3>
@@ -2678,6 +2709,23 @@
       return shortAddr(d.address, (d.display_name || '').split(',').slice(0, 2).join(','));
     } catch (_) { return ''; }
   }
+
+  $('waitForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const msg = $('wMsg'), email = $('wEmail').value.trim(), place = $('wPlace').value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return say(msg, 'Įvesk teisingą el. pašto adresą.');
+    $('wBtn').disabled = true; say(msg, 'Saugoma…', true);
+    let lat = null, lng = null, city = null;
+    if (curLoc && place && place === (curLoc.label || '')) { lat = curLoc.lat; lng = curLoc.lng; }
+    else if (place) { const f = await geoSearch(place); if (f[0]) { lat = f[0].lat; lng = f[0].lng; } }
+    if (place) city = place.split(',').pop().trim() || null;
+    const { error } = await db.rpc('join_buyer_waitlist', { p_email: email, p_place: place || null, p_city: city, p_lat: lat, p_lng: lng });
+    $('wBtn').disabled = false;
+    if (error) return say(msg, (error.message || '').includes('el. pašto') ? 'Įvesk teisingą el. pašto adresą.' : 'Nepavyko išsaugoti. Pabandyk dar kartą.');
+    say(msg, '✓ Ačiū! Parašysime, kai šalia tavęs atsiras pirmas pasiūlymas. Pasidalink su draugais – kuo daugiau laukiančių, tuo greičiau prisijungs kavinės.', true);
+    $('wEmail').value = '';
+    try { window.va && window.va('event', { name: 'laukiu' }); } catch (_) {}
+  };
 
   function setLoc(loc) {
     curLoc = loc;
