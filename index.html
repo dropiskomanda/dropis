@@ -1840,8 +1840,11 @@
       <span class="muted" style="font-size:14px">Įjungus, įmonių, prijungusių išmokas, pasiūlymus pirkėjai apmoka kortele rezervuodami. Pinigai pervedami įmonei po atsiėmimo. Kitų įmonių pasiūlymai lieka su mokėjimu vietoje.</span>
       <div class="field"><label for="asFee">Komisinis nuo pardavimo, %</label><input id="asFee" type="number" min="0" max="50" step="0.5" style="max-width:140px"></div>
       <button class="btn small" type="button" id="asFeeSave" style="align-self:flex-start">Išsaugoti komisinį</button>
+      <div class="field"><label for="asFix">Mokėjimo mokestis įmonei, € už maišelį</label><input id="asFix" type="number" min="0" max="2" step="0.01" style="max-width:140px"><span class="muted" style="font-size:13px">Išskaičiuojamas iš įmonės išmokos ir padengia Stripe mokesčius. Pridedamas prie komisinio. Jei komisinis jau apima viską, nustatyk 0.</span></div>
+      <button class="btn small" type="button" id="asFixSave" style="align-self:flex-start">Išsaugoti mokėjimo mokestį</button>
     </div>`;
-    loadPayInfo().then(() => { $('asFee').value = payInfo.commission ?? 0; });
+    loadPayInfo().then(() => { $('asFee').value = payInfo.commission ?? 0; $('asFix').value = payInfo.fixed_fee ?? 0; });
+    $('asFixSave').onclick = async () => { try { await arpc('admin_set_fixed_fee', { p_fee: Number($('asFix').value) || 0 }); toast('Mokėjimo mokestis išsaugotas', 2500); } catch (e) {} };
     $('asPay').onchange = async () => { try { await arpc('admin_set_setting', { p_key: 'mokejimai', p_value: $('asPay').checked }); toast('Išsaugota', 2500); } catch (e) { $('asPay').checked = !$('asPay').checked; } };
     $('asFeeSave').onclick = async () => { try { await arpc('admin_set_commission', { p_pct: Number($('asFee').value) || 0 }); toast('Komisinis išsaugotas', 2500); } catch (e) {} };
     $('asReq').onchange = async () => { try { await arpc('admin_set_setting', { p_key: 'reikalauti_rekvizitu', p_value: $('asReq').checked }); toast('Išsaugota', 2500); } catch (e) { $('asReq').checked = !$('asReq').checked; } };
