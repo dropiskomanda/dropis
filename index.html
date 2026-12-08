@@ -103,6 +103,7 @@
     .promo-tag .o { margin-top:6px; font-size:17px; }
   }
   @media (prefers-reduced-motion:reduce) { .promo-dot, .promo-track, .promo-tag { animation:none; } }
+  .rate.locked button { cursor:default; opacity:1; }
   .wallet { display:flex; flex-direction:column; gap:2px; background:#F0FDF4; border:1px solid #BBF7D0; border-radius:16px; padding:14px 16px; }
   .wallet b { font-size:30px; letter-spacing:-.02em; }
   .pill { display:inline-block; background:var(--green-l); color:var(--green-d); border-radius:999px; padding:6px 14px; font-size:14px; font-weight:600; }
@@ -1909,15 +1910,16 @@
           <p class="muted" style="margin:0;font-size:13px">Perbrauk tik būdamas vietoje, darbuotojo akivaizdoje.</p>
           <div class="row-btns"><button class="btn ghost small" data-share-res="${r.id}">📤 Pasidalink su draugu</button>${lateCancel(o) ? '' : `<button class="btn danger small" data-cancel="${r.id}">Atšaukti rezervaciją</button>`}</div>${lateCancel(o) ? '<span class="muted" style="font-size:13px">Atšaukti nebegalima – iki atsiėmimo liko mažiau nei 2 val.</span>' : `<span class="muted" style="font-size:13px">Atšaukti galima iki ${new Date(new Date(o.pickup_start).getTime() - 7200000).toLocaleTimeString('lt-LT', { hour: '2-digit', minute: '2-digit' })}</span>`}` : ''}
         ${r.status === 'atsiimta' && r.picked_up_at ? `<div class="muted">Atsiimta ${new Date(r.picked_up_at).toLocaleString('lt-LT')}</div>` : ''}
-        ${r.status === 'atsiimta' ? `<div><b style="font-size:14px">${rated[r.id] ? 'Tavo įvertinimas' : 'Įvertink įmonę'}</b><div class="rate" data-rate="${r.id}">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" class="${(rated[r.id] || 0) >= n ? 'on' : ''}" aria-label="${n} žvaigždutės">★</button>`).join('')}</div></div>` : ''}
+        ${r.status === 'atsiimta' ? `<div><b style="font-size:14px">${rated[r.id] ? 'Tavo įvertinimas' : 'Įvertink įmonę'}</b><div class="rate${rated[r.id] ? ' locked' : ''}" data-rate="${r.id}">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" class="${(rated[r.id] || 0) >= n ? 'on' : ''}" aria-label="${n} žvaigždutės"${rated[r.id] ? ' disabled' : ''}>★</button>`).join('')}</div>${rated[r.id] ? '' : '<span class="muted" style="font-size:12px">Įvertinimo vėliau pakeisti nebus galima.</span>'}</div>` : ''}
         ${r.status === 'atsiimta' ? `<details class="revbox"${myRev[r.id] && (myRev[r.id].photos || []).length ? '' : ''}><summary class="linkbtn" style="cursor:pointer">${myRev[r.id] && (myRev[r.id].photos || []).length ? '📸 Tavo nuotraukos (' + myRev[r.id].photos.length + ')' : '📸 Parodyk, ką gavai'}</summary>
           <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
             <span class="muted" style="font-size:14px">Nufotografuok maišelio turinį – tai labiausiai padeda kitiems apsispręsti, o įmonė pamatys, kad tau patiko.</span>
             ${myRev[r.id] && ((myRev[r.id].photos || []).length || myRev[r.id].text) ? `<span style="font-size:14px">${myRev[r.id].approved === true ? '✅ Paskelbta' : myRev[r.id].approved === false ? '✖ Nepaskelbta' : '⏳ Laukia peržiūros'}</span>` : ''}
             ${(myRev[r.id] && myRev[r.id].photos || []).length ? `<div class="revthumbs">${myRev[r.id].photos.map(u => `<img src="${esc(u)}" alt="Tavo nuotrauka">`).join('')}</div>` : ''}
-            <input type="file" accept="image/*" multiple data-rev-files="${r.id}" aria-label="Nuotraukos (iki 3)">
-            <textarea data-rev-text="${r.id}" maxlength="300" rows="2" placeholder="pvz., 5 bandelės ir batonas, viskas šviežia!">${esc((myRev[r.id] && myRev[r.id].text) || '')}</textarea>
-            <button class="btn small" data-rev-save="${r.id}" style="align-self:flex-start">Išsaugoti</button></div></details>` : ''}
+            ${myRev[r.id] && ((myRev[r.id].photos || []).length || myRev[r.id].text) ? `${myRev[r.id].text ? `<p style="margin:0">„${esc(myRev[r.id].text)}“</p>` : ''}<span class="muted" style="font-size:13px">Atsiliepimas pateiktas – jo keisti nebegalima.</span>` : `<input type="file" accept="image/*" multiple data-rev-files="${r.id}" aria-label="Nuotraukos (iki 3)">
+            <textarea data-rev-text="${r.id}" maxlength="300" rows="2" placeholder="pvz., 5 bandelės ir batonas, viskas šviežia!"></textarea>
+            <span class="muted" style="font-size:12px">Pateikto atsiliepimo vėliau pakeisti nebus galima.</span>
+            <button class="btn small" data-rev-save="${r.id}" style="align-self:flex-start">Pateikti</button>`}</div></details>` : ''}
         <div class="msg" id="mr-${r.id}"></div></div>`;
     }).join('');
     list.querySelectorAll('[data-share-res]').forEach(b => b.onclick = () => {
@@ -1954,11 +1956,14 @@
       if (error) return say($('mr-' + b.dataset.unpend), translate(error));
       loadMyRes();
     });
-    list.querySelectorAll('[data-rate]').forEach(box => box.querySelectorAll('button').forEach(b => b.onclick = async () => {
+    list.querySelectorAll('[data-rate]:not(.locked)').forEach(box => box.querySelectorAll('button').forEach(b => b.onclick = async () => {
       const n = Number(b.dataset.n), id = Number(box.dataset.rate);
+      if (box.classList.contains('locked')) return;
       const { error } = await db.rpc('rate_seller', { p_reservation_id: id, p_stars: n });
       if (error) return say($('mr-' + id), translate(error));
-      box.querySelectorAll('button').forEach(x => x.classList.toggle('on', Number(x.dataset.n) <= n));
+      box.querySelectorAll('button').forEach(x => { x.classList.toggle('on', Number(x.dataset.n) <= n); x.disabled = true; });
+      box.classList.add('locked'); rated[id] = n;
+      if (box.nextElementSibling) box.nextElementSibling.remove();
       say($('mr-' + id), 'Ačiū už įvertinimą!', true);
     }));
     list.querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => {
