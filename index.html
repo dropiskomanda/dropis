@@ -520,10 +520,6 @@
     </div>
     <div id="homeMapWrap" class="hidden"><div id="homeMap" aria-label="Pasiūlymų žemėlapis"></div><p class="muted" id="homeMapNote" style="font-size:13px;margin:8px 0 0"></p></div>
     <div class="offers" id="offersList"></div>
-    <a href="#laukiu" id="waitCta" class="panel hidden" style="max-width:none;margin-top:16px;text-decoration:none;color:inherit;flex-direction:row;align-items:center;gap:14px">
-      <span style="font-size:34px" aria-hidden="true">🔔</span>
-      <span style="display:flex;flex-direction:column;gap:2px"><b style="font-size:17px">Šalia tavęs dar mažai pasiūlymų?</b><span class="muted">Palik el. paštą – pranešime, kai atsiras. →</span></span>
-    </a>
 
     <div id="filterSheet" class="fsheet hidden" role="dialog" aria-modal="true" aria-labelledby="fsTitle">
       <div class="sheet">
@@ -1511,7 +1507,6 @@
     }
     $('allTitle').textContent = selChip === '@megstami' ? '❤️ Mėgstami' : selChip ? (CHIPS.find(c => c[0] === selChip) || [, ''])[1] : 'Visi pasiūlymai';
     lastShown = shown;
-    $('waitCta').classList.toggle('hidden', !!(shown.length >= 3 || (profile && profile.role === 'pardavejas')));
     if (homeView === 'map') renderHomeMap();
     list.innerHTML = shown.length ? shown.map(o => offerCard(o, mine)).join('') : `<div class="empty">${diet && !data.length ? 'Pasiūlymų pagal pasirinktą dietą dabar nėra.' : timeFilter ? 'Pasirinktu atsiėmimo laiku pasiūlymų nėra. Pabandyk kitą laiką.' : !selChip ? ($('fDay').value === '0' ? 'Šiandien pasiūlymų nėra. Pažiūrėk, kas siūloma rytoj.' : 'Rytojui pasiūlymų dar nėra.') : selChip === '@megstami' ? (favOffers.size ? 'Tavo pažymėti pasiūlymai jau pasibaigė arba neatitinka filtrų.' : 'Dar neturi mėgstamų. Paspausk ♡ pasiūlymo kampe, ir jis atsiras čia.') : selChip ? 'Šioje kategorijoje pasiūlymų dabar nėra.' : empty}</div>`;
     document.querySelectorAll('#v-home [data-reserve]').forEach(b => b.onclick = () => {
