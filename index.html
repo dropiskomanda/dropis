@@ -1064,6 +1064,7 @@
       showTab(q === 'prisijungti' || q === 'kita' || (!q && getAccs().length > 0));
       const buyerOpt = document.querySelector('input[name="role"][value="pirkejas"]').closest('label');
       buyerOpt.classList.toggle('hidden', prelaunch);
+      if (prelaunch) $('refBanner').classList.add('hidden');
       if (prelaunch || q === 'imone') { const sr = document.querySelector('input[name="role"][value="pardavejas"]'); sr.checked = true; sr.dispatchEvent(new Event('change')); }
     }
     if (v === 'home') { $('guestInfo').classList.toggle('hidden', !!user); loadOffers(); }
