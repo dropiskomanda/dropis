@@ -811,16 +811,26 @@
       <div id="wCount" class="badge hidden" style="align-self:flex-start;font-size:15px;padding:8px 12px"></div>
       <div class="field"><label for="wCity">Tavo miestas</label><select id="wCity"><option>Vilnius</option><option>Kaunas</option><option>Klaipėda</option><option>Šiauliai</option><option>Panevėžys</option><option>Alytus</option><option>Marijampolė</option><option>Mažeikiai</option><option>Jonava</option><option>Utena</option><option>Kėdainiai</option><option>Telšiai</option><option>Tauragė</option><option>Ukmergė</option><option>Visaginas</option><option>Palanga</option><option>Druskininkai</option><option>Kitas miestas</option></select></div>
       <div class="field"><label for="wEmail">El. paštas</label><input id="wEmail" type="email" autocomplete="email" maxlength="200" placeholder="tavo@pastas.lt" required></div>
-      <div class="card" style="background:#F2FBF4;border-color:#CFEBD6;padding:12px 14px">🎁 <b>Tarp laukiančiųjų išdalinsime 20 nemokamų maišelių.</b> Kiekvienas pakviestas draugas – dar vienas šansas laimėti.</div>
+      <div class="card" style="background:#F2FBF4;border-color:#CFEBD6;padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+        <span>🥐 Kepiniai, patiekalai ir desertai, kurie kitaip būtų išmesti</span>
+        <span>💸 Už pusę kainos ar pigiau</span>
+        <span>📍 Atsiimi pats, šalia namų ar darbo</span>
+      </div>
       <button class="btn" type="submit" id="wBtn">Pranešti man</button>
-      <span class="muted" style="font-size:13px">El. paštą naudosime tik pranešti apie Dropis paleidimą tavo mieste ir apie loterijos laimėjimą.</span>
+      <span class="muted" style="font-size:13px">El. paštą naudosime tik pranešti, kai Dropis startuos tavo mieste. Jokių kitų laiškų.</span>
       <div class="msg" id="wMsg" role="status"></div>
       <div id="wShare" class="hidden" style="display:flex;flex-direction:column;gap:10px">
-        <b style="font-size:17px">Pakviesk draugus ir padidink šansus</b>
+        <b style="font-size:17px">Pakviesk draugus</b><span class="muted">Kuo daugiau žmonių laukia tavo mieste, tuo greičiau prisijungs kavinės ir kepyklos.</span>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="wLink" readonly style="flex:1;min-width:200px" aria-label="Tavo pakvietimo nuoroda"><button class="btn small" type="button" id="wCopy">Kopijuoti</button><button class="btn ghost small" type="button" id="wNative">Dalintis</button></div>
         <span class="muted" id="wInvited"></span>
       </div>
     </form>
+    <div class="panel" style="margin:16px auto 0;gap:8px">
+      <b style="font-size:17px">Esate kavinė, kepykla ar valgykla?</b>
+      <span class="muted">Užsiregistruokite dabar ir būkite tarp pirmųjų, kuriuos pamatys laukiantys pirkėjai.</span>
+      <a class="btn" href="#registracija?imone" data-role="pardavejas" style="align-self:flex-start">Registruoti įmonę</a>
+      <a href="#registracija?prisijungti" style="font-size:14px">Jau turite paskyrą? Prisijungti</a>
+    </div>
   </div>
 
   <!-- D.U.K. IR TAISYKLĖS -->
@@ -998,6 +1008,8 @@
 
   // ---------- Būsena ----------
   let user = null, profile = null;
+  let prelaunch = false, waitRef = null;
+  const prePreview = new URLSearchParams(location.search).has('perziura');
 
   function welcomePushAsk() {
     try { if (localStorage.getItem('dropis_push_welcome')) return; localStorage.setItem('dropis_push_welcome', '1'); } catch (e) { return; }
@@ -1015,7 +1027,11 @@
   function renderNav() {
     const r = profile && profile.role;
     let links;
-    if (!user) links = [['#', 'Visi pasiūlymai'], ['#registracija?prisijungti', 'Prisijungti'], ['#registracija?nauja', 'Registruotis']];
+    const pre = prelaunch && !(r === 'pardavejas' || (profile && profile.is_admin));
+    $('locBtn').classList.toggle('hidden', pre);
+    if (pre && !user) links = [['#laukiu', '🔔 Pranešti man'], ['#registracija?imone', 'Įmonėms']];
+    else if (pre) links = [['#laukiu', '🔔 Laukiančiųjų sąrašas'], ['#profilis', 'Profilis']];
+    else if (!user) links = [['#', 'Visi pasiūlymai'], ['#registracija?prisijungti', 'Prisijungti'], ['#registracija?nauja', 'Registruotis']];
     else if (r === 'pardavejas') links = [['#', 'Visi pasiūlymai'], ['#pardavimas', 'Įkelti pasiūlymą'], ['#uzsakymai', 'Gauti užsakymai'], ['#verslas', 'Verslo duomenys'], ['#profilis', 'Profilis']];
     else links = [['#', 'Visi pasiūlymai'], ['#megstami', '❤️ Mėgstami'], ['#rezervacijos', 'Mano rezervacijos'], ['#profilis', 'Profilis']];
     if (profile && profile.is_admin) links.push(['#admin', '⚙️ Valdymo skydas']);
@@ -1044,7 +1060,12 @@
     views.forEach(x => $('v-' + x).classList.toggle('hidden', x !== v));
     renderNav();
     window.scrollTo(0, 0);
-    if (v === 'registracija') showTab(q === 'prisijungti' || q === 'kita' || (!q && getAccs().length > 0));
+    if (v === 'registracija') {
+      showTab(q === 'prisijungti' || q === 'kita' || (!q && getAccs().length > 0));
+      const buyerOpt = document.querySelector('input[name="role"][value="pirkejas"]').closest('label');
+      buyerOpt.classList.toggle('hidden', prelaunch);
+      if (prelaunch || q === 'imone') { const sr = document.querySelector('input[name="role"][value="pardavejas"]'); sr.checked = true; sr.dispatchEvent(new Event('change')); }
+    }
     if (v === 'home') { $('guestInfo').classList.toggle('hidden', !!user); loadOffers(); }
     if (v === 'greitai') quickPost(q);
     if (v === 'laukiu') openWaitlist(new URLSearchParams(q || '').get('k'));
@@ -1875,7 +1896,7 @@
     const v = {}; (data || []).forEach(x => v[x.key] = x.value);
     $('aBody').innerHTML = `<div class="panel" style="max-width:640px;margin-bottom:16px">
       <label class="consent" style="font-size:16px;color:var(--text);font-weight:700"><input type="checkbox" id="asPre" ${v.pries_paleidima ? 'checked' : ''}> 🚀 Prieš paleidimą</label>
-      <span class="muted" style="font-size:14px">Įjungus, pirkėjai mato tik laukiančiųjų sąrašo puslapį (miestas, el. paštas, loterija, pakvietimai). Įmonės registruojasi ir įkelia pasiūlymus kaip įprastai, bet pirkėjai jų dar nemato.</span>
+      <span class="muted" style="font-size:14px">Įjungus, pirkėjai mato tik laukiančiųjų sąrašo puslapį (miestas, el. paštas, pakvietimai), o registruotis gali tik įmonės. Įmonės registruojasi ir įkelia pasiūlymus kaip įprastai, bet pirkėjai jų dar nemato.</span>
       <button class="btn small" type="button" id="asLaunch" style="align-self:flex-start">🎉 Paleisti dabar</button>
       <span class="muted" style="font-size:13px">Išjungia „Prieš paleidimą“ ir išsiunčia laišką „Dropis jau veikia“ visiems laukiantiems tuose miestuose, kur yra aktyvių pasiūlymų.</span>
     </div>
@@ -2733,9 +2754,9 @@
     } catch (_) { return ''; }
   }
 
-  let prelaunch = false, waitRef = null;
   async function loadPrelaunch() {
     try { const { data } = await db.from('app_settings').select('value').eq('key', 'pries_paleidima').maybeSingle(); prelaunch = !!(data && data.value); } catch (_) {}
+    if (prePreview) prelaunch = true;
   }
   function guessCity() {
     const t = (curLoc && curLoc.label) || '';
@@ -2771,10 +2792,10 @@
     say(msg, data.new ? '✓ Ačiū! Pranešime, kai Dropis startuos tavo mieste.' : '✓ Tu jau sąraše! Atnaujinome tavo miestą.', true);
     const link = location.origin + '/#laukiu?k=' + data.code;
     $('wLink').value = link;
-    $('wInvited').textContent = data.invited ? `Jau pakvietei: ${data.invited}. Tavo šansų laimėti: ${data.invited + 1}.` : 'Kol kas nepakvietei nė vieno. Kiekvienas draugas – papildomas šansas.';
+    $('wInvited').textContent = data.invited ? `Per tavo nuorodą jau užsiregistravo: ${data.invited}.` : '';
     $('wShare').classList.remove('hidden');
     $('wCopy').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('Nuoroda nukopijuota', 2000); } catch (_) { $('wLink').select(); } };
-    $('wNative').onclick = async () => { try { await navigator.share({ title: 'Dropis', text: 'Neparduotas maistas perpus pigiau – užsiregistruok ir gal laimėsi nemokamą maišelį!', url: link }); } catch (_) {} };
+    $('wNative').onclick = async () => { try { await navigator.share({ title: 'Dropis', text: 'Neparduotas maistas iš kepyklų ir kavinių perpus pigiau – užsiregistruok ir sužinok pirmas, kai startuos tavo mieste!', url: link }); } catch (_) {} };
     $('wNative').classList.toggle('hidden', !navigator.share);
     showWaitCount();
     try { window.va && window.va('event', { name: 'laukiu' }); } catch (_) {}
