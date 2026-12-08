@@ -105,8 +105,9 @@ Deno.serve(async (req) => {
     if (action === "payout") {
       if (!p.stripe_account_id || !p.stripe_ready) return json({ error: "Išmokos dar neprijungtos" }, 400);
       const { month } = ltMonth();
-      const r = await payoutSeller(admin, p as any, month, "Dropis išmoka");
-      if (!r.amount) return json({ error: r.skipped ? "Suma per maža išmokai – ji bus pervesta kartu su kito mėnesio išmoka." : "Šiuo metu nėra pinigų, kuriuos galima išsiimti." }, 400);
+      const r: any = await payoutSeller(admin, p as any, month, "Dropis išmoka", { accept: !!body.accept });
+      if (r.needConfirm) return json({ needConfirm: true, cost: r.cost, net: r.net });
+      if (!r.amount) return json({ error: r.skipped ? "Suma per maža išmokai – ji bus pervesta vėliau, kai susikaups daugiau." : "Šiuo metu nėra pinigų, kuriuos galima išsiimti." }, 400);
       return json({ ok: true, amount: r.amount, cost: r.cost });
     }
 

@@ -913,7 +913,7 @@
     </section>
 
     <section class="wl-biz">
-      <div><b>Esate kavinė, kepykla ar valgykla?</b><span>Paverskite vakarinius likučius pajamomis. Pirmosios įmonės jungiasi nemokamai.</span></div>
+      <div><b>Esate kavinė, kepykla ar valgykla?</b><span>Paverskite vakarinius likučius pajamomis. Pirmosios įmonės jungiasi be komisinio.</span></div>
       <div class="wl-bizbtns"><a class="wl-bizbtn" href="#registracija?imone" data-role="pardavejas">Registruoti įmonę</a><a href="#registracija?prisijungti" class="wl-login">Jau turite paskyrą? Prisijungti</a></div>
     </section>
   </div>
@@ -1770,7 +1770,7 @@
     let d;
     try { d = await payFn({ action: 'status' }); } catch (e) { st.innerHTML = `<div class="msg">${esc(e.message)}</div>`; return; }
     if (d.ready) st.innerHTML = `<div class="msg ok" style="display:block">✅ Išmokos prijungtos.</div>
-      <div class="wallet"><span class="muted">Tavo Dropis piniginė</span><b>${eur(d.available || 0)}</b><span class="muted" style="font-size:13px">${d.pending ? 'Dar ruošiama: ' + eur(d.pending) + ' (atsiras per kelias dienas). ' : ''}Pinigai į banką pervedami automatiškai kiekvieno mėnesio 1 d.</span></div>
+      <div class="wallet"><span class="muted">Tavo Dropis piniginė</span><b>${eur(d.available || 0)}</b><span class="muted" style="font-size:13px">${d.pending ? 'Dar ruošiama: ' + eur(d.pending) + ' (atsiras per kelias dienas). ' : ''}Pinigai į banką pervedami automatiškai kiekvieno mėnesio 1 d. (jei per mėnesį parduota labai mažai – kartu su kita išmoka).</span></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="payOut" ${(d.available || 0) > 0 ? '' : 'disabled'}>Išsiimti dabar</button><button class="btn ghost small" type="button" id="payDash">Išmokų istorija</button></div>`;
     else if (d.has) st.innerHTML = `<div class="msg" style="display:block">${d.submitted ? '⏳ Stripe tikrina tavo duomenis. Paprastai tai užtrunka kelias minutes.' : 'Registracija Stripe dar nebaigta.'}</div><button class="btn" type="button" id="payGo">${d.submitted ? 'Peržiūrėti duomenis' : 'Tęsti registraciją'}</button>`;
     else st.innerHTML = `<span>Kad galėtum priimti mokėjimus kortele, prijunk savo banko sąskaitą. Užtruks ~5 min.</span><button class="btn" type="button" id="payGo" style="align-self:flex-start">Prijungti išmokas</button>`;
@@ -1780,8 +1780,15 @@
     };
     if ($('payOut')) $('payOut').onclick = async () => {
       $('payOut').disabled = true;
-      try { const r = await payFn({ action: 'payout' }); say($('payMsg'), `✅ ${eur(r.amount)} išsiųsta į tavo banko sąskaitą${r.cost ? ' (pervedimo mokestis ' + eur(r.cost) + ')' : ''}. Paprastai ateina per 1–3 darbo dienas.`, true); renderPayPanel(); }
-      catch (e) { say($('payMsg'), e.message); $('payOut').disabled = false; }
+      const accept = $('payOut').dataset.accept === '1';
+      try {
+        const r = await payFn({ action: 'payout', accept });
+        if (r.needConfirm) {
+          say($('payMsg'), `Šį mėnesį parduota nedaug, todėl išsiimant dabar bus atskaitytas ${eur(r.cost)} pervedimo mokestis – gausi ${eur(r.net)}. Jei palauksi, mėnesio pabaigoje ar vėliau pinigai bus pervesti be šio mokesčio. Norėdamas vis tiek išsiimti, spausk mygtuką dar kartą.`);
+          $('payOut').dataset.accept = '1'; $('payOut').textContent = `Išsiimti ${eur(r.net)}`; $('payOut').disabled = false; return;
+        }
+        say($('payMsg'), `✅ ${eur(r.amount)} išsiųsta į tavo banko sąskaitą${r.cost ? ' (pervedimo mokestis ' + eur(r.cost) + ')' : ''}. Paprastai ateina per 1–3 darbo dienas.`, true); renderPayPanel();
+      } catch (e) { say($('payMsg'), e.message); $('payOut').disabled = false; }
     };
     if ($('payDash')) $('payDash').onclick = async () => {
       try { const r = await payFn({ action: 'dashboard' }); window.open(r.url, '_blank', 'noopener'); } catch (e) { say($('payMsg'), e.message); }

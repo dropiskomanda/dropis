@@ -79,7 +79,7 @@ Deno.serve(async () => {
       .eq("stripe_ready", true).not("stripe_account_id", "is", null).or(`last_auto_payout.is.null,last_auto_payout.neq.${month}`).limit(5);
     for (const p of sellers ?? []) {
       try {
-        const r = await payoutSeller(db, p as any, month, `Dropis išmoka ${month}`);
+        const r = await payoutSeller(db, p as any, month, `Dropis išmoka ${month}`, { auto: true });
         if (r.amount) out.payouts++;
         await db.from("profiles").update({ last_auto_payout: month }).eq("id", p.id);
       } catch (_) { out.errors++; }
