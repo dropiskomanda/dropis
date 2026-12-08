@@ -593,6 +593,7 @@
   <!-- PARDAVĖJO PASIŪLYMAI -->
   <div id="v-pardavimas" class="view hidden">
     <h2>Įkelti pasiūlymą</h2>
+    <div id="prelaunchBar" class="card hidden" style="margin-bottom:16px;border-color:#BFD8F5;background:#EEF5FD">🚀 <b>Dropis ruošiamas paleidimui.</b> Pirkėjai jūsų pasiūlymus pamatys nuo paleidimo dienos. Jau dabar užpildykite verslo duomenis, prijunkite išmokas ir nustatykite automatiškai kartojamus pasiūlymus – paleidimo dieną viskas veiks savaime.</div>
     <div id="sellerStats" class="statgrid" style="margin-bottom:16px"></div>
     <div id="needProfile" class="card hidden" style="margin-bottom:16px;border-color:#F3D9A4;background:#FFF8E8">
       Prieš įkeldamas pasiūlymą, užpildyk <a href="#verslas">verslo duomenis</a>: pavadinimą ir adresą, kur pirkėjai atsiims užsakymus.
@@ -804,14 +805,21 @@
   <!-- LAUKIANČIŲJŲ SĄRAŠAS -->
   <div id="v-laukiu" class="view hidden">
     <form class="panel" id="waitForm" style="margin:0 auto" novalidate>
-      <div style="font-size:44px" aria-hidden="true">🔔</div>
-      <h1 style="margin:0;font-size:28px">Pranešime, kai šalia tavęs atsiras pasiūlymų</h1>
-      <p class="muted" style="margin:0">Dropis – kepyklų, kavinių ir valgyklų neparduotas maistas perpus pigiau. Kol šalia tavęs pasiūlymų dar mažai, palik el. paštą ir gausi vieną laišką, kai atsiras pirmasis.</p>
+      <div style="font-size:44px" aria-hidden="true">🥐</div>
+      <h1 style="margin:0;font-size:28px;line-height:1.15" id="wTitle">Neparduotas maistas perpus pigiau – jau greitai</h1>
+      <p class="muted" style="margin:0">Kepyklos, kavinės ir valgyklos vakare parduos tai, kas liko, staigmenų maišeliais už pusę kainos ar pigiau. Palik el. paštą – pranešime, kai Dropis startuos tavo mieste.</p>
+      <div id="wCount" class="badge hidden" style="align-self:flex-start;font-size:15px;padding:8px 12px"></div>
+      <div class="field"><label for="wCity">Tavo miestas</label><select id="wCity"><option>Vilnius</option><option>Kaunas</option><option>Klaipėda</option><option>Šiauliai</option><option>Panevėžys</option><option>Alytus</option><option>Marijampolė</option><option>Mažeikiai</option><option>Jonava</option><option>Utena</option><option>Kėdainiai</option><option>Telšiai</option><option>Tauragė</option><option>Ukmergė</option><option>Visaginas</option><option>Palanga</option><option>Druskininkai</option><option>Kitas miestas</option></select></div>
       <div class="field"><label for="wEmail">El. paštas</label><input id="wEmail" type="email" autocomplete="email" maxlength="200" placeholder="tavo@pastas.lt" required></div>
-      <div class="field"><label for="wPlace">Kur nori gauti pasiūlymus?</label><input id="wPlace" maxlength="200" placeholder="pvz., Žirmūnai, Vilnius arba gatvė ir miestas"></div>
-      <span class="muted" style="font-size:13px">Pranešime, kai pasiūlymas atsiras iki 5 km nuo šios vietos. El. paštą naudosime tik šiam vienam laiškui.</span>
+      <div class="card" style="background:#F2FBF4;border-color:#CFEBD6;padding:12px 14px">🎁 <b>Tarp laukiančiųjų išdalinsime 20 nemokamų maišelių.</b> Kiekvienas pakviestas draugas – dar vienas šansas laimėti.</div>
       <button class="btn" type="submit" id="wBtn">Pranešti man</button>
+      <span class="muted" style="font-size:13px">El. paštą naudosime tik pranešti apie Dropis paleidimą tavo mieste ir apie loterijos laimėjimą.</span>
       <div class="msg" id="wMsg" role="status"></div>
+      <div id="wShare" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+        <b style="font-size:17px">Pakviesk draugus ir padidink šansus</b>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="wLink" readonly style="flex:1;min-width:200px" aria-label="Tavo pakvietimo nuoroda"><button class="btn small" type="button" id="wCopy">Kopijuoti</button><button class="btn ghost small" type="button" id="wNative">Dalintis</button></div>
+        <span class="muted" id="wInvited"></span>
+      </div>
     </form>
   </div>
 
@@ -1029,6 +1037,7 @@
     if (v === 'megstami') { v = 'home'; selChip = '@megstami'; renderChips(); }
     else if (v === 'home' && selChip === '@megstami' && !location.hash.startsWith('#megstami')) { selChip = ''; renderChips(); }
     if (!views.includes(v)) v = 'home';
+    if (prelaunch && ['home', 'pasiulymas'].includes(v) && !(profile && (profile.role === 'pardavejas' || profile.is_admin))) v = 'laukiu';
     if (['rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis', 'admin'].includes(v) && !user) v = 'registracija';
     if (v === 'admin' && user && !(profile && profile.is_admin)) v = 'home';
     if (v === 'registracija' && user && q !== 'kita') v = profile && profile.role === 'pardavejas' ? 'pardavimas' : 'home';
@@ -1038,7 +1047,8 @@
     if (v === 'registracija') showTab(q === 'prisijungti' || q === 'kita' || (!q && getAccs().length > 0));
     if (v === 'home') { $('guestInfo').classList.toggle('hidden', !!user); loadOffers(); }
     if (v === 'greitai') quickPost(q);
-    if (v === 'laukiu') { say($('wMsg'), ''); if (!$('wPlace').value && curLoc) $('wPlace').value = curLoc.label || ''; }
+    if (v === 'laukiu') openWaitlist(new URLSearchParams(q || '').get('k'));
+    if (v === 'pardavimas') $('prelaunchBar').classList.toggle('hidden', !prelaunch);
     if (v === 'pasiulymas') loadOfferPage(Number(new URLSearchParams(q || '').get('id')));
     if (v === 'rezervacijos') { const mk = new URLSearchParams(q || '').get('mok'); if (mk) confirmPaid(Number(mk)); else loadMyRes(); }
     if (v === 'pardavimas') loadSellerOffers();
@@ -1722,6 +1732,7 @@
       const box = document.createElement('div');
       box.innerHTML = `<h3 style="margin:20px 0 10px">Laukiančių pirkėjų sąrašas</h3><div class="stats">${stat(w.total, 'Paliko el. paštą', true)}${stat(w.waiting, 'Dar laukia pasiūlymo')}</div>`
         + (w.by_city.length ? `<p class="muted" style="margin:10px 0 0">${w.by_city.map(c => esc(c.city) + ': <b>' + c.n + '</b>').join(' · ')}</p>` : '')
+        + (w.top.length ? `<p class="muted" style="margin:6px 0 0">Daugiausiai pakvietė: ${w.top.map(t => esc(t.email) + ' (' + t.n + ')').join(', ')}</p>` : '')
         + `<p class="muted" style="margin:6px 0 0;font-size:13px">Nuoroda dalintis: <b>dropis.vercel.app/#laukiu</b></p>`;
       $('aBody').appendChild(box);
     } catch (e) {}
@@ -1862,7 +1873,13 @@
   async function aSettings() {
     const { data } = await db.from('app_settings').select('key, value');
     const v = {}; (data || []).forEach(x => v[x.key] = x.value);
-    $('aBody').innerHTML = `<div class="panel" style="max-width:640px">
+    $('aBody').innerHTML = `<div class="panel" style="max-width:640px;margin-bottom:16px">
+      <label class="consent" style="font-size:16px;color:var(--text);font-weight:700"><input type="checkbox" id="asPre" ${v.pries_paleidima ? 'checked' : ''}> 🚀 Prieš paleidimą</label>
+      <span class="muted" style="font-size:14px">Įjungus, pirkėjai mato tik laukiančiųjų sąrašo puslapį (miestas, el. paštas, loterija, pakvietimai). Įmonės registruojasi ir įkelia pasiūlymus kaip įprastai, bet pirkėjai jų dar nemato.</span>
+      <button class="btn small" type="button" id="asLaunch" style="align-self:flex-start">🎉 Paleisti dabar</button>
+      <span class="muted" style="font-size:13px">Išjungia „Prieš paleidimą“ ir išsiunčia laišką „Dropis jau veikia“ visiems laukiantiems tuose miestuose, kur yra aktyvių pasiūlymų.</span>
+    </div>
+    <div class="panel" style="max-width:640px">
       <label class="consent" style="font-size:16px;color:var(--text);font-weight:700"><input type="checkbox" id="asReq" ${v.reikalauti_rekvizitu ? 'checked' : ''}> Įmonės privalo pateikti rekvizitus</label>
       <span class="muted" style="font-size:14px">Įjungus, įmonė galės skelbti pasiūlymus tik tada, kai patvirtinsi jos rekvizitus skiltyje „🏪 Įmonės“, o maisto pasiūlymams reikės VMVT numerio. Išjungta – skelbti gali iš karto (patogu testuojant).</span>
     </div>
@@ -1876,6 +1893,12 @@
     </div>`;
     loadPayInfo().then(() => { $('asFee').value = payInfo.commission ?? 0; $('asFix').value = payInfo.fixed_fee ?? 0; });
     $('asFixSave').onclick = async () => { try { await arpc('admin_set_fixed_fee', { p_fee: Number($('asFix').value) || 0 }); toast('Mokėjimo mokestis išsaugotas', 2500); } catch (e) {} };
+    $('asPre').onchange = async () => { try { await arpc('admin_set_setting', { p_key: 'pries_paleidima', p_value: $('asPre').checked }); prelaunch = $('asPre').checked; toast('Išsaugota', 2500); } catch (e) { $('asPre').checked = !$('asPre').checked; } };
+    $('asLaunch').onclick = async () => {
+      const b = $('asLaunch');
+      if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Spausk dar kartą – išsiųs laiškus visiems laukiantiems'; setTimeout(() => { delete b.dataset.sure; b.textContent = '🎉 Paleisti dabar'; }, 5000); return; }
+      try { const r = await arpc('admin_launch'); prelaunch = false; $('asPre').checked = false; toast(`🎉 Paleista! Laiškų išsiųsta: ${r.emails}`, 4000); } catch (e) {}
+    };
     $('asPay').onchange = async () => { try { await arpc('admin_set_setting', { p_key: 'mokejimai', p_value: $('asPay').checked }); toast('Išsaugota', 2500); } catch (e) { $('asPay').checked = !$('asPay').checked; } };
     $('asFeeSave').onclick = async () => { try { await arpc('admin_set_commission', { p_pct: Number($('asFee').value) || 0 }); toast('Komisinis išsaugotas', 2500); } catch (e) {} };
     $('asReq').onchange = async () => { try { await arpc('admin_set_setting', { p_key: 'reikalauti_rekvizitu', p_value: $('asReq').checked }); toast('Išsaugota', 2500); } catch (e) { $('asReq').checked = !$('asReq').checked; } };
@@ -2710,20 +2733,50 @@
     } catch (_) { return ''; }
   }
 
+  let prelaunch = false, waitRef = null;
+  async function loadPrelaunch() {
+    try { const { data } = await db.from('app_settings').select('value').eq('key', 'pries_paleidima').maybeSingle(); prelaunch = !!(data && data.value); } catch (_) {}
+  }
+  function guessCity() {
+    const t = (curLoc && curLoc.label) || '';
+    const o = [...$('wCity').options].find(x => x.value !== 'Kitas miestas' && t.includes(x.value));
+    return o ? o.value : 'Vilnius';
+  }
+  async function showWaitCount() {
+    const c = $('wCity').value;
+    try {
+      const { data } = await db.rpc('waitlist_count', { p_city: c });
+      const n = data ? data.city : 0;
+      $('wCount').textContent = n >= 20 ? `🔥 ${c}: jau laukia ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'žmogus' : (n % 10 >= 2 && n % 10 <= 9 && (n % 100 < 11 || n % 100 > 19)) ? 'žmonės' : 'žmonių'}` : '';
+      $('wCount').classList.toggle('hidden', n < 20);
+    } catch (_) {}
+  }
+  function openWaitlist(ref) {
+    if (ref) { waitRef = ref; try { localStorage.setItem('dropis_wref', ref); } catch (_) {} }
+    else { try { waitRef = localStorage.getItem('dropis_wref'); } catch (_) {} }
+    say($('wMsg'), '');
+    $('wTitle').textContent = prelaunch ? 'Neparduotas maistas perpus pigiau – jau greitai' : 'Pranešime, kai tavo mieste atsiras pasiūlymų';
+    if (!$('wCity').dataset.set) { $('wCity').value = guessCity(); $('wCity').dataset.set = '1'; }
+    showWaitCount();
+  }
+  $('wCity').onchange = showWaitCount;
   $('waitForm').onsubmit = async (e) => {
     e.preventDefault();
-    const msg = $('wMsg'), email = $('wEmail').value.trim(), place = $('wPlace').value.trim();
+    const msg = $('wMsg'), email = $('wEmail').value.trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return say(msg, 'Įvesk teisingą el. pašto adresą.');
     $('wBtn').disabled = true; say(msg, 'Saugoma…', true);
-    let lat = null, lng = null, city = null;
-    if (curLoc && place && place === (curLoc.label || '')) { lat = curLoc.lat; lng = curLoc.lng; }
-    else if (place) { const f = await geoSearch(place); if (f[0]) { lat = f[0].lat; lng = f[0].lng; } }
-    if (place) city = place.split(',').pop().trim() || null;
-    const { error } = await db.rpc('join_buyer_waitlist', { p_email: email, p_place: place || null, p_city: city, p_lat: lat, p_lng: lng });
+    const { data, error } = await db.rpc('join_buyer_waitlist', { p_email: email, p_city: $('wCity').value, p_ref: waitRef });
     $('wBtn').disabled = false;
     if (error) return say(msg, (error.message || '').includes('el. pašto') ? 'Įvesk teisingą el. pašto adresą.' : 'Nepavyko išsaugoti. Pabandyk dar kartą.');
-    say(msg, '✓ Ačiū! Parašysime, kai šalia tavęs atsiras pirmas pasiūlymas. Pasidalink su draugais – kuo daugiau laukiančių, tuo greičiau prisijungs kavinės.', true);
-    $('wEmail').value = '';
+    say(msg, data.new ? '✓ Ačiū! Pranešime, kai Dropis startuos tavo mieste.' : '✓ Tu jau sąraše! Atnaujinome tavo miestą.', true);
+    const link = location.origin + '/#laukiu?k=' + data.code;
+    $('wLink').value = link;
+    $('wInvited').textContent = data.invited ? `Jau pakvietei: ${data.invited}. Tavo šansų laimėti: ${data.invited + 1}.` : 'Kol kas nepakvietei nė vieno. Kiekvienas draugas – papildomas šansas.';
+    $('wShare').classList.remove('hidden');
+    $('wCopy').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('Nuoroda nukopijuota', 2000); } catch (_) { $('wLink').select(); } };
+    $('wNative').onclick = async () => { try { await navigator.share({ title: 'Dropis', text: 'Neparduotas maistas perpus pigiau – užsiregistruok ir gal laimėsi nemokamą maišelį!', url: link }); } catch (_) {} };
+    $('wNative').classList.toggle('hidden', !navigator.share);
+    showWaitCount();
     try { window.va && window.va('event', { name: 'laukiu' }); } catch (_) {}
   };
 
@@ -3141,7 +3194,7 @@
     user = session ? session.user : null;
     if (event === 'PASSWORD_RECOVERY') { recoveryMode = true; setTimeout(showRecovery, 0); return; }
     setTimeout(async () => {
-      await loadProfile();
+      await Promise.all([loadProfile(), loadPrelaunch()]);
       if (session && ['SIGNED_IN', 'TOKEN_REFRESHED', 'INITIAL_SESSION', 'USER_UPDATED'].includes(event)) rememberAccount(session);
       applyRef();
       if (!recoveryMode && event === 'SIGNED_IN' && location.hash.startsWith('#registracija')) location.hash = '#';
