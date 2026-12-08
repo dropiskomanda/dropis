@@ -2862,9 +2862,9 @@
     try {
       const { data } = await db.rpc('waitlist_count', { p_city: c });
       const n = data ? data.city : 0;
-      $('wCount').textContent = n >= 20 ? `🔥 ${c}: jau laukia ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'žmogus' : (n % 10 >= 2 && n % 10 <= 9 && (n % 100 < 11 || n % 100 > 19)) ? 'žmonės' : 'žmonių'}` : '';
-      $('wCount').classList.toggle('hidden', n < 20);
-    } catch (_) {}
+      $('wCount').textContent = n >= 20 ? `🔥 ${c}: jau laukia ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'žmogus' : (n % 10 >= 2 && n % 10 <= 9 && (n % 100 < 11 || n % 100 > 19)) ? 'žmonės' : 'žmonių'}` : `⭐ Prisijunk prie pirmųjų${c === 'Kitas miestas' ? '' : ' – ' + c}`;
+      $('wCount').classList.remove('hidden');
+    } catch (_) { $('wCount').textContent = '⭐ Prisijunk prie pirmųjų'; $('wCount').classList.remove('hidden'); }
   }
   function openWaitlist(ref) {
     if (ref) { waitRef = ref; try { localStorage.setItem('dropis_wref', ref); } catch (_) {} }
