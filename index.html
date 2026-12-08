@@ -103,6 +103,52 @@
     .promo-tag .o { margin-top:6px; font-size:17px; }
   }
   @media (prefers-reduced-motion:reduce) { .promo-dot, .promo-track, .promo-tag { animation:none; } }
+  /* Laukiančiųjų sąrašas */
+  .wl-hero { margin-bottom:28px; }
+  .wl-h { font-size:clamp(28px,4.2vw,50px); line-height:1.08; margin:18px 0 12px; color:#04210F; font-weight:800; letter-spacing:-.02em; max-width:13em; }
+  .wl-sub { font-size:clamp(16px,1.7vw,20px); margin:0 0 16px; max-width:30em; color:#06341A; font-weight:500; }
+  .wl-count { display:inline-block; background:#04210F; color:#fff; border-radius:999px; padding:8px 14px; font-weight:700; margin-bottom:12px; }
+  .wl-form { display:flex; flex-wrap:wrap; gap:8px; background:#fff; border-radius:20px; padding:8px; box-shadow:8px 9px 0 #16A34A; max-width:560px; }
+  .wl-form select, .wl-form input { border:0; background:#F2F5F1; border-radius:14px; padding:14px; font-size:16px; min-height:52px; color:#0F1A12; }
+  .wl-form select { flex:0 0 auto; }
+  .wl-form input { flex:1 1 200px; min-width:0; }
+  .wl-form button { flex:1 1 100%; border:0; border-radius:14px; background:#04210F; color:#fff; font-weight:800; font-size:18px; min-height:56px; cursor:pointer; }
+  .wl-form button:hover { background:#0B3A1E; }
+  .wl-form button:disabled { opacity:.6; }
+  .wl-note { font-size:14px; margin-top:10px; color:#06341A; }
+  .wl-hero .msg { margin-top:8px; }
+  .wl-share { display:flex; flex-direction:column; gap:10px; background:#fff; border-radius:20px; padding:18px; box-shadow:8px 9px 0 #16A34A; max-width:560px; color:#0F1A12; }
+  .wl-ok { font-size:24px; }
+  .wl-linkrow { display:flex; gap:8px; }
+  .wl-linkrow input { flex:1; min-width:0; border:1px solid var(--line); border-radius:12px; padding:12px; font-size:14px; }
+  .wl-linkrow button, .wl-sharebtns button, .wl-sharebtns a { border:0; border-radius:12px; background:#22C55E; color:#04210F; font-weight:800; padding:12px 14px; cursor:pointer; text-decoration:none; font-size:15px; }
+  .wl-sharebtns { display:flex; gap:8px; flex-wrap:wrap; }
+  .wl-sharebtns a { background:#F2F5F1; }
+  .wl-inv { color:#5B665E; font-size:14px; }
+  .wl-sec { margin:0 0 28px; }
+  .wl-sec h2 { font-size:clamp(24px,3vw,34px); margin:0 0 14px; letter-spacing:-.01em; }
+  .wl-steps { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .wl-step { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:20px; display:flex; flex-direction:column; gap:6px; }
+  .wl-step .n { width:40px; height:40px; border-radius:50%; background:#22C55E; color:#04210F; display:grid; place-items:center; font-weight:800; font-size:20px; margin-bottom:6px; }
+  .wl-step b { font-size:19px; }
+  .wl-step span:last-child { color:#5B665E; }
+  .wl-bags { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .wl-bag { background:#fff; border:1px solid var(--line); border-radius:22px; padding:18px; display:flex; flex-direction:column; gap:4px; box-shadow:6px 7px 0 #DCFCE7; }
+  .wl-bag .e { font-size:34px; }
+  .wl-bag b { font-size:17px; }
+  .wl-bag .v { color:#8A948C; font-size:14px; }
+  .wl-bag .pr { font-size:28px; font-weight:800; letter-spacing:-.02em; }
+  .wl-faq { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px 18px; margin-bottom:10px; }
+  .wl-faq summary { font-weight:700; font-size:17px; cursor:pointer; }
+  .wl-faq p { margin:10px 0 0; color:#3F4A42; }
+  .wl-biz { background:#04210F; color:#fff; border-radius:28px; padding:clamp(22px,4vw,36px); display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap; margin-bottom:12px; }
+  .wl-biz > div:first-child { display:flex; flex-direction:column; gap:6px; max-width:34em; }
+  .wl-biz b { font-size:clamp(20px,2.4vw,26px); }
+  .wl-biz span { color:#C9D6CC; }
+  .wl-bizbtns { display:flex; flex-direction:column; gap:8px; align-items:flex-start; }
+  .wl-bizbtn { background:#22C55E; color:#04210F; border-radius:14px; padding:14px 20px; font-weight:800; text-decoration:none; font-size:17px; }
+  .wl-login { color:#C9D6CC; font-size:14px; }
+  @media (max-width:760px) { .wl-steps { grid-template-columns:1fr; } .wl-bags { grid-template-columns:1fr 1fr; } .wl-form select { flex:1 1 100%; } }
   .pill { display:inline-block; background:var(--green-l); color:var(--green-d); border-radius:999px; padding:6px 14px; font-size:14px; font-weight:600; }
   h1 { font-size:clamp(36px, 5.5vw, 64px); line-height:1.02; letter-spacing:-2px; margin:16px 0; font-weight:800; }
   h1 em { font-style:normal; color:var(--green-d); }
@@ -804,33 +850,71 @@
 
   <!-- LAUKIANČIŲJŲ SĄRAŠAS -->
   <div id="v-laukiu" class="view hidden">
-    <form class="panel" id="waitForm" style="margin:0 auto" novalidate>
-      <div style="font-size:44px" aria-hidden="true">🥐</div>
-      <h1 style="margin:0;font-size:28px;line-height:1.15" id="wTitle">Neparduotas maistas perpus pigiau – jau greitai</h1>
-      <p class="muted" style="margin:0">Kepyklos, kavinės ir valgyklos vakare parduos tai, kas liko, staigmenų maišeliais už pusę kainos ar pigiau. Palik el. paštą – pranešime, kai Dropis startuos tavo mieste.</p>
-      <div id="wCount" class="badge hidden" style="align-self:flex-start;font-size:15px;padding:8px 12px"></div>
-      <div class="field"><label for="wCity">Tavo miestas</label><select id="wCity"><option>Vilnius</option><option>Kaunas</option><option>Klaipėda</option><option>Šiauliai</option><option>Panevėžys</option><option>Alytus</option><option>Marijampolė</option><option>Mažeikiai</option><option>Jonava</option><option>Utena</option><option>Kėdainiai</option><option>Telšiai</option><option>Tauragė</option><option>Ukmergė</option><option>Visaginas</option><option>Palanga</option><option>Druskininkai</option><option>Kitas miestas</option></select></div>
-      <div class="field"><label for="wEmail">El. paštas</label><input id="wEmail" type="email" autocomplete="email" maxlength="200" placeholder="tavo@pastas.lt" required></div>
-      <div class="card" style="background:#F2FBF4;border-color:#CFEBD6;padding:12px 14px;display:flex;flex-direction:column;gap:6px">
-        <span>🥐 Kepiniai, patiekalai ir desertai, kurie kitaip būtų išmesti</span>
-        <span>💸 Už pusę kainos ar pigiau</span>
-        <span>📍 Atsiimi pats, šalia namų ar darbo</span>
+    <section class="promo wl-hero" aria-labelledby="wTitle">
+      <div class="promo-l">
+        <div class="promo-logo" aria-hidden="true">Dropis<span class="promo-dot"></span></div>
+        <h1 class="wl-h" id="wTitle">Vakare kepyklos išmeta maistą. Tu gali jį gauti perpus pigiau.</h1>
+        <p class="wl-sub" id="wSub">Dropis startuoja jau greitai. Palik el. paštą ir sužinok pirmas, kai atsidarys tavo mieste.</p>
+        <div id="wCount" class="wl-count hidden"></div>
+        <form id="waitForm" class="wl-form" novalidate>
+          <select id="wCity" aria-label="Tavo miestas"><option>Vilnius</option><option>Kaunas</option><option>Klaipėda</option><option>Šiauliai</option><option>Panevėžys</option><option>Alytus</option><option>Marijampolė</option><option>Mažeikiai</option><option>Jonava</option><option>Utena</option><option>Kėdainiai</option><option>Telšiai</option><option>Tauragė</option><option>Ukmergė</option><option>Visaginas</option><option>Palanga</option><option>Druskininkai</option><option>Kitas miestas</option></select>
+          <input id="wEmail" type="email" autocomplete="email" maxlength="200" placeholder="Tavo el. paštas" aria-label="El. paštas" required>
+          <button type="submit" id="wBtn">Noriu būti pirmas →</button>
+        </form>
+        <div class="wl-note" id="wNote">Vienas laiškas paleidimo dieną. Jokio šlamšto.</div>
+        <div class="msg" id="wMsg" role="status"></div>
+        <div id="wShare" class="wl-share hidden">
+          <b class="wl-ok">🎉 Tu sąraše!</b>
+          <span>Pakviesk draugus – kuo daugiau laukiančių tavo mieste, tuo greičiau prisijungs kavinės ir kepyklos.</span>
+          <div class="wl-linkrow"><input id="wLink" readonly aria-label="Tavo pakvietimo nuoroda"><button type="button" id="wCopy">Kopijuoti</button></div>
+          <div class="wl-sharebtns"><button type="button" id="wNative">📤 Dalintis</button><a id="wFb" target="_blank" rel="noopener">Facebook</a><a id="wMsgr" target="_blank" rel="noopener">Messenger</a><a id="wWa" target="_blank" rel="noopener">WhatsApp</a></div>
+          <span class="wl-inv" id="wInvited"></span>
+        </div>
       </div>
-      <button class="btn" type="submit" id="wBtn">Pranešti man</button>
-      <span class="muted" style="font-size:13px">El. paštą naudosime tik pranešti, kai Dropis startuos tavo mieste. Jokių kitų laiškų.</span>
-      <div class="msg" id="wMsg" role="status"></div>
-      <div id="wShare" class="hidden" style="display:flex;flex-direction:column;gap:10px">
-        <b style="font-size:17px">Pakviesk draugus</b><span class="muted">Kuo daugiau žmonių laukia tavo mieste, tuo greičiau prisijungs kavinės ir kepyklos.</span>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="wLink" readonly style="flex:1;min-width:200px" aria-label="Tavo pakvietimo nuoroda"><button class="btn small" type="button" id="wCopy">Kopijuoti</button><button class="btn ghost small" type="button" id="wNative">Dalintis</button></div>
-        <span class="muted" id="wInvited"></span>
+      <div class="promo-r" aria-hidden="true">
+        <div class="promo-tag">
+          <span class="hole"></span>
+          <b class="t">Kepinių maišelis</b>
+          <span class="w">Šiandien 19:00–20:30</span>
+          <s class="o">12,00 €</s>
+          <span class="p">3,99 €</span>
+          <span class="d">−67 %</span>
+        </div>
       </div>
-    </form>
-    <div class="panel" style="margin:16px auto 0;gap:8px">
-      <b style="font-size:17px">Esate kavinė, kepykla ar valgykla?</b>
-      <span class="muted">Užsiregistruokite dabar ir būkite tarp pirmųjų, kuriuos pamatys laukiantys pirkėjai.</span>
-      <a class="btn" href="#registracija?imone" data-role="pardavejas" style="align-self:flex-start">Registruoti įmonę</a>
-      <a href="#registracija?prisijungti" style="font-size:14px">Jau turite paskyrą? Prisijungti</a>
-    </div>
+    </section>
+
+    <section class="wl-sec">
+      <h2>Kaip tai veiks</h2>
+      <div class="wl-steps">
+        <div class="wl-step"><span class="n">1</span><b>Pasirink maišelį</b><span>Matysi, kurios kepyklos, kavinės ir valgyklos šalia tavęs šiandien turi likusio maisto.</span></div>
+        <div class="wl-step"><span class="n">2</span><b>Rezervuok</b><span>Sumoki programėlėje. Kiekis ribotas – kas pirmas, tas laimi.</span></div>
+        <div class="wl-step"><span class="n">3</span><b>Atsiimk vakare</b><span>Ateini nurodytu laiku, parodai telefoną ir gauni maišelį.</span></div>
+      </div>
+    </section>
+
+    <section class="wl-sec">
+      <h2>Ką gali gauti</h2>
+      <p class="muted" style="margin:-6px 0 14px">Pavyzdžiai – kainas nustatys pačios įmonės.</p>
+      <div class="wl-bags">
+        <div class="wl-bag"><span class="e">🥐</span><b>Kepinių maišelis</b><span class="v">Vertė nuo 12 €</span><span class="pr">3,99 €</span></div>
+        <div class="wl-bag"><span class="e">🍲</span><b>Dienos pietūs</b><span class="v">Vertė nuo 13 €</span><span class="pr">4,49 €</span></div>
+        <div class="wl-bag"><span class="e">🍣</span><b>Suši dėžutė</b><span class="v">Vertė nuo 17 €</span><span class="pr">5,49 €</span></div>
+        <div class="wl-bag"><span class="e">🍰</span><b>Desertų dėžutė</b><span class="v">Vertė nuo 15 €</span><span class="pr">4,99 €</span></div>
+      </div>
+    </section>
+
+    <section class="wl-sec">
+      <h2>Dažni klausimai</h2>
+      <details class="wl-faq"><summary>Kas bus maišelyje?</summary><p>Staigmena – tai, kas tą dieną liko neparduota. Žinosi kategoriją (kepiniai, patiekalai, desertai) ir apytikslę vertę.</p></details>
+      <details class="wl-faq"><summary>Ar tai senas maistas?</summary><p>Ne. Tai šviežias maistas, kurio įmonė tiesiog nespėjo parduoti tą dieną.</p></details>
+      <details class="wl-faq"><summary>Kiek kainuoja registracija?</summary><p>Nieko. Moki tik už maišelį, kurį rezervuoji.</p></details>
+      <details class="wl-faq"><summary>Kada Dropis startuos?</summary><p>Pirmiausia Vilniuje, jau netrukus. Palik el. paštą – parašysime paleidimo dieną.</p></details>
+    </section>
+
+    <section class="wl-biz">
+      <div><b>Esate kavinė, kepykla ar valgykla?</b><span>Paverskite vakarinius likučius pajamomis. Pirmosios įmonės jungiasi nemokamai.</span></div>
+      <div class="wl-bizbtns"><a class="wl-bizbtn" href="#registracija?imone" data-role="pardavejas">Registruoti įmonę</a><a href="#registracija?prisijungti" class="wl-login">Jau turite paskyrą? Prisijungti</a></div>
+    </section>
   </div>
 
   <!-- D.U.K. IR TAISYKLĖS -->
@@ -2777,7 +2861,7 @@
     if (ref) { waitRef = ref; try { localStorage.setItem('dropis_wref', ref); } catch (_) {} }
     else { try { waitRef = localStorage.getItem('dropis_wref'); } catch (_) {} }
     say($('wMsg'), '');
-    $('wTitle').textContent = prelaunch ? 'Neparduotas maistas perpus pigiau – jau greitai' : 'Pranešime, kai tavo mieste atsiras pasiūlymų';
+    $('wSub').textContent = prelaunch ? 'Dropis startuoja jau greitai. Palik el. paštą ir sužinok pirmas, kai atsidarys tavo mieste.' : 'Tavo mieste pasiūlymų dar mažai. Palik el. paštą – pranešime, kai atsiras.';
     if (!$('wCity').dataset.set) { $('wCity').value = guessCity(); $('wCity').dataset.set = '1'; }
     showWaitCount();
   }
@@ -2794,7 +2878,11 @@
     const link = location.origin + '/#laukiu?k=' + data.code;
     $('wLink').value = link;
     $('wInvited').textContent = data.invited ? `Per tavo nuorodą jau užsiregistravo: ${data.invited}.` : '';
-    $('wShare').classList.remove('hidden');
+    $('wShare').classList.remove('hidden'); $('waitForm').classList.add('hidden'); $('wNote').classList.add('hidden'); say(msg, '');
+    const enc = encodeURIComponent(link), txt = encodeURIComponent('Kepyklų ir kavinių likučiai perpus pigiau – Dropis startuoja jau greitai: ');
+    $('wFb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + enc;
+    $('wMsgr').href = 'fb-messenger://share/?link=' + enc;
+    $('wWa').href = 'https://wa.me/?text=' + txt + enc;
     $('wCopy').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('Nuoroda nukopijuota', 2000); } catch (_) { $('wLink').select(); } };
     $('wNative').onclick = async () => { try { await navigator.share({ title: 'Dropis', text: 'Neparduotas maistas iš kepyklų ir kavinių perpus pigiau – užsiregistruok ir sužinok pirmas, kai startuos tavo mieste!', url: link }); } catch (_) {} };
     $('wNative').classList.toggle('hidden', !navigator.share);
