@@ -1856,17 +1856,8 @@
         + (w.by_city.length ? `<p class="muted" style="margin:10px 0 0">${w.by_city.map(c => esc(c.city) + ': <b>' + c.n + '</b>').join(' · ')}</p>` : '')
         + (w.top.length ? `<p class="muted" style="margin:6px 0 0">Daugiausiai pakvietė: ${w.top.map(t => esc(t.email) + ' (' + t.n + ')').join(', ')}</p>` : '')
         + `<p class="muted" style="margin:6px 0 0;font-size:13px">Nuoroda dalintis: <b>dropis.vercel.app/#laukiu</b></p>`
-        + `<div class="atools" style="margin-top:14px"><input id="awSearch" placeholder="Ieškoti el. pašto" aria-label="Ieškoti el. pašto"><select id="awCity" aria-label="Miestas"><option value="">Visi miestai</option>${w.by_city.map(c => `<option>${esc(c.city)}</option>`).join('')}</select><button type="button" class="btn" id="awCsv">⬇️ Atsisiųsti CSV</button></div><div id="awList"></div>`;
+        ;
       $('aBody').appendChild(box);
-      const rows = await arpc('admin_waitlist_list');
-      const pick = () => { const q = $('awSearch').value.trim().toLowerCase(), c = $('awCity').value; return rows.filter(r => (!q || r.email.toLowerCase().includes(q)) && (!c || r.city === c)); };
-      const draw = () => { const f = pick(); $('awList').innerHTML = f.length ? `<p class="muted" style="margin:0 0 8px">Rodoma: ${f.length}</p><div class="awrap"><table class="atable"><thead><tr><th>Kada</th><th>El. paštas</th><th>Miestas</th><th>Pakvietė</th><th>Atėjo per</th><th>Pranešta</th></tr></thead><tbody>${f.map(r => `<tr><td>${dt(r.created_at)}</td><td><b>${esc(r.email)}</b></td><td>${esc(r.city || '')}</td><td>${r.invited}</td><td>${esc(r.by || '')}</td><td>${r.notified_at ? '✅' : '–'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Kol kas niekas neužsiregistravo.</p>'; };
-      $('awSearch').oninput = draw; $('awCity').onchange = draw; draw();
-      $('awCsv').onclick = () => {
-        const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-        const csv = '\ufeff' + ['El. paštas;Miestas;Užsiregistravo;Pakvietė;Atėjo per;Pranešta'].concat(pick().map(r => [r.email, r.city, r.created_at, r.invited, r.by, r.notified_at ? 'taip' : 'ne'].map(q).join(';'))).join('\n');
-        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'dropis-laukiantys.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      };
     } catch (e) {}
   }
   function aStats(st) {
