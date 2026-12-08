@@ -103,6 +103,8 @@
     .promo-tag .o { margin-top:6px; font-size:17px; }
   }
   @media (prefers-reduced-motion:reduce) { .promo-dot, .promo-track, .promo-tag { animation:none; } }
+  .wallet { display:flex; flex-direction:column; gap:2px; background:#F0FDF4; border:1px solid #BBF7D0; border-radius:16px; padding:14px 16px; }
+  .wallet b { font-size:30px; letter-spacing:-.02em; }
   /* Laukiančiųjų sąrašas */
   .wl-hero { margin-bottom:28px; }
   .wl-h { font-size:clamp(28px,4.2vw,50px); line-height:1.08; margin:18px 0 12px; color:#04210F; font-weight:800; letter-spacing:-.02em; max-width:13em; }
@@ -934,7 +936,7 @@
       <details><summary>Ar gausiu tai, kas nuotraukoje?</summary><p>Nebūtinai. Jei įmonė neįkėlė savo nuotraukų, rodoma <b>iliustracinė nuotrauka</b>, parodanti, kokio tipo produktų gali būti. Maišelio turinys priklauso nuo to, kas tą dieną liko neparduota, todėl kasdien skiriasi – tai staigmena iki atsiėmimo.</p></details>
       <details><summary>Maišelis man nepatiko. Ką daryti?</summary><p>Turinys priklauso nuo to, kas konkrečioje vietoje tą dieną liko neparduota, todėl kartais jis gali būti kitoks, nei tikėjaisi. Palik įmonei atsiliepimą – tai padeda jai ir kitiems pirkėjams. Jei produktas buvo sugadintas ar netinkamas vartoti, žiūrėk klausimą „Gavau sugadintą produktą“ žemiau.</p></details>
       <details><summary>Turiu alergiją. Ką daryti?</summary><p>Kadangi maišelio turinys iš anksto nežinomas, prieš atsiimdamas <b>paklausk įmonės darbuotojo apie alergenus</b>. Įmonė privalo suteikti informaciją apie alergenus. Jei produkte gali būti tau netinkamų medžiagų, jo nevartok.</p></details>
-      <details><summary>Kaip sumokėti?</summary><p>Sumoki kortele programėlėje, kai rezervuoji (mokėjimus saugiai tvarko Stripe). Pinigai laikomi, kol atsiimi užsakymą, ir tik tada pervedami įmonei. Jei atšauki rezervaciją ne vėliau kaip 2 val. iki atsiėmimo pradžios, pinigai grąžinami automatiškai (į sąskaitą jie paprastai grįžta per 5–10 darbo dienų).</p></details>
+      <details><summary>Kaip sumokėti?</summary><p>Sumoki kortele programėlėje, kai rezervuoji (mokėjimus saugiai tvarko Stripe). Pinigai laikomi, kol atsiimi užsakymą, ir tik tada pervedami įmonei. Jei atšauki rezervaciją ne vėliau kaip 2 val. iki atsiėmimo pradžios, pinigai grąžinami automatiškai, atskaičius banko mokėjimo mokestį (apie 0,30 €). Į sąskaitą jie paprastai grįžta per 5–10 darbo dienų.</p></details>
       <details><summary>Ką daryti, jei neatsiimsiu apmokėto užsakymo?</summary><p>Įmonė maišelį jau paruošė, todėl pinigai pervedami jai ir negrąžinami. Jei negali ateiti, atšauk rezervaciją ne vėliau kaip 2 val. iki atsiėmimo pradžios – tada pinigai grąžinami.</p></details>
       <details><summary>Ar galiu atšaukti rezervaciją?</summary><p>Taip, rezervaciją gali atšaukti skiltyje „Mano rezervacijos“, bet ne vėliau kaip 2 val. iki atsiėmimo pradžios (kaip ir Too Good To Go). Jei rezervuoji vėliau, atšaukti nebegalėsi – apie tai įspėsime prieš rezervaciją. Vienu metu gali turėti ne daugiau kaip 3 aktyvias rezervacijas. Jei užsakymo neatsiimi ir laiku neatšauki, jis pažymimas „Neatsiimta“; po 3 neatsiimtų užsakymų per 60 dienų 7 dienas negalėsi rezervuoti.</p></details>
       <details><summary>Ar galiu grąžinti produktą?</summary><p>Teisė per 14 dienų atsisakyti internetu sudarytos sutarties netaikoma greitai gendančioms prekėms, pvz., maistui. Tačiau jei produktas buvo sugedęs ar netinkamas vartoti, tavo, kaip vartotojo, teisės išlieka: kreipkis į įmonę ir reikalauk pakeisti produktą arba grąžinti pinigus.</p></details>
@@ -1664,7 +1666,7 @@
     else if (sold) action = '<button class="btn" disabled>Visi rezervuoti</button>';
     else if (user && profile && profile.role === 'pardavejas') action = '<button class="btn" disabled>Rezervuoja tik pirkėjai</button>';
     else action = cardPay(o)
-      ? `<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti ir apmokėti ${eur(o.price)}</button><span class="muted" style="font-size:13px">💳 Saugus mokėjimas kortele per Stripe. ${lateCancel(o) ? '<b style="color:var(--err)">⏰ Iki atsiėmimo liko mažiau nei 2 val. – rezervavus atšaukti nebegalėsi.</b>' : 'Atšaukus ne vėliau kaip 2 val. iki atsiėmimo, pinigai grąžinami automatiškai.'}</span>`
+      ? `<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti ir apmokėti ${eur(o.price)}</button><span class="muted" style="font-size:13px">💳 Saugus mokėjimas kortele per Stripe. ${lateCancel(o) ? '<b style="color:var(--err)">⏰ Iki atsiėmimo liko mažiau nei 2 val. – rezervavus atšaukti nebegalėsi.</b>' : 'Atšaukus ne vėliau kaip 2 val. iki atsiėmimo, pinigai grąžinami automatiškai (atskaičius ~0,30 € mokėjimo mokestį).'}</span>`
       : payInfo.on ? '<button class="btn" disabled style="min-height:56px;font-size:18px">Laikinai nepriimami užsakymai</button>'
       : '<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti</button>' + (lateCancel(o) ? '<span class="muted" style="font-size:13px"><b style="color:var(--err)">⏰ Iki atsiėmimo liko mažiau nei 2 val. – rezervavus atšaukti nebegalėsi.</b></span>' : '');
     box.innerHTML = `<div class="detail">
@@ -1767,12 +1769,19 @@
     st.innerHTML = 'Tikrinama…';
     let d;
     try { d = await payFn({ action: 'status' }); } catch (e) { st.innerHTML = `<div class="msg">${esc(e.message)}</div>`; return; }
-    if (d.ready) st.innerHTML = `<div class="msg ok" style="display:block">✅ Išmokos prijungtos. Pinigai už atsiimtus užsakymus bus pervedami automatiškai.</div><button class="btn ghost small" type="button" id="payDash" style="align-self:flex-start">Žiūrėti išmokas Stripe</button>`;
+    if (d.ready) st.innerHTML = `<div class="msg ok" style="display:block">✅ Išmokos prijungtos.</div>
+      <div class="wallet"><span class="muted">Tavo Dropis piniginė</span><b>${eur(d.available || 0)}</b><span class="muted" style="font-size:13px">${d.pending ? 'Dar ruošiama: ' + eur(d.pending) + ' (atsiras per kelias dienas). ' : ''}Pinigai į banką pervedami automatiškai kiekvieno mėnesio 1 d.</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="payOut" ${(d.available || 0) > 0 ? '' : 'disabled'}>Išsiimti dabar</button><button class="btn ghost small" type="button" id="payDash">Išmokų istorija</button></div>`;
     else if (d.has) st.innerHTML = `<div class="msg" style="display:block">${d.submitted ? '⏳ Stripe tikrina tavo duomenis. Paprastai tai užtrunka kelias minutes.' : 'Registracija Stripe dar nebaigta.'}</div><button class="btn" type="button" id="payGo">${d.submitted ? 'Peržiūrėti duomenis' : 'Tęsti registraciją'}</button>`;
     else st.innerHTML = `<span>Kad galėtum priimti mokėjimus kortele, prijunk savo banko sąskaitą. Užtruks ~5 min.</span><button class="btn" type="button" id="payGo" style="align-self:flex-start">Prijungti išmokas</button>`;
     if ($('payGo')) $('payGo').onclick = async () => {
       $('payGo').disabled = true;
       try { const r = await payFn({ action: 'onboard' }); location.href = r.url; } catch (e) { say($('payMsg'), e.message); $('payGo').disabled = false; }
+    };
+    if ($('payOut')) $('payOut').onclick = async () => {
+      $('payOut').disabled = true;
+      try { const r = await payFn({ action: 'payout' }); say($('payMsg'), `✅ ${eur(r.amount)} išsiųsta į tavo banko sąskaitą${r.cost ? ' (pervedimo mokestis ' + eur(r.cost) + ')' : ''}. Paprastai ateina per 1–3 darbo dienas.`, true); renderPayPanel(); }
+      catch (e) { say($('payMsg'), e.message); $('payOut').disabled = false; }
     };
     if ($('payDash')) $('payDash').onclick = async () => {
       try { const r = await payFn({ action: 'dashboard' }); window.open(r.url, '_blank', 'noopener'); } catch (e) { say($('payMsg'), e.message); }

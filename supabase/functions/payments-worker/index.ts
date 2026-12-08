@@ -1,13 +1,14 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { stripe, accountReady } from "./stripe.ts";
+import { payoutSeller, ltMonth, stripeFeeOf } from "./payouts.ts";
 
 // Kviečiama kas minutę (pg_cron). Apdoroja tik tai, kas jau yra duomenų bazėje:
 // neapmokėtas rezervacijas, pervedimus įmonėms, grąžinimus pirkėjams, įmonių paskyrų būseną.
 Deno.serve(async () => {
   if (!Deno.env.get("STRIPE_SECRET_KEY")) return new Response(JSON.stringify({ skipped: "no key" }));
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  const out = { confirmed: 0, released: 0, transfers: 0, refunds: 0, errors: 0, accounts: 0 };
+  const out = { confirmed: 0, released: 0, transfers: 0, refunds: 0, errors: 0, accounts: 0, payouts: 0 };
   const now = Date.now();
 
   // 1) Neapmokėtos rezervacijos
@@ -36,18 +37,20 @@ Deno.serve(async () => {
       if (j.kind === "transfer") {
         const { data: seller } = await db.from("profiles").select("stripe_account_id").eq("id", r.seller_id).single();
         if (!seller?.stripe_account_id) throw new Error("Įmonė neprijungusi išmokų");
-        const pi = await stripe(`payment_intents/${r.payment_intent}`);
+        const sf = await stripeFeeOf(r.payment_intent);
         const cents = Math.round((Number(r.amount) - Number(r.fee ?? 0)) * 100);
         const t = await stripe("transfers", {
           amount: cents, currency: "eur", destination: seller.stripe_account_id,
-          source_transaction: pi.latest_charge, transfer_group: `res_${r.id}`,
+          source_transaction: sf.charge, transfer_group: `res_${r.id}`,
           description: `Dropis užsakymas ${r.code}`, metadata: { reservation_id: r.id },
         }, { idem: `transfer-${r.id}` });
-        await db.from("reservations").update({ pay_status: "pervesta", transfer_id: t.id, pay_error: null }).eq("id", r.id);
+        await db.from("reservations").update({ pay_status: "pervesta", transfer_id: t.id, stripe_fee: sf.fee, pay_error: null }).eq("id", r.id);
         out.transfers++;
       } else {
-        const rf = await stripe("refunds", { payment_intent: r.payment_intent, metadata: { reservation_id: r.id } }, { idem: `refund-${r.id}` });
-        await db.from("reservations").update({ pay_status: "grazinta", refund_id: rf.id, pay_error: null }).eq("id", r.id);
+        const sf = await stripeFeeOf(r.payment_intent);
+        const total = Math.round(Number(r.amount) * 100), keep = Math.round((sf.fee ?? 0) * 100);
+        const rf = await stripe("refunds", { payment_intent: r.payment_intent, amount: Math.max(total - keep, 0), metadata: { reservation_id: r.id } }, { idem: `refund-${r.id}` });
+        await db.from("reservations").update({ pay_status: "grazinta", refund_id: rf.id, stripe_fee: sf.fee, pay_error: null }).eq("id", r.id);
         out.refunds++;
       }
       await db.from("payment_jobs").update({ status: "atlikta", attempts: j.attempts + 1, error: null }).eq("id", j.id);
@@ -67,6 +70,20 @@ Deno.serve(async () => {
       const a = await stripe(`accounts/${p.stripe_account_id}`);
       if (accountReady(a)) { await db.from("profiles").update({ stripe_ready: true }).eq("id", p.id); out.accounts++; }
     } catch (_) { out.errors++; }
+  }
+
+  // 4) Mėnesio išmokos įmonėms: kiekvieno mėnesio 1 d. nuo 9 val. (Vilniaus laiku)
+  const { lt, month } = ltMonth();
+  if (lt.getDate() === 1 && lt.getHours() >= 9) {
+    const { data: sellers } = await db.from("profiles").select("id,stripe_account_id,last_payout_month,last_auto_payout")
+      .eq("stripe_ready", true).not("stripe_account_id", "is", null).or(`last_auto_payout.is.null,last_auto_payout.neq.${month}`).limit(5);
+    for (const p of sellers ?? []) {
+      try {
+        const r = await payoutSeller(db, p as any, month, `Dropis išmoka ${month}`);
+        if (r.amount) out.payouts++;
+        await db.from("profiles").update({ last_auto_payout: month }).eq("id", p.id);
+      } catch (_) { out.errors++; }
+    }
   }
 
   return new Response(JSON.stringify(out), { headers: { "Content-Type": "application/json" } });

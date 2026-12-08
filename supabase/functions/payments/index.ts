@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { stripe, SITE, accountReady } from "./stripe.ts";
+import { payoutSeller, ltMonth } from "./payouts.ts";
 
 // Naudotojo veiksmai su mokėjimais: apmokėjimo pradžia, patvirtinimas, įmonės išmokų prijungimas.
 const cors = {
@@ -64,7 +65,7 @@ Deno.serve(async (req) => {
     }
 
     // ---- Įmonės išmokos (Stripe Connect Express) ----
-    const { data: p } = await admin.from("profiles").select("id,role,email,stripe_account_id,stripe_ready,business").eq("id", user.id).single();
+    const { data: p } = await admin.from("profiles").select("id,role,email,stripe_account_id,stripe_ready,business,last_payout_month").eq("id", user.id).single();
     if (!p || p.role !== "pardavejas") return json({ error: "Tik įmonėms" }, 403);
 
     if (action === "onboard") {
@@ -74,6 +75,7 @@ Deno.serve(async (req) => {
           type: "express", country: "LT", email: p.email ?? user.email, default_currency: "eur",
           capabilities: { transfers: { requested: true }, card_payments: { requested: true } },
           business_profile: { name: p.business ?? undefined, product_description: "Neparduotas maistas per Dropis" },
+          settings: { payouts: { schedule: { interval: "manual" } } },
           metadata: { user_id: user.id },
         }, { idem: `acct-${user.id}` });
         acct = a.id;
@@ -91,7 +93,21 @@ Deno.serve(async (req) => {
       const a = await stripe(`accounts/${p.stripe_account_id}`);
       const ready = accountReady(a);
       if (ready !== p.stripe_ready) await admin.from("profiles").update({ stripe_ready: ready }).eq("id", user.id);
-      return json({ has: true, ready, submitted: !!a.details_submitted });
+      if (!ready) return json({ has: true, ready, submitted: !!a.details_submitted });
+      if (a.settings?.payouts?.schedule?.interval !== "manual") {
+        try { await stripe(`accounts/${p.stripe_account_id}`, { settings: { payouts: { schedule: { interval: "manual" } } } }); } catch (_) { /* nekritiška */ }
+      }
+      const b = await stripe("balance", undefined, { account: p.stripe_account_id });
+      const sum = (arr: any[]) => (arr ?? []).filter((x) => x.currency === "eur").reduce((t, x) => t + x.amount, 0) / 100;
+      return json({ has: true, ready, submitted: true, available: sum(b.available), pending: sum(b.pending) });
+    }
+
+    if (action === "payout") {
+      if (!p.stripe_account_id || !p.stripe_ready) return json({ error: "Išmokos dar neprijungtos" }, 400);
+      const { month } = ltMonth();
+      const r = await payoutSeller(admin, p as any, month, "Dropis išmoka");
+      if (!r.amount) return json({ error: r.skipped ? "Suma per maža išmokai – ji bus pervesta kartu su kito mėnesio išmoka." : "Šiuo metu nėra pinigų, kuriuos galima išsiimti." }, 400);
+      return json({ ok: true, amount: r.amount, cost: r.cost });
     }
 
     if (action === "dashboard") {

@@ -15,7 +15,7 @@ function flatten(obj: Record<string, unknown>, prefix = "", out: [string, string
   return out;
 }
 
-export async function stripe(path: string, params?: Record<string, unknown>, opts: { method?: string; idem?: string } = {}) {
+export async function stripe(path: string, params?: Record<string, unknown>, opts: { method?: string; idem?: string; account?: string } = {}) {
   const key = Deno.env.get("STRIPE_SECRET_KEY");
   if (!key) throw new Error("Mokėjimai dar nesukonfigūruoti (trūksta STRIPE_SECRET_KEY)");
   const method = opts.method ?? (params ? "POST" : "GET");
@@ -26,6 +26,7 @@ export async function stripe(path: string, params?: Record<string, unknown>, opt
     body = new URLSearchParams(flatten(params)).toString();
   }
   if (opts.idem) headers["Idempotency-Key"] = opts.idem;
+  if (opts.account) headers["Stripe-Account"] = opts.account;
   const res = await fetch(`https://api.stripe.com/v1/${path}`, { method, headers, body });
   const json = await res.json();
   if (!res.ok) throw new Error(json?.error?.message ?? `Stripe klaida ${res.status}`);
