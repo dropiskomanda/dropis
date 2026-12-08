@@ -121,8 +121,9 @@
   .more-wrap:empty { display:none; }
   .more-btn { min-width:min(100%,320px); justify-content:center; }
   @media (max-width:640px) {
-    #offersList.offers { grid-template-columns:1fr 1fr; gap:10px; }
-    #offersList .offer { padding:8px; gap:6px; border-radius:16px; }
+    #offersList.offers { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+    #offersList .offer { padding:8px; gap:6px; border-radius:16px; min-width:0; overflow:hidden; }
+    #offersList .offer > a.olink, #offersList .top, #offersList .top > div { min-width:0; max-width:100%; }
     #offersList .offer > a.olink { gap:6px; }
     #offersList .cover { border-radius:12px; aspect-ratio:1/1; }
     #offersList .heart { top:14px; right:14px; width:34px; height:34px; }
