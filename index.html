@@ -1665,7 +1665,7 @@
       <div>
         <div class="cover"><img src="${esc(ph[0])}" alt="${esc(o.title)}" id="dCover"></div>
         ${(o.photos && o.photos.length) ? '' : '<div class="muted" style="font-size:12px;margin-top:6px">📷 Nuotrauka iliustracinė.</div>'}
-        <div class="surprise">🎁 <span><b>Tai staigmena.</b> Maišelio turinys priklauso nuo to, kas tą dieną liko neparduota, todėl tikslų turinį sužinosi atsiimdamas. Turinys kasdien skiriasi.</span></div>
+        <div class="surprise">🎁 <span><b>Tai staigmena.</b> Maišelio turinys priklauso nuo to, kas tą dieną liko neparduota, todėl tikslų turinį sužinosi atsiimdamas. Turinys kasdien gali skirtis.</span></div>
         ${ph.length > 1 ? `<div class="thumbs" style="margin-top:10px">${ph.map((u, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-src="${esc(u)}" aria-label="Nuotrauka ${i + 1}"><img src="${esc(u)}" alt=""></button>`).join('')}</div>` : ''}
       </div>
       <div style="display:flex;flex-direction:column;gap:14px">
