@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
           line_items: [{ quantity: Number(r.qty ?? 1), price_data: { currency: "eur", unit_amount: Math.round(Number(r.item_price ?? (Number(r.amount) - Number(r.buyer_fee ?? 0))) * 100 / Number(r.qty ?? 1)),
             product_data: { name: `${o?.title ?? "Pasiūlymas"} – ${o?.business_name ?? ""}`.slice(0, 250), description: `Užsakymo kodas ${r.code}` } } }]
             .concat(Number(r.buyer_fee) > 0 ? [{ quantity: 1, price_data: { currency: "eur", unit_amount: Math.round(Number(r.buyer_fee) * 100),
-              product_data: { name: "Dropis aptarnavimo mokestis", description: "Saugus mokėjimas, pirkėjo apsauga ir platformos išlaikymas" } } }] : []),
+              product_data: { name: "Dropis mokestis", description: "Padengia išlaidas, leidžiančias saugiai ir sklandžiai naudotis Dropis" } } }] : []),
           metadata: { reservation_id: r.id },
           payment_intent_data: { capture_method: "manual", metadata: { reservation_id: r.id }, transfer_group: `res_${r.id}` },
         }, { idem: `checkout-${r.id}-${r.created_at}` });
