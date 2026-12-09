@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
 
   try {
     if (action === "start") {
-      const { data: r, error } = await userDb.rpc("reserve_offer_pay", { p_offer_id: Number(body.offer_id) });
+      const { data: r, error } = await userDb.rpc("reserve_offer_pay", { p_offer_id: Number(body.offer_id), p_qty: Math.max(1, Math.min(10, Math.floor(Number(body.qty) || 1))) });
       if (error) return json({ error: error.message }, 400);
       try {
         const { data: o } = await admin.from("offers").select("title,business_name").eq("id", r.offer_id).single();
@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
           expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
           success_url: `${SITE}/#rezervacijos?mok=${r.id}`,
           cancel_url: `${SITE}/#pasiulymas?id=${r.offer_id}&mok=atsaukta&r=${r.id}`,
-          line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: Math.round(Number(r.item_price ?? (Number(r.amount) - Number(r.buyer_fee ?? 0))) * 100),
+          line_items: [{ quantity: Number(r.qty ?? 1), price_data: { currency: "eur", unit_amount: Math.round(Number(r.item_price ?? (Number(r.amount) - Number(r.buyer_fee ?? 0))) * 100 / Number(r.qty ?? 1)),
             product_data: { name: `${o?.title ?? "Pasiūlymas"} – ${o?.business_name ?? ""}`.slice(0, 250), description: `Užsakymo kodas ${r.code}` } } }]
             .concat(Number(r.buyer_fee) > 0 ? [{ quantity: 1, price_data: { currency: "eur", unit_amount: Math.round(Number(r.buyer_fee) * 100),
               product_data: { name: "Dropis aptarnavimo mokestis", description: "Saugus mokėjimas, pirkėjo apsauga ir platformos išlaikymas" } } }] : []),
@@ -118,9 +118,9 @@ Deno.serve(async (req) => {
     }
 
     if (action === "history") {
-      const { data: rs } = await admin.from("reservations").select("id,code,amount,fee,item_price,pay_status,paid_at,created_at,offer_id,offers(title)")
+      const { data: rs } = await admin.from("reservations").select("id,code,qty,amount,fee,item_price,pay_status,paid_at,created_at,offer_id,offers(title)")
         .eq("seller_id", p.id).in("pay_status", ["pervesta", "apmoketa"]).order("id", { ascending: false }).limit(50);
-      const sales = (rs ?? []).map((r: any) => ({ code: r.code, title: r.offers?.title ?? null, at: r.paid_at ?? r.created_at,
+      const sales = (rs ?? []).map((r: any) => ({ code: r.code, title: r.offers?.title ? (r.offers.title + (Number(r.qty) > 1 ? ` × ${r.qty}` : "")) : null, at: r.paid_at ?? r.created_at,
         amount: Math.round((Number(r.amount) - Number(r.fee ?? 0)) * 100) / 100, done: r.pay_status === "pervesta" }));
       let payouts: any[] = [];
       if (p.stripe_account_id) {

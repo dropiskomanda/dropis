@@ -163,6 +163,12 @@
   .feeline { font-size:13px; color:var(--muted); margin-top:-2px; }
   .feebox { background:#F0FDF4; border:1px solid #BBF7D0; border-radius:14px; padding:12px 14px; display:flex; flex-direction:column; gap:6px; margin:10px 0; }
   .feebox > div { display:flex; justify-content:space-between; gap:10px; font-size:15px; }
+  .qtyrow { align-items:center; padding-bottom:6px; border-bottom:1px solid #BBF7D0; font-weight:700; }
+  .qty { display:inline-flex; align-items:center; gap:4px; background:#fff; border:1px solid #BBF7D0; border-radius:12px; padding:3px; }
+  .qty button { width:38px; height:38px; border:0; border-radius:9px; background:var(--green-l); color:var(--green-d); font:800 20px Inter, sans-serif; cursor:pointer; line-height:1; }
+  .qty button:disabled { opacity:.35; cursor:default; }
+  .qty b { min-width:30px; text-align:center; font-size:17px; }
+  .qtybadge { display:inline-block; background:#04210F; color:#fff; border-radius:8px; padding:1px 8px; font-size:13px; font-weight:800; vertical-align:middle; }
   .feebox .tot { border-top:1px solid #BBF7D0; padding-top:6px; font-weight:800; font-size:17px; }
   .payhist { margin-top:14px; display:flex; flex-direction:column; gap:6px; }
   .payhist h3 { margin:12px 0 4px; font-size:17px; }
@@ -1699,6 +1705,9 @@
       ? `<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti ir apmokėti ${eur(bTotal(o))}</button><span class="muted" style="font-size:13px">💳 Saugus mokėjimas kortele per Stripe. ${lateCancel(o) ? '<b style="color:var(--err)">⏰ Iki atsiėmimo liko mažiau nei 2 val. – rezervavus atšaukti nebegalėsi.</b>' : 'Iki 2 val. prieš atsiėmimą pinigai kortelėje tik užrezervuojami – atšaukus visa suma lieka tau.'}</span>`
       : payInfo.on ? '<button class="btn" disabled style="min-height:56px;font-size:18px">Laikinai nepriimami užsakymai</button>'
       : '<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti</button>' + (lateCancel(o) ? '<span class="muted" style="font-size:13px"><b style="color:var(--err)">⏰ Iki atsiėmimo liko mažiau nei 2 val. – rezervavus atšaukti nebegalėsi.</b></span>' : '');
+    const maxQ = Math.min(10, left || 0);
+    const canQty = cardPay(o) && !sold && !own && !(user && profile && profile.role === 'pardavejas') && maxQ > 1 && /id="dReserve"/.test(action);
+    let qty = 1;
     box.innerHTML = `<div class="detail">
       <div>
         <div class="cover"><img src="${esc(ph[0])}" alt="${esc(o.title)}" id="dCover"></div>
@@ -1712,7 +1721,7 @@
         <div style="display:flex;align-items:center;gap:10px"><div class="muted">${esc(o.business_name)}${o.city ? ' · ' + esc(o.city) : ''}${km != null ? ` · <span class="dist">${fmtKm(km)} nuo tavęs</span>` : ''}</div>${own ? '' : heartBtn(o.id, true)}</div>
         ${ratingHtml(o.seller_id) ? `<div>${ratingHtml(o.seller_id)} <span class="muted">pirkėjų įvertinimas</span></div>` : ''}
         <div><span class="bigprice">${eur(o.price)}</span>${o.value ? `<span class="old" style="font-size:18px">${eur(o.value)}</span>` : ''}${off ? `<span class="off">−${off} %</span>` : ''}</div>
-        ${bFee(o) ? `<div class="feebox"><div><span>Maišelis</span><span>${eur(o.price)}</span></div><div><span class="feelbl">Dropis mokestis <span class="infowrap"><button type="button" class="infobtn" aria-label="Kas yra Dropis mokestis?" aria-expanded="false" onclick="event.stopPropagation();const w=this.parentNode;const o=w.classList.toggle('open');this.setAttribute('aria-expanded',o)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.25" fill="currentColor"/></svg></button><span class="infopop" role="tooltip"><b>Dropis mokestis</b>Padengia išlaidas, leidžiančias mūsų bendruomenei saugiai ir sklandžiai naudotis Dropis.</span></span></span><span>${eur(bFee(o))}</span></div><div class="tot"><span>Iš viso</span><span>${eur(bTotal(o))}</span></div></div>` : ''}
+        ${bFee(o) ? `<div class="feebox">${canQty ? `<div class="qtyrow"><span>Kiekis</span><div class="qty" role="group" aria-label="Kiekis"><button type="button" id="qMinus" aria-label="Mažiau" disabled>−</button><b id="qVal" aria-live="polite">1</b><button type="button" id="qPlus" aria-label="Daugiau">+</button></div></div>` : ''}<div><span id="fbItemLbl">Maišelis</span><span id="fbItem">${eur(o.price)}</span></div><div><span class="feelbl">Dropis mokestis <span class="infowrap"><button type="button" class="infobtn" aria-label="Kas yra Dropis mokestis?" aria-expanded="false" onclick="event.stopPropagation();const w=this.parentNode;const o=w.classList.toggle('open');this.setAttribute('aria-expanded',o)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.25" fill="currentColor"/></svg></button><span class="infopop" role="tooltip"><b>Dropis mokestis</b>Padengia išlaidas, leidžiančias mūsų bendruomenei saugiai ir sklandžiai naudotis Dropis.</span></span></span><span id="fbFee">${eur(bFee(o))}</span></div><div class="tot"><span>Iš viso</span><span id="fbTot">${eur(bTotal(o))}</span></div></div>` : ''}
         ${guarantee(o) || o.baked_today ? `<div class="guar" style="font-size:16px">✅ ${esc([guarantee(o), o.baked_today ? 'pagaminta šiandien' : ''].filter(Boolean).join(' · '))}</div>` : ''}
         ${o.quantity_left > 0 && o.quantity_left <= 2 ? `<div class="badge last" style="align-self:flex-start;font-size:14px">Liko tik ${o.quantity_left}!</div>` : ''}
         <div class="watchers hidden" id="dWatch" aria-live="polite"><i aria-hidden="true"></i><span></span></div>
@@ -1733,7 +1742,16 @@
     box.querySelectorAll('.thumbs button').forEach(b => b.onclick = () => {
       $('dCover').src = b.dataset.src; box.querySelectorAll('.thumbs button').forEach(x => x.classList.toggle('on', x === b));
     });
-    if ($('dReserve')) $('dReserve').onclick = () => reserve(o.id, $('dReserve'));
+    const setQty = (q) => {
+      qty = Math.max(1, Math.min(maxQ, q));
+      $('qVal').textContent = qty; $('qMinus').disabled = qty <= 1; $('qPlus').disabled = qty >= maxQ;
+      $('fbItemLbl').textContent = qty > 1 ? `Maišelis × ${qty}` : 'Maišelis';
+      $('fbItem').textContent = eur(Math.round(o.price * qty * 100) / 100);
+      $('fbFee').textContent = eur(bFee(o, qty)); $('fbTot').textContent = eur(bTotal(o, qty));
+      if ($('dReserve') && !$('dReserve').disabled && !$('dReserve').dataset.sure) $('dReserve').textContent = `Rezervuoti ir apmokėti ${eur(bTotal(o, qty))}`;
+    };
+    if (canQty && $('qMinus')) { $('qMinus').onclick = () => setQty(qty - 1); $('qPlus').onclick = () => setQty(qty + 1); }
+    if ($('dReserve')) $('dReserve').onclick = () => reserve(o.id, $('dReserve'), null, qty);
     if ($('wJoin')) $('wJoin').onclick = async () => {
       if (!user) { location.hash = '#registracija?nauja'; return; }
       const { error } = await db.rpc('join_waitlist', { p_offer_id: o.id });
@@ -1755,8 +1773,8 @@
   async function loadPayInfo() { try { const { data } = await db.rpc('payment_info'); if (data) payInfo = data; } catch (e) {} }
   function lateCancel(o) { return !!(o && o.pickup_start && Date.now() >= new Date(o.pickup_start).getTime() - 7200000); }
   const cardPay = (o) => !!(o && payInfo.on && (payInfo.card_sellers || []).includes(o.seller_id));
-  const bFee = (o) => cardPay(o) ? Math.round((Number(payInfo.buyer_fee_fixed || 0) + Number(o.price) * Number(payInfo.buyer_fee_pct || 0) / 100) * 100) / 100 : 0;
-  const bTotal = (o) => Math.round((Number(o.price) + bFee(o)) * 100) / 100;
+  const bFee = (o, q = 1) => cardPay(o) ? Math.round((Number(payInfo.buyer_fee_fixed || 0) + Number(o.price) * q * Number(payInfo.buyer_fee_pct || 0) / 100) * 100) / 100 : 0;
+  const bTotal = (o, q = 1) => Math.round((Number(o.price) * q + bFee(o, q)) * 100) / 100;
   let walletSum = null, walletAt = 0;
   async function loadWalletChip(force) {
     if (!payInfo.on || !profile || profile.role !== 'pardavejas' || !profile.stripe_ready) return;
@@ -1774,7 +1792,7 @@
     }
     return data;
   }
-  async function reserve(id, btn, msgEl) {
+  async function reserve(id, btn, msgEl, qty = 1) {
     if (!user) { location.hash = '#registracija?nauja'; return; }
     const o = OFFERS[id];
     if (lateCancel(o) && !btn.dataset.sure) {
@@ -1788,7 +1806,7 @@
     btn.disabled = true;
     if (cardPay(o)) {
       const old = btn.textContent; btn.textContent = 'Jungiamasi prie mokėjimo…';
-      try { const d = await payFn({ action: 'start', offer_id: id }); location.href = d.url; }
+      try { const d = await payFn({ action: 'start', offer_id: id, qty }); location.href = d.url; }
       catch (e) { say(msgEl || $('rm-' + id), e.message); btn.disabled = false; btn.textContent = old; }
       return;
     }
@@ -2060,13 +2078,13 @@
     list.innerHTML = data.map(r => {
       const o = r.offers || {};
       const active = r.status === 'rezervuota', pending = r.status === 'laukia_mokejimo';
-      const payLine = r.pay_status === 'apmoketa' || r.pay_status === 'pervesta' ? `<div class="kv"><span>Apmokėta kortele</span><span style="font-weight:700">${eur(r.amount)} ✓</span></div>${Number(r.buyer_fee) > 0 ? `<div class="muted" style="font-size:13px">Maišelis ${eur(r.item_price || (r.amount - r.buyer_fee))} + aptarnavimo mokestis ${eur(r.buyer_fee)}</div>` : ''}`
+      const payLine = r.pay_status === 'apmoketa' || r.pay_status === 'pervesta' ? `<div class="kv"><span>Apmokėta kortele</span><span style="font-weight:700">${eur(r.amount)} ✓</span></div>${Number(r.buyer_fee) > 0 ? `<div class="muted" style="font-size:13px">Maišelis${(r.qty || 1) > 1 ? ' × ' + r.qty : ''} ${eur(r.item_price || (r.amount - r.buyer_fee))} + aptarnavimo mokestis ${eur(r.buyer_fee)}</div>` : ''}`
         : r.pay_status === 'grazinta' ? `<div class="kv"><span>Pinigai grąžinti</span><span style="font-weight:700">${eur(r.amount)} ↩️</span></div>`
         : pending ? `<div class="kv"><span>Mokėti</span><span style="font-weight:700">${eur(r.amount)}</span></div>`
         : `<div class="kv"><span>Mokėti vietoje</span><span style="font-weight:700">${eur(o.price)}</span></div>`;
       return `<div class="res">
         <div class="top" style="display:flex;justify-content:space-between;gap:10px">
-          <div><h3>${esc(o.title)}</h3><div class="muted">${esc(o.business_name)}${(o.address || o.city) ? ' · ' + esc(fullAddr(o)) : ''}</div></div>
+          <div><h3>${esc(o.title)}${(r.qty || 1) > 1 ? ` <span class="qtybadge">× ${r.qty}</span>` : ''}</h3><div class="muted">${esc(o.business_name)}${(o.address || o.city) ? ' · ' + esc(fullAddr(o)) : ''}</div></div>
           <span class="badge ${(r.status === 'atsaukta' || r.status === 'neatsiimta') ? 'red' : r.status === 'atsiimta' ? 'gray' : ''}">${statusName[r.status]}</span></div>
         <div class="kv"><span>Atsiėmimas</span><span>${o.pickup_start ? esc(when(o.pickup_start, o.pickup_end)) : ''}</span></div>
         <div class="kv"><span>Užsakymo kodas</span><span class="code">${esc(r.code)}</span></div>
@@ -2540,7 +2558,7 @@
     list.innerHTML = data.map(r => {
       const o = r.offers || {};
       return `<div class="res">
-        <div style="display:flex;justify-content:space-between;gap:10px"><div><span class="code">${esc(r.code)}</span><div class="muted">${esc(o.title)} · ${o.pickup_start ? esc(when(o.pickup_start, o.pickup_end)) : ''}</div><div style="font-size:14px">Pirkėjas: <b>${esc(r.buyer_nickname || 'Pirkėjas')}</b> ${ratingTxt(ratings[r.buyer_id])}</div>${r.pay_status === 'pervesta' ? `<div class="badge" style="margin-top:6px">✅ ${eur(r.amount - (r.fee || 0))} pervesta į tavo sąskaitą</div>` : r.pay_status === 'apmoketa' ? `<div class="badge" style="margin-top:6px">💳 Apmokėta kortele – ${eur(r.amount - (r.fee || 0))} gausi po atsiėmimo</div>` : r.pay_status === 'grazinta' ? '<div class="badge gray" style="margin-top:6px">↩️ Pinigai grąžinti pirkėjui</div>' : `<div class="badge gray" style="margin-top:6px">Mokama vietoje: ${eur(o.price)}</div>`}</div>
+        <div style="display:flex;justify-content:space-between;gap:10px"><div><span class="code">${esc(r.code)}</span><div class="muted">${(r.qty || 1) > 1 ? `<span class="qtybadge">${r.qty} vnt.</span> ` : ''}${esc(o.title)} · ${o.pickup_start ? esc(when(o.pickup_start, o.pickup_end)) : ''}</div><div style="font-size:14px">Pirkėjas: <b>${esc(r.buyer_nickname || 'Pirkėjas')}</b> ${ratingTxt(ratings[r.buyer_id])}</div>${r.pay_status === 'pervesta' ? `<div class="badge" style="margin-top:6px">✅ ${eur(r.amount - (r.fee || 0))} pervesta į tavo sąskaitą</div>` : r.pay_status === 'apmoketa' ? `<div class="badge" style="margin-top:6px">💳 Apmokėta kortele – ${eur(r.amount - (r.fee || 0))} gausi po atsiėmimo</div>` : r.pay_status === 'grazinta' ? '<div class="badge gray" style="margin-top:6px">↩️ Pinigai grąžinti pirkėjui</div>' : `<div class="badge gray" style="margin-top:6px">Mokama vietoje: ${eur(o.price * (r.qty || 1))}</div>`}</div>
         <span class="badge ${(r.status === 'atsaukta' || r.status === 'neatsiimta') ? 'red' : r.status === 'atsiimta' ? 'gray' : ''}">${statusName[r.status]}</span></div>
         ${r.status === 'rezervuota' ? `<button class="btn small" data-give="${r.id}" style="align-self:flex-start">Pažymėti, kad atiduota</button>` : ''}
         <div class="msg" id="sr-${r.id}"></div></div>`;
