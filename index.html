@@ -420,6 +420,7 @@
   .harrow:active { transform:translateY(-50%) scale(.94); }
   .harrow.prev { left:-8px; } .harrow.next { right:-8px; }
   .harrow[hidden] { display:none; }
+  @media (hover:none), (max-width:640px) { .harrow { display:none !important; } }
   .hrow .offer { flex:0 0 min(290px, 80vw); scroll-snap-align:start; }
   .tagrow { display:flex; gap:6px; flex-wrap:wrap; }
   .badge.veg { background:#E8F7E0; color:#2E6B12; }
