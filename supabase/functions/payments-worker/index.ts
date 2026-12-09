@@ -3,12 +3,18 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { stripe, accountReadyById } from "./stripe.ts";
 import { stripeFeeOf } from "./payouts.ts";
 
+async function capture(piId: string, resId: number) {
+  const pi = await stripe(`payment_intents/${piId}`);
+  if (pi.status === "requires_capture") await stripe(`payment_intents/${piId}/capture`, {}, { idem: `capture-${resId}` });
+  else if (pi.status !== "succeeded") throw new Error(`Mokėjimo būsena: ${pi.status}`);
+}
+
 // Kviečiama kas minutę (pg_cron). Apdoroja tik tai, kas jau yra duomenų bazėje:
 // neapmokėtas rezervacijas, pervedimus įmonėms, grąžinimus pirkėjams, įmonių paskyrų būseną.
 Deno.serve(async () => {
   if (!Deno.env.get("STRIPE_SECRET_KEY")) return new Response(JSON.stringify({ skipped: "no key" }));
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  const out = { confirmed: 0, released: 0, transfers: 0, refunds: 0, errors: 0, accounts: 0, payouts: 0 };
+  const out = { confirmed: 0, released: 0, captured: 0, transfers: 0, refunds: 0, errors: 0, accounts: 0 };
   const now = Date.now();
 
   // 1) Neapmokėtos rezervacijos
@@ -19,12 +25,28 @@ Deno.serve(async () => {
       const age = now - new Date(r.created_at).getTime();
       if (!r.checkout_session) { if (age > 10 * 60_000) { await db.rpc("payment_expired", { p_id: r.id }); out.released++; } continue; }
       const s = await stripe(`checkout/sessions/${r.checkout_session}`);
-      if (s.status === "complete" && s.payment_status === "paid") { await db.rpc("payment_confirmed", { p_id: r.id, p_pi: s.payment_intent }); out.confirmed++; }
+      if (s.status === "complete") { await db.rpc("payment_confirmed", { p_id: r.id, p_pi: s.payment_intent }); out.confirmed++; }
       else if (s.status === "expired") { await db.rpc("payment_expired", { p_id: r.id }); out.released++; }
       else if (age > 40 * 60_000 && s.status === "open") {
         await stripe(`checkout/sessions/${r.checkout_session}/expire`, {});
         await db.rpc("payment_expired", { p_id: r.id }); out.released++;
       }
+    } catch (_) { out.errors++; }
+  }
+
+
+  // 1b) Galutinis nuskaičiavimas: kai atšaukti nebegalima (likus 2 val. iki atsiėmimo) arba užsakymas jau užbaigtas
+  const { data: unc } = await db.from("reservations").select("id,status,payment_intent,offer_id")
+    .eq("pay_status", "apmoketa").is("captured_at", null).not("payment_intent", "is", null).limit(30);
+  for (const r of unc ?? []) {
+    try {
+      if (r.status === "atsaukta") continue;
+      const { data: o } = await db.from("offers").select("pickup_start").eq("id", r.offer_id).single();
+      const due = r.status !== "rezervuota" || !o || new Date(o.pickup_start).getTime() - 2 * 3600_000 <= now;
+      if (!due) continue;
+      await capture(r.payment_intent, r.id);
+      await db.from("reservations").update({ captured_at: new Date().toISOString() }).eq("id", r.id);
+      out.captured++;
     } catch (_) { out.errors++; }
   }
 
@@ -37,6 +59,7 @@ Deno.serve(async () => {
       if (j.kind === "transfer") {
         const { data: seller } = await db.from("profiles").select("stripe_account_id").eq("id", r.seller_id).single();
         if (!seller?.stripe_account_id) throw new Error("Įmonė neprijungusi išmokų");
+        if (!r.captured_at) { await capture(r.payment_intent, r.id); await db.from("reservations").update({ captured_at: new Date().toISOString() }).eq("id", r.id); }
         const sf = await stripeFeeOf(r.payment_intent);
         const cents = Math.round((Number(r.amount) - Number(r.fee ?? 0)) * 100);
         const t = await stripe("transfers", {
@@ -47,10 +70,17 @@ Deno.serve(async () => {
         await db.from("reservations").update({ pay_status: "pervesta", transfer_id: t.id, stripe_fee: sf.fee, pay_error: null }).eq("id", r.id);
         out.transfers++;
       } else {
-        const sf = await stripeFeeOf(r.payment_intent);
-        const total = Math.round(Number(r.amount) * 100), keep = Math.round((sf.fee ?? 0) * 100);
-        const rf = await stripe("refunds", { payment_intent: r.payment_intent, amount: Math.max(total - keep, 0), metadata: { reservation_id: r.id } }, { idem: `refund-${r.id}` });
-        await db.from("reservations").update({ pay_status: "grazinta", refund_id: rf.id, stripe_fee: sf.fee, pay_error: null }).eq("id", r.id);
+        const pi = await stripe(`payment_intents/${r.payment_intent}`);
+        if (pi.status === "requires_capture") {
+          // Pinigai dar tik užblokuoti – nuimame blokavimą: pirkėjas atgauna viską, Stripe mokesčio nėra
+          await stripe(`payment_intents/${r.payment_intent}/cancel`, { cancellation_reason: "requested_by_customer" }, { idem: `cancel-${r.id}` });
+          await db.from("reservations").update({ pay_status: "grazinta", pay_error: null }).eq("id", r.id);
+        } else if (pi.status === "canceled") {
+          await db.from("reservations").update({ pay_status: "grazinta", pay_error: null }).eq("id", r.id);
+        } else {
+          const rf = await stripe("refunds", { payment_intent: r.payment_intent, metadata: { reservation_id: r.id } }, { idem: `refund-${r.id}` });
+          await db.from("reservations").update({ pay_status: "grazinta", refund_id: rf.id, pay_error: null }).eq("id", r.id);
+        }
         out.refunds++;
       }
       await db.from("payment_jobs").update({ status: "atlikta", attempts: j.attempts + 1, error: null }).eq("id", j.id);

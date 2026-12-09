@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
             .concat(Number(r.buyer_fee) > 0 ? [{ quantity: 1, price_data: { currency: "eur", unit_amount: Math.round(Number(r.buyer_fee) * 100),
               product_data: { name: "Dropis aptarnavimo mokestis", description: "Saugus mokėjimas, pirkėjo apsauga ir platformos išlaikymas" } } }] : []),
           metadata: { reservation_id: r.id },
-          payment_intent_data: { metadata: { reservation_id: r.id }, transfer_group: `res_${r.id}` },
+          payment_intent_data: { capture_method: "manual", metadata: { reservation_id: r.id }, transfer_group: `res_${r.id}` },
         }, { idem: `checkout-${r.id}-${r.created_at}` });
         await admin.from("reservations").update({ checkout_session: s.id, checkout_url: s.url }).eq("id", r.id);
         return json({ url: s.url, reservation_id: r.id });
@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
       if (r.status !== "laukia_mokejimo") return json({ status: r.status });
       if (!r.checkout_session) return json({ status: r.status });
       const s = await stripe(`checkout/sessions/${r.checkout_session}`);
-      if (s.status === "complete" && s.payment_status === "paid") {
+      if (s.status === "complete") {
         await admin.rpc("payment_confirmed", { p_id: r.id, p_pi: s.payment_intent });
         return json({ status: "rezervuota" });
       }
