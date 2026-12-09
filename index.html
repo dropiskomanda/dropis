@@ -2071,7 +2071,7 @@
         <div class="kv"><span>Atsiėmimas</span><span>${o.pickup_start ? esc(when(o.pickup_start, o.pickup_end)) : ''}</span></div>
         <div class="kv"><span>Užsakymo kodas</span><span class="code">${esc(r.code)}</span></div>
         ${payLine}
-        ${pending ? `<div class="msg" style="display:block">⏳ Rezervacija dar neapmokėta. Apmokėk per 30 min., kitaip ji bus atšaukta.</div>
+        ${pending ? `<div class="msg" style="display:block">⏳ Rezervacija dar neapmokėta. Apmokėk per 5 min., kitaip ji bus atšaukta.</div>
           <div class="row-btns">${r.checkout_url ? `<a class="btn small" href="${esc(r.checkout_url)}">Apmokėti ${eur(r.amount)}</a>` : ''}<button class="btn ghost small" data-unpend="${r.id}">Atšaukti</button></div>` : ''}
         ${active ? `<div class="swipe" data-swipe="${r.id}" data-what="${esc(o.title)} · ${esc(o.business_name)}"><span>Perbrauk, kad atsiimtum →</span><div class="knob" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#04210F" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg></div></div>
           <p class="muted" style="margin:0;font-size:13px">Perbrauk tik būdamas vietoje, darbuotojo akivaizdoje.</p>

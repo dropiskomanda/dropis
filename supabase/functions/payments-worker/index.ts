@@ -23,11 +23,11 @@ Deno.serve(async () => {
   for (const r of pend ?? []) {
     try {
       const age = now - new Date(r.created_at).getTime();
-      if (!r.checkout_session) { if (age > 10 * 60_000) { await db.rpc("payment_expired", { p_id: r.id }); out.released++; } continue; }
+      if (!r.checkout_session) { if (age > 5 * 60_000) { await db.rpc("payment_expired", { p_id: r.id }); out.released++; } continue; }
       const s = await stripe(`checkout/sessions/${r.checkout_session}`);
       if (s.status === "complete") { await db.rpc("payment_confirmed", { p_id: r.id, p_pi: s.payment_intent }); out.confirmed++; }
       else if (s.status === "expired") { await db.rpc("payment_expired", { p_id: r.id }); out.released++; }
-      else if (age > 40 * 60_000 && s.status === "open") {
+      else if (age > 5 * 60_000 && s.status === "open") {
         await stripe(`checkout/sessions/${r.checkout_session}/expire`, {});
         await db.rpc("payment_expired", { p_id: r.id }); out.released++;
       }
