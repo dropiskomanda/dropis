@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { stripe, accountReady } from "./stripe.ts";
+import { stripe, accountReadyById } from "./stripe.ts";
 import { payoutSeller, ltMonth, stripeFeeOf } from "./payouts.ts";
 
 // Kviečiama kas minutę (pg_cron). Apdoroja tik tai, kas jau yra duomenų bazėje:
@@ -67,8 +67,8 @@ Deno.serve(async () => {
   const { data: accs } = await db.from("profiles").select("id,stripe_account_id").not("stripe_account_id", "is", null).eq("stripe_ready", false).limit(10);
   for (const p of accs ?? []) {
     try {
-      const a = await stripe(`accounts/${p.stripe_account_id}`);
-      if (accountReady(a)) { await db.from("profiles").update({ stripe_ready: true }).eq("id", p.id); out.accounts++; }
+      const { ready } = await accountReadyById(p.stripe_account_id);
+      if (ready) { await db.from("profiles").update({ stripe_ready: true }).eq("id", p.id); out.accounts++; }
     } catch (_) { out.errors++; }
   }
 

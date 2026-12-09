@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { stripe, SITE, accountReady } from "./stripe.ts";
+import { stripe, stripe2, SITE, accountReadyById } from "./stripe.ts";
 import { payoutSeller, ltMonth } from "./payouts.ts";
 
 // Naudotojo veiksmai su mokėjimais: apmokėjimo pradžia, patvirtinimas, įmonės išmokų prijungimas.
@@ -71,35 +71,40 @@ Deno.serve(async (req) => {
     if (action === "onboard") {
       let acct = p.stripe_account_id;
       if (!acct) {
-        const a = await stripe("accounts", {
-          type: "express", country: "LT", email: p.email ?? user.email, default_currency: "eur",
-          capabilities: { transfers: { requested: true }, card_payments: { requested: true } },
-          business_profile: { name: p.business ?? undefined, product_description: "Neparduotas maistas per Dropis" },
-          settings: { payouts: { schedule: { interval: "manual" } } },
+        const a = await stripe2("core/accounts", {
+          display_name: p.business ?? undefined,
+          contact_email: p.email ?? user.email,
+          identity: { country: "LT" },
+          dashboard: "express",
+          defaults: { currency: "eur", locales: ["lt-LT"], responsibilities: { fees_collector: "application", losses_collector: "application" } },
+          configuration: { recipient: { capabilities: { stripe_balance: { stripe_transfers: { requested: true } } } } },
           metadata: { user_id: user.id },
-        }, { idem: `acct-${user.id}` });
+        }, { idem: `acct-v2b-${user.id}` });
         acct = a.id;
         await admin.from("profiles").update({ stripe_account_id: acct }).eq("id", user.id);
       }
-      const link = await stripe("account_links", {
-        account: acct, type: "account_onboarding",
-        refresh_url: `${SITE}/#verslas?stripe=retry`, return_url: `${SITE}/#verslas?stripe=done`,
+      const link = await stripe2("core/account_links", {
+        account: acct,
+        use_case: { type: "account_onboarding", account_onboarding: {
+          refresh_url: `${SITE}/#verslas?stripe=retry`, return_url: `${SITE}/#verslas?stripe=done` } },
       });
       return json({ url: link.url });
     }
 
     if (action === "status") {
       if (!p.stripe_account_id) return json({ has: false, ready: false });
-      const a = await stripe(`accounts/${p.stripe_account_id}`);
-      const ready = accountReady(a);
+      const { ready, submitted } = await accountReadyById(p.stripe_account_id);
       if (ready !== p.stripe_ready) await admin.from("profiles").update({ stripe_ready: ready }).eq("id", user.id);
-      if (!ready) return json({ has: true, ready, submitted: !!a.details_submitted });
-      if (a.settings?.payouts?.schedule?.interval !== "manual") {
-        try { await stripe(`accounts/${p.stripe_account_id}`, { settings: { payouts: { schedule: { interval: "manual" } } } }); } catch (_) { /* nekritiška */ }
-      }
+      if (!ready) return json({ has: true, ready, submitted });
+      let schedule_error: string | null = null;
+      try {
+        const a1 = await stripe(`accounts/${p.stripe_account_id}`);
+        if (a1.settings?.payouts?.schedule?.interval !== "manual")
+          await stripe(`accounts/${p.stripe_account_id}`, { settings: { payouts: { schedule: { interval: "manual" } } } });
+      } catch (e) { schedule_error = String((e as Error).message); }
       const b = await stripe("balance", undefined, { account: p.stripe_account_id });
       const sum = (arr: any[]) => (arr ?? []).filter((x) => x.currency === "eur").reduce((t, x) => t + x.amount, 0) / 100;
-      return json({ has: true, ready, submitted: true, available: sum(b.available), pending: sum(b.pending) });
+      return json({ has: true, ready, submitted: true, available: sum(b.available), pending: sum(b.pending), schedule_error });
     }
 
     if (action === "payout") {

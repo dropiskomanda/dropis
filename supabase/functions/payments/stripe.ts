@@ -35,3 +35,27 @@ export async function stripe(path: string, params?: Record<string, unknown>, opt
 
 export const accountReady = (a: any) =>
   !!(a && a.details_submitted && a.payouts_enabled && a.capabilities?.transfers === "active");
+
+// Stripe API v2 (JSON) – naujos įmonių paskyros (Accounts v2)
+export const V2_VERSION = "2026-11-18.endive";
+export async function stripe2(path: string, body?: Record<string, unknown>, opts: { method?: string; idem?: string } = {}) {
+  const key = Deno.env.get("STRIPE_SECRET_KEY");
+  if (!key) throw new Error("Mokėjimai dar nesukonfigūruoti (trūksta STRIPE_SECRET_KEY)");
+  const method = opts.method ?? (body ? "POST" : "GET");
+  const headers: Record<string, string> = { Authorization: `Bearer ${key}`, "Stripe-Version": V2_VERSION };
+  if (body) headers["Content-Type"] = "application/json";
+  if (opts.idem) headers["Idempotency-Key"] = opts.idem;
+  const res = await fetch(`https://api.stripe.com/v2/${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  const json = await res.json();
+  if (!res.ok) throw new Error(json?.error?.message ?? `Stripe klaida ${res.status}`);
+  return json;
+}
+
+// v2 paskyra paruošta, kai gali gauti pervedimus ir išmokas
+export async function accountReadyById(id: string) {
+  const a = await stripe2(`core/accounts/${id}?include=configuration.recipient&include=requirements`);
+  const sb = a?.configuration?.recipient?.capabilities?.stripe_balance ?? {};
+  const ready = sb?.stripe_transfers?.status === "active" && (sb?.payouts ? sb.payouts.status === "active" : true);
+  const due = (a?.requirements?.entries ?? []).filter((e: any) => e?.minimum_deadline?.status === "currently_due" || e?.minimum_deadline?.status === "past_due").length;
+  return { ready, submitted: due === 0, raw: a };
+}
