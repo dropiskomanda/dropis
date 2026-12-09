@@ -393,7 +393,10 @@
   .heart.on svg path { fill:#EF4444; stroke:#EF4444; }
   .heart:active { transform:scale(.88); }
   .heart.inline { position:static; box-shadow:none; border:1px solid var(--line); flex:none; }
-  .offer > a.olink { color:inherit; text-decoration:none; display:flex; flex-direction:column; gap:10px; }
+  .offer > a.olink { color:inherit; text-decoration:none; display:flex; flex-direction:column; gap:10px; flex:1 1 auto; }
+  .offer .pricebox { margin-top:auto; display:flex; flex-direction:column; gap:4px; }
+  .offer > .btn { margin-top:0; }
+  .offer > .msg:empty { display:none; }
   .offer > a.olink:hover h3 { color:var(--green-d); text-decoration:underline; }
   .cover { position:relative; }
   .phcount { position:absolute; right:8px; bottom:8px; background:rgba(15,26,18,.8); color:#fff; font-size:12px; font-weight:700; padding:3px 8px; border-radius:8px; }
@@ -1435,7 +1438,7 @@
       ${tags.trim() ? `<div class="tagrow">${tags}</div>` : ''}
       <div class="kv"><span>Atsiėmimas</span><span>${esc(when(o.pickup_start, o.pickup_end))}</span></div>
       ${guarantee(o) ? `<div class="guar">✅ ${esc(guarantee(o))}</div>` : ''}
-      <div><span class="price">${eur(o.price)}</span>${o.value ? `<span class="old">${eur(o.value)}</span>` : ''} <span class="badge gray">${catName[o.category] || ''}</span></div>${bFee(o) ? `<div class="feeline">${eur(bTotal(o))} su aptarnavimo mokesčiu</div>` : ''}
+      <div class="pricebox"><div><span class="price">${eur(o.price)}</span>${o.value ? `<span class="old">${eur(o.value)}</span>` : ''} <span class="badge gray">${catName[o.category] || ''}</span></div>${bFee(o) ? `<div class="feeline">${eur(bTotal(o))} su aptarnavimo mokesčiu</div>` : ''}</div>
       </a>${btn}<div class="msg" id="rm-${o.id}-${Math.random().toString(36).slice(2, 6)}"></div></div>`;
   }
 
