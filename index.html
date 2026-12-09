@@ -149,10 +149,15 @@
   .hrow2 { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:#fff; }
   .hrow2 > div { display:flex; flex-direction:column; min-width:0; }
   .hrow2 .plus { color:#15803D; }
-  .infobtn { border:1px solid #86EFAC; background:#fff; color:#15803D; border-radius:50%; width:22px; height:22px; font-size:13px; line-height:1; padding:0; cursor:pointer; vertical-align:middle; }
-  .infobtn:hover { background:#DCFCE7; }
-  .feeinfo { display:block !important; font-size:13px; color:#14532D; background:#fff; border:1px solid #BBF7D0; border-radius:10px; padding:10px 12px; line-height:1.5; }
-  .feeinfo.hidden { display:none !important; }
+  .feelbl { display:inline-flex; align-items:center; gap:4px; }
+  .infowrap { position:relative; display:inline-flex; }
+  .infobtn { border:0; background:none; color:#8A948C; padding:2px; cursor:pointer; display:inline-flex; border-radius:50%; }
+  .infobtn:hover, .infowrap.open .infobtn { color:#15803D; }
+  .infopop { display:none; position:absolute; left:50%; bottom:calc(100% + 8px); transform:translateX(-50%); width:240px; background:#0F1A12; color:#fff; font-size:13px; font-weight:400; line-height:1.45; padding:10px 12px; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.18); z-index:20; }
+  .infopop b { display:block; font-size:14px; margin-bottom:3px; }
+  .infopop::after { content:""; position:absolute; top:100%; left:50%; transform:translateX(-50%); border:6px solid transparent; border-top-color:#0F1A12; }
+  .infowrap.open .infopop { display:block; }
+  @media (max-width:640px) { .infopop { left:-20px; transform:none; } .infopop::after { left:26px; } }
   .walletchip { background:#22C55E; color:#04210F; border-radius:999px; padding:2px 8px; margin-left:4px; font-size:13px; }
   .walletchip:empty { display:none; }
   .rate.locked button { cursor:default; opacity:1; }
@@ -1674,7 +1679,7 @@
         <div style="display:flex;align-items:center;gap:10px"><div class="muted">${esc(o.business_name)}${o.city ? ' · ' + esc(o.city) : ''}${km != null ? ` · <span class="dist">${fmtKm(km)} nuo tavęs</span>` : ''}</div>${own ? '' : heartBtn(o.id, true)}</div>
         ${ratingHtml(o.seller_id) ? `<div>${ratingHtml(o.seller_id)} <span class="muted">pirkėjų įvertinimas</span></div>` : ''}
         <div><span class="bigprice">${eur(o.price)}</span>${o.value ? `<span class="old" style="font-size:18px">${eur(o.value)}</span>` : ''}${off ? `<span class="off">−${off} %</span>` : ''}</div>
-        ${bFee(o) ? `<div class="feebox"><div><span>Maišelis</span><span>${eur(o.price)}</span></div><div><span>Dropis aptarnavimo mokestis <button type="button" class="infobtn" aria-label="Kas yra aptarnavimo mokestis?" onclick="this.closest('.feebox').querySelector('.feeinfo').classList.toggle('hidden')">ⓘ</button></span><span>${eur(bFee(o))}</span></div><div class="tot"><span>Iš viso</span><span>${eur(bTotal(o))}</span></div><div class="feeinfo hidden"><b>Už ką šis mokestis?</b><br>• Saugus mokėjimas kortele per Stripe.<br>• Pinigai grąžinami, jei atšauki ne vėliau kaip 2 val. iki atsiėmimo.<br>• Dropis veikimas ir palaikymas.<br>Įmonė gauna visą maišelio kainą – jai Dropis nekainuoja nieko. Mokestis: 0,70 € + 5 % nuo maišelio kainos.</div></div>` : ''}
+        ${bFee(o) ? `<div class="feebox"><div><span>Maišelis</span><span>${eur(o.price)}</span></div><div><span class="feelbl">Dropis mokestis <span class="infowrap"><button type="button" class="infobtn" aria-label="Kas yra Dropis mokestis?" aria-expanded="false" onclick="event.stopPropagation();const w=this.parentNode;const o=w.classList.toggle('open');this.setAttribute('aria-expanded',o)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.25" fill="currentColor"/></svg></button><span class="infopop" role="tooltip"><b>Dropis mokestis</b>Padengia išlaidas, leidžiančias mūsų bendruomenei saugiai ir sklandžiai naudotis Dropis.</span></span></span><span>${eur(bFee(o))}</span></div><div class="tot"><span>Iš viso</span><span>${eur(bTotal(o))}</span></div></div>` : ''}
         ${guarantee(o) || o.baked_today ? `<div class="guar" style="font-size:16px">✅ ${esc([guarantee(o), o.baked_today ? 'pagaminta šiandien' : ''].filter(Boolean).join(' · '))}</div>` : ''}
         ${o.quantity_left > 0 && o.quantity_left <= 2 ? `<div class="badge last" style="align-self:flex-start;font-size:14px">Liko tik ${o.quantity_left}!</div>` : ''}
         <div class="watchers hidden" id="dWatch" aria-live="polite"><i aria-hidden="true"></i><span></span></div>
@@ -1726,6 +1731,7 @@
     walletAt = Date.now();
     try { const d = await payFn({ action: 'status' }); walletSum = (d.available || 0) + (d.pending || 0); const c = $('walletChip'); if (c) c.textContent = eur(walletSum); } catch (_) {}
   }
+  document.addEventListener('click', () => document.querySelectorAll('.infowrap.open').forEach(w => { w.classList.remove('open'); const b = w.querySelector('.infobtn'); if (b) b.setAttribute('aria-expanded', 'false'); }));
   async function payFn(body) {
     const { data, error } = await db.functions.invoke('payments', { body });
     if (error) {
