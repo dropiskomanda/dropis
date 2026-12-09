@@ -412,7 +412,13 @@
   .rowsec { margin:6px 0 26px; }
   .rowsec h2 { font-size:22px; margin:0 0 4px; display:flex; align-items:center; gap:8px; }
   .rowsec p { margin:0 0 12px; }
-  .hrow { display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:8px; margin:0 -20px; padding-left:20px; padding-right:20px; -webkit-overflow-scrolling:touch; scrollbar-width:thin; }
+  .hrow { display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:8px; margin:0 -20px; padding-left:20px; padding-right:20px; -webkit-overflow-scrolling:touch; scrollbar-width:none; scroll-behavior:smooth; }
+  .hrow::-webkit-scrollbar { display:none; }
+  .hwrap { position:relative; }
+  .harrow { position:absolute; top:38%; transform:translateY(-50%); z-index:3; width:48px; height:48px; border-radius:50%; border:none; background:#22C55E; color:#04210F; font-size:24px; font-weight:800; cursor:pointer; box-shadow:3px 4px 0 #16A34A; display:flex; align-items:center; justify-content:center; }
+  .harrow:hover { background:#16A34A; color:#fff; }
+  .harrow.prev { left:-8px; } .harrow.next { right:-8px; }
+  .harrow[hidden] { display:none; }
   .hrow .offer { flex:0 0 min(290px, 80vw); scroll-snap-align:start; }
   .tagrow { display:flex; gap:6px; flex-wrap:wrap; }
   .badge.veg { background:#E8F7E0; color:#2E6B12; }
@@ -1446,7 +1452,15 @@
         ['⏰ Atsiimk dabar', 'Atsiėmimas vyksta dabar arba prasidės per valandą', data.filter(isNow)],
         ['📈 Šiandien populiariausi', 'Daugiausiai žiūrimi, rezervuojami ir pažymimi ❤️ šiandien', popular]
       ].filter(x => x[2].length);
-      rows.innerHTML = sec.map(([t, d, arr]) => `<section class="rowsec"><h2>${t}</h2><p class="muted">${d}</p><div class="hrow">${arr.map(o => offerCard(o, mine)).join('')}</div></section>`).join('');
+      rows.innerHTML = sec.map(([t, d, arr]) => `<section class="rowsec"><h2>${t}</h2><p class="muted">${d}</p><div class="hwrap"><button type="button" class="harrow prev" aria-label="Ankstesni" hidden>‹</button><div class="hrow">${arr.map(o => offerCard(o, mine)).join('')}</div><button type="button" class="harrow next" aria-label="Kiti">›</button></div></section>`).join('');
+      rows.querySelectorAll('.hwrap').forEach(w => {
+        const r = w.querySelector('.hrow'), pv = w.querySelector('.prev'), nx = w.querySelector('.next');
+        const step = () => { const c = r.querySelector('.offer'); return c ? c.getBoundingClientRect().width + 14 : 300; };
+        const upd = () => { pv.hidden = r.scrollLeft < 10; nx.hidden = r.scrollLeft + r.clientWidth >= r.scrollWidth - 10; };
+        pv.onclick = () => r.scrollBy({ left: -step(), behavior: 'smooth' });
+        nx.onclick = () => r.scrollBy({ left: step(), behavior: 'smooth' });
+        r.addEventListener('scroll', upd, { passive: true }); setTimeout(upd, 50);
+      });
     }
     $('allTitle').textContent = selChip === '@megstami' ? '❤️ Mėgstami' : selChip ? (CHIPS.find(c => c[0] === selChip) || [, ''])[1] : 'Visi pasiūlymai';
     lastShown = shown;
