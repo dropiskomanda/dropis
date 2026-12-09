@@ -117,6 +117,21 @@ Deno.serve(async (req) => {
       return json({ ok: true, amount: r.amount });
     }
 
+    if (action === "history") {
+      const { data: rs } = await admin.from("reservations").select("id,code,amount,fee,item_price,pay_status,paid_at,created_at,offer_id,offers(title)")
+        .eq("seller_id", p.id).in("pay_status", ["pervesta", "apmoketa"]).order("id", { ascending: false }).limit(50);
+      const sales = (rs ?? []).map((r: any) => ({ code: r.code, title: r.offers?.title ?? null, at: r.paid_at ?? r.created_at,
+        amount: Math.round((Number(r.amount) - Number(r.fee ?? 0)) * 100) / 100, done: r.pay_status === "pervesta" }));
+      let payouts: any[] = [];
+      if (p.stripe_account_id) {
+        try {
+          const po = await stripe("payouts?limit=30", undefined, { account: p.stripe_account_id });
+          payouts = (po.data ?? []).map((x: any) => ({ amount: x.amount / 100, status: x.status, at: new Date(x.created * 1000).toISOString() }));
+        } catch (_) { /* nėra išmokų */ }
+      }
+      return json({ sales, payouts });
+    }
+
     if (action === "dashboard") {
       if (!p.stripe_account_id) return json({ error: "Išmokos dar neprijungtos" }, 400);
       const l = await stripe(`accounts/${p.stripe_account_id}/login_links`, {});
