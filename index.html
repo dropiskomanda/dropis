@@ -754,12 +754,7 @@
       <div class="msg" id="sLocMsg" role="status"></div>
     </div>
 
-    <div class="panel" id="payPanel" style="margin-top:20px">
-      <h2 style="margin:0">💳 Išmokos</h2>
-      <p class="muted" style="margin:0">Pirkėjai sumoka kortele rezervuodami. Pinigai saugiai laikomi, o kai pirkėjas atsiima užsakymą (arba neateina), jie automatiškai pervedami į tavo banko sąskaitą. Mokėjimus tvarko <b>Stripe</b> – patikima mokėjimų sistema.</p>
-      <div id="payState" class="muted">Tikrinama…</div>
-      <div class="msg" id="payMsg" role="status"></div>
-    </div>
+    <a class="panel" href="#pinigine" style="margin-top:20px;display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:inherit"><b>💰 Piniginė ir išmokos</b><span>→</span></a>
 
     <form class="panel" id="compForm" novalidate style="margin-top:20px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
@@ -855,6 +850,18 @@
     <div class="atabs" role="tablist" id="aTabs"></div>
     <div class="msg" id="aMsg" role="status"></div>
     <div id="aBody"></div>
+  </div>
+
+  <!-- PINIGINĖ -->
+  <div id="v-pinigine" class="view hidden">
+    <h1 style="margin:0 0 16px;font-size:clamp(26px,4vw,34px)">💰 Piniginė</h1>
+    <div class="panel" id="payPanel">
+      <h2 style="margin:0">💳 Išmokos į banką</h2>
+      <p class="muted" style="margin:0">Pirkėjai sumoka kortele rezervuodami. Kai užsakymas atsiimamas (arba pirkėjas neateina), visa maišelio kaina patenka į tavo piniginę. Išsiimi ją į banką bet kada – be jokių mokesčių.</p>
+      <div id="payState" class="muted">Tikrinama…</div>
+      <div class="msg" id="payMsg" role="status"></div>
+    </div>
+
   </div>
 
   <!-- KAIP TAI VEIKIA -->
@@ -1081,7 +1088,7 @@
     const r = profile && profile.role;
     let links;
     if (!user) links = [['#', 'Visi pasiūlymai'], ['#registracija?prisijungti', 'Prisijungti'], ['#registracija?nauja', 'Registruotis']];
-    else if (r === 'pardavejas') links = [['#', 'Visi pasiūlymai'], ['#pardavimas', 'Įkelti pasiūlymą'], ['#uzsakymai', 'Gauti užsakymai'], ['#verslas', 'Verslo duomenys'], ['#verslas?pinigine', `💰 Piniginė <b class="walletchip" id="walletChip">${walletSum == null ? '' : eur(walletSum)}</b>`], ['#profilis', 'Profilis']];
+    else if (r === 'pardavejas') links = [['#', 'Visi pasiūlymai'], ['#pardavimas', 'Įkelti pasiūlymą'], ['#uzsakymai', 'Gauti užsakymai'], ['#verslas', 'Verslo duomenys'], ['#pinigine', `💰 Piniginė <b class="walletchip" id="walletChip">${walletSum == null ? '' : eur(walletSum)}</b>`], ['#profilis', 'Profilis']];
     else links = [['#', 'Visi pasiūlymai'], ['#megstami', '❤️ Mėgstami'], ['#rezervacijos', 'Mano rezervacijos'], ['#profilis', 'Profilis']];
     if (profile && profile.is_admin) links.push(['#admin', '⚙️ Valdymo skydas']);
     const cur = (location.hash === '#pasiulymai' || !location.hash) ? '#' : location.hash;
@@ -1094,7 +1101,7 @@
     }
   }
 
-  const views = ['home', 'kaip', 'greitai', 'pasiulymas', 'registracija', 'rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis', 'taisykles', 'admin'];
+  const views = ['home', 'kaip', 'pinigine', 'greitai', 'pasiulymas', 'registracija', 'rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis', 'taisykles', 'admin'];
   function route() {
     if (recoveryMode) { showRecovery(); return; }
     const [h, q] = location.hash.replace('#', '').split('?');
@@ -1104,7 +1111,9 @@
     if (v === 'megstami') { v = 'home'; selChip = '@megstami'; renderChips(); }
     else if (v === 'home' && selChip === '@megstami' && !location.hash.startsWith('#megstami')) { selChip = ''; renderChips(); }
     if (!views.includes(v)) v = 'home';
-    if (['rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis', 'admin'].includes(v) && !user) v = 'registracija';
+    if (v === 'verslas' && /stripe=/.test(q || '')) v = 'pinigine';
+    if (v === 'pinigine' && user && !(profile && profile.role === 'pardavejas')) v = 'home';
+    if (['rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'pinigine', 'profilis', 'admin'].includes(v) && !user) v = 'registracija';
     if (v === 'admin' && user && !(profile && profile.is_admin)) v = 'home';
     if (v === 'registracija' && user && q !== 'kita') v = profile && profile.role === 'pardavejas' ? 'pardavimas' : 'home';
     views.forEach(x => $('v-' + x).classList.toggle('hidden', x !== v));
@@ -1122,7 +1131,8 @@
     if (v === 'rezervacijos') { const mk = new URLSearchParams(q || '').get('mok'); if (mk) confirmPaid(Number(mk)); else loadMyRes(); }
     if (v === 'pardavimas') loadSellerOffers();
     if (v === 'uzsakymai') loadSellerRes();
-    if (v === 'verslas') { fillBiz(); fillComp(); renderPayPanel(new URLSearchParams(q || '').get('stripe')); if (q === 'pinigine') setTimeout(() => $('payPanel') && $('payPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300); }
+    if (v === 'verslas') { fillBiz(); fillComp(); }
+    if (v === 'pinigine') renderPayPanel(new URLSearchParams(q || '').get('stripe'));
     if (v === 'profilis') { loadProfilePage(); renderPushPanel(); renderImpact(); }
     if (v === 'admin') loadAdmin();
   }
