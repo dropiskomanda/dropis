@@ -2398,12 +2398,14 @@
     if ($('oRepeat').checked && !repeatDays.length) return say(msg, 'Pažymėk bent vieną dieną automatiniam kartojimui.');
     let urls; try { urls = await uploadPending(msg); } catch (e) { return say(msg, e.message); }
     say(msg, 'Skelbiama…', true);
-    const { error } = await db.from('offers').insert({
+    const subBtn = $('offerForm').querySelector('button[type="submit"]'); if (subBtn) subBtn.disabled = true;
+    const { data: newOffer, error } = await db.from('offers').insert({
       seller_id: user.id, title, description: $('oDesc').value.trim() || null, category: $('oCat').value,
       vegan: $('oDiet').value === 'vegan', vegetarian: $('oDiet').value !== '',
       price, value, quantity_total: qty, pickup_start: start.toISOString(), pickup_end: end.toISOString(), photos: urls,
       cover: (document.querySelector('input[name="oCover"]:checked') || {}).value || 'kita',
-      min_items: parseInt($('oMin').value, 10) || null, baked_today: $('oFresh').checked, location_id: Number($('oLoc').value) || null });
+      min_items: parseInt($('oMin').value, 10) || null, baked_today: $('oFresh').checked, location_id: Number($('oLoc').value) || null }).select('id,city').single();
+    if (subBtn) subBtn.disabled = false;
     if (error) { console.error('offer insert', error); return say(msg, /[ąčęėįšųūž]/i.test(error.message || '') ? error.message : 'Nepavyko paskelbti (' + (error.code || '') + ': ' + (error.message || 'nežinoma klaida') + ')'); }
     if (repeatDays.length) {
       const { error: te } = await db.from('offer_templates').insert({
@@ -2415,6 +2417,7 @@
       if (te) say(msg, 'Pasiūlymas paskelbtas, bet automatinio kartojimo įjungti nepavyko: ' + (te.message || ''));
       else say(msg, '✅ Pasiūlymas paskelbtas ir bus kartojamas automatiškai!', true);
     } else say(msg, 'Pasiūlymas paskelbtas!', true);
+    if (newOffer) { toast(`✅ Pasiūlymas paskelbtas${newOffer.city ? ' (' + newOffer.city + ')' : ''}`, 4000); msg.insertAdjacentHTML('beforeend', ` <a href="#pasiulymas?id=${newOffer.id}">Peržiūrėti skelbimą →</a>`); msg.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     if (fromDraft) { await db.from('offer_drafts').delete().eq('id', fromDraft); fromDraft = null; }
     $('oRepeat').checked = false; $('oRepeatDays').classList.add('hidden'); setReuse([]);
     $('oTitle').value = ''; $('oDesc').value = ''; $('oPrice').value = ''; $('oValue').value = ''; $('oDiet').value = ''; $('oMin').value = ''; $('oFresh').checked = false;
