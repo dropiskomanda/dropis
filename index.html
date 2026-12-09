@@ -140,6 +140,12 @@
     #offersList .offer > .btn { min-height:38px; font-size:13px; padding:6px 8px; border-radius:10px; }
     #offersList .top > div { min-width:0; }
   }
+  .feeline { font-size:13px; color:var(--muted); margin-top:-2px; }
+  .feebox { background:#F0FDF4; border:1px solid #BBF7D0; border-radius:14px; padding:12px 14px; display:flex; flex-direction:column; gap:6px; margin:10px 0; }
+  .feebox > div { display:flex; justify-content:space-between; gap:10px; font-size:15px; }
+  .feebox .tot { border-top:1px solid #BBF7D0; padding-top:6px; font-weight:800; font-size:17px; }
+  .walletchip { background:#22C55E; color:#04210F; border-radius:999px; padding:2px 8px; margin-left:4px; font-size:13px; }
+  .walletchip:empty { display:none; }
   .rate.locked button { cursor:default; opacity:1; }
   .wallet { display:flex; flex-direction:column; gap:2px; background:#F0FDF4; border:1px solid #BBF7D0; border-radius:16px; padding:14px 16px; }
   .wallet b { font-size:30px; letter-spacing:-.02em; }
@@ -871,7 +877,7 @@
       <div class="how-step"><span class="n">1</span><b>Užsiregistruok</b><span>Susikuri įmonės paskyrą ir prisijungi banko sąskaitą išmokoms. Užtrunka apie 5 minutes.</span></div>
       <div class="how-step"><span class="n">2</span><b>Įkelk pasiūlymą</b><span>Nurodai, kiek maišelių turi, kainą ir atsiėmimo laiką. Kitą dieną pakartoji vienu paspaudimu.</span></div>
       <div class="how-step"><span class="n">3</span><b>Atiduok maišelį</b><span>Pirkėjas ateina, parodo telefoną ir perbraukia „Atsiimti“. Jokio skenerio ar papildomos įrangos.</span></div>
-      <div class="how-step"><span class="n">4</span><b>Gauk pinigus</b><span>Pinigai kaupiasi tavo Dropis piniginėje ir kas mėnesį pervedami į banką. Komisinio iki 2027 m. birželio nėra – tik 0,45 € mokėjimo mokestis.</span></div>
+      <div class="how-step"><span class="n">4</span><b>Gauk pinigus</b><span>Gauni visą maišelio kainą – Dropis įmonėms nekainuoja nieko. Pinigai kaupiasi tavo Dropis piniginėje, išsiimi juos į banką bet kada.</span></div>
     </div>
     <div class="how-cta"><a class="btn" href="#">Žiūrėti pasiūlymus</a><a class="btn ghost" href="#registracija?imone" data-role="pardavejas">Registruoti įmonę</a></div>
   </div>
@@ -902,8 +908,8 @@
       <details><summary>Kas yra „Atsiimti“ perbraukimas?</summary><p>Tai patvirtinimas, kad gavai užsakymą. Perbrauk tik būdamas įmonėje, darbuotojo akivaizdoje, kai jau turi maišelį rankose.</p></details>
       <details><summary>Kaip veikia draugų kvietimas?</summary><p>Profilyje rasi savo kvietimo nuorodą – nusiųsk ją draugams per Messenger, WhatsApp ar kitur. Draugas įskaitomas, kai užsiregistruoja per tavo nuorodą ir atsiima pirmą užsakymą. Profilyje matysi, kiek draugų jau pakvietei.</p></details>
       <h3>Įmonėms</h3>
-      <details><summary>Kiek kainuoja?</summary><p>Registracija nemokama. Iki 2027 m. birželio 1 d. komisinio nėra – nuo kiekvieno parduoto maišelio atskaitomas tik 0,45 € mokėjimo mokestis (jis padengia kortelių mokėjimų ir pervedimų kaštus). Jei nieko neparduodi, nieko nemoki. Nuo 2027 m. birželio 1 d. – ne daugiau kaip 30 % nuo maišelio kainos, mokėjimo mokestis įskaičiuotas; apie tikslią kainą pranešime bent prieš mėnesį.</p></details>
-      <details><summary>Kada gausiu pinigus?</summary><p>Pinigai už atsiimtus (ir laiku neatsiimtus) užsakymus kaupiasi tavo Dropis piniginėje ir kiekvieno mėnesio 1 d. automatiškai pervedami į tavo banko sąskaitą. Jei per mėnesį parduota labai mažai, jie pervedami kartu su kita išmoka. Pinigus gali išsiimti ir bet kada pats, paspaudęs „Išsiimti dabar“.</p></details>
+      <details><summary>Kiek kainuoja?</summary><p>Įmonėms Dropis nekainuoja nieko: nei registracija, nei pasiūlymai, nei pardavimai. Gauni visą savo nustatytą maišelio kainą. Nedidelį aptarnavimo mokestį (0,70 € + 5 % nuo kainos) moka pirkėjas – jis pridedamas prie kainos ir aiškiai jam parodomas. Apie bet kokius būsimus įmonėms taikomus mokesčius pranešime bent prieš 30 dienų.</p></details>
+      <details><summary>Kada gausiu pinigus?</summary><p>Pinigai už atsiimtus (ir laiku neatsiimtus) užsakymus – visa maišelio kaina – kaupiasi tavo Dropis piniginėje. Kai nori, spaudi „Išsiimti“ ir gauni visą piniginėje rodomą sumą, be jokių mokesčių. Į banką pinigai ateina per 1–3 darbo dienas.</p></details>
       <details><summary>Kas gali parduoti maistą per Dropis?</summary><p>Tik įmonės ir individualią veiklą vykdantys asmenys, kurie teisėtai tvarko maistą: yra įregistravę arba patvirtinę savo veiklą Valstybinėje maisto ir veterinarijos tarnyboje (VMVT) ir laikosi maisto saugos reikalavimų.</p></details>
       <details><summary>Ką galima siūlyti?</summary><p>Saugius, vartoti tinkamus produktus. Negalima siūlyti produktų, kurių „tinka vartoti iki“ data jau praėjo, sugedusių ar netinkamai laikytų produktų. Produktus, kurių „geriausias iki“ data praėjo, galima siūlyti tik jei jie saugūs ir apie tai aiškiai parašyta aprašyme. Alkoholinių gėrimų ir tabako gaminių siūlyti negalima.</p></details>
       <details><summary>Kas sumoka mokesčius?</summary><p>Pardavimus vykdo įmonė, todėl ji pati išrašo dokumentus (jei reikia), apskaito pajamas ir sumoka mokesčius.</p></details>
@@ -931,8 +937,8 @@
       <p>Jei dėl įmonės produktų ar veiksmų tretieji asmenys pareikštų reikalavimų Dropis, įmonė įsipareigoja atlyginti Dropis dėl to patirtus nuostolius.</p>
       <h3>3a. Mokėjimai ir išmokos įmonėms</h3>
       <p>3a.1. Pirkėjai už užsakymus moka kortele per Dropis. <b>Dropis šiuos mokėjimus priima įmonės vardu ir jos naudai, kaip tarpininkas</b> (mokėjimus tvarko Stripe Payments Europe, Ltd.). Užsakymo kaina yra įmonės pajamos, o Dropis pajamos – tik šiame skyriuje nurodytas mokestis.</p>
-      <p>3a.2. Iki 2027 m. birželio 1 d. Dropis komisinio neima. Nuo kiekvieno apmokėto ir atsiimto (arba laiku neatsiimto) užsakymo atskaitomas <b>0,45 € mokėjimo mokestis</b>. Nuo 2027 m. birželio 1 d. Dropis mokestis – ne daugiau kaip 30 % nuo užsakymo kainos, mokėjimo mokestis įskaičiuotas. Apie mokesčių pakeitimus pranešama el. paštu ne vėliau kaip prieš 30 dienų; nesutikdama įmonė gali bet kada nustoti naudotis Dropis.</p>
-      <p>3a.3. Užsakymo kaina, atskaičius 3a.2 p. mokestį, pervedama į įmonės išmokų paskyrą (Stripe) po to, kai užsakymas atsiimamas arba baigiasi jo atsiėmimo laikas. Kiekvieno mėnesio 1 d. sukaupta suma automatiškai pervedama į įmonės banko sąskaitą; jei suma per maža, kad padengtų pervedimo kaštus, ji pervedama kartu su kita išmoka. Įmonė gali bet kada išsiimti pinigus pati; jei tuo metu pervedimo kaštai nepadengti, prieš išsiimant jai parodomas atskaitomas pervedimo mokestis ir ji pati nusprendžia, ar išsiimti.</p>
+      <p>3a.2. Įmonėms Dropis paslaugos šiuo metu nemokamos: įmonei pervedama visa jos nustatyta užsakymo kaina. Dropis pajamos – <b>aptarnavimo mokestis, kurį moka pirkėjas</b> (šiuo metu 0,70 € + 5 % nuo užsakymo kainos); jis aiškiai parodomas pirkėjui prieš apmokant. Apie bet kokius įmonėms taikomus mokesčius ar komisinius pranešama el. paštu ne vėliau kaip prieš 30 dienų; nesutikdama įmonė gali bet kada nustoti naudotis Dropis.</p>
+      <p>3a.3. Užsakymo kaina pervedama į įmonės išmokų paskyrą (Stripe) po to, kai užsakymas atsiimamas arba baigiasi jo atsiėmimo laikas, ir rodoma įmonės Dropis piniginėje. Įmonė gali bet kada išsiimti visą piniginėje esančią sumą į savo banko sąskaitą – mokesčių už išsiėmimą nėra. Naujos lėšos tampa prieinamos išsiimti po mokėjimo paslaugų teikėjo nustatyto paruošimo laiko (paprastai kelių dienų).</p>
       <p>3a.4. Jei pirkėjas rezervaciją atšaukia laiku (ne vėliau kaip 2 val. iki atsiėmimo pradžios), pinigai jam grąžinami atskaičius mokėjimo paslaugų teikėjo mokestį, o įmonei nieko neišmokama. Jei pirkėjas pagrįstai užginčija mokėjimą dėl įmonės kaltės (pvz., užsakymas neatiduotas), grąžinta suma ir su ginču susiję mokesčiai gali būti išskaičiuoti iš įmonės išmokų.</p>
       <h3>4. Pirkėjų pareigos</h3>
       <ul>
@@ -1075,12 +1081,13 @@
     const r = profile && profile.role;
     let links;
     if (!user) links = [['#', 'Visi pasiūlymai'], ['#registracija?prisijungti', 'Prisijungti'], ['#registracija?nauja', 'Registruotis']];
-    else if (r === 'pardavejas') links = [['#', 'Visi pasiūlymai'], ['#pardavimas', 'Įkelti pasiūlymą'], ['#uzsakymai', 'Gauti užsakymai'], ['#verslas', 'Verslo duomenys'], ['#profilis', 'Profilis']];
+    else if (r === 'pardavejas') links = [['#', 'Visi pasiūlymai'], ['#pardavimas', 'Įkelti pasiūlymą'], ['#uzsakymai', 'Gauti užsakymai'], ['#verslas', 'Verslo duomenys'], ['#verslas?pinigine', `💰 Piniginė <b class="walletchip" id="walletChip">${walletSum == null ? '' : eur(walletSum)}</b>`], ['#profilis', 'Profilis']];
     else links = [['#', 'Visi pasiūlymai'], ['#megstami', '❤️ Mėgstami'], ['#rezervacijos', 'Mano rezervacijos'], ['#profilis', 'Profilis']];
     if (profile && profile.is_admin) links.push(['#admin', '⚙️ Valdymo skydas']);
     const cur = (location.hash === '#pasiulymai' || !location.hash) ? '#' : location.hash;
     $('nav').innerHTML = links.map(([h, t]) => `<a href="${h}" class="${h === cur ? 'on' : ''}">${t}</a>`).join('') +
       (user ? `<button type="button" class="bell" id="bellBtn" aria-label="Pranešimai">🔔 Pranešimai<span class="cnt hidden" id="bellCnt"></span></button><button type="button" id="logoutBtn">Atsijungti</button>` : '');
+    if (r === 'pardavejas') loadWalletChip();
     if (user) {
       $('logoutBtn').onclick = async () => { forgetAccount(user.id); await db.auth.signOut(); location.hash = '#'; };
       $('bellBtn').onclick = openNotifs; refreshBell();
@@ -1115,7 +1122,7 @@
     if (v === 'rezervacijos') { const mk = new URLSearchParams(q || '').get('mok'); if (mk) confirmPaid(Number(mk)); else loadMyRes(); }
     if (v === 'pardavimas') loadSellerOffers();
     if (v === 'uzsakymai') loadSellerRes();
-    if (v === 'verslas') { fillBiz(); fillComp(); renderPayPanel(new URLSearchParams(q || '').get('stripe')); }
+    if (v === 'verslas') { fillBiz(); fillComp(); renderPayPanel(new URLSearchParams(q || '').get('stripe')); if (q === 'pinigine') setTimeout(() => $('payPanel') && $('payPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300); }
     if (v === 'profilis') { loadProfilePage(); renderPushPanel(); renderImpact(); }
     if (v === 'admin') loadAdmin();
   }
@@ -1404,7 +1411,7 @@
       ${tags.trim() ? `<div class="tagrow">${tags}</div>` : ''}
       <div class="kv"><span>Atsiėmimas</span><span>${esc(when(o.pickup_start, o.pickup_end))}</span></div>
       ${guarantee(o) ? `<div class="guar">✅ ${esc(guarantee(o))}</div>` : ''}
-      <div><span class="price">${eur(o.price)}</span>${o.value ? `<span class="old">${eur(o.value)}</span>` : ''} <span class="badge gray">${catName[o.category] || ''}</span></div>
+      <div><span class="price">${eur(o.price)}</span>${o.value ? `<span class="old">${eur(o.value)}</span>` : ''} <span class="badge gray">${catName[o.category] || ''}</span></div>${bFee(o) ? `<div class="feeline">${eur(bTotal(o))} su aptarnavimo mokesčiu</div>` : ''}
       </a>${btn}<div class="msg" id="rm-${o.id}-${Math.random().toString(36).slice(2, 6)}"></div></div>`;
   }
 
@@ -1632,7 +1639,7 @@
     else if (sold) action = '<button class="btn" disabled>Visi rezervuoti</button>';
     else if (user && profile && profile.role === 'pardavejas') action = '<button class="btn" disabled>Rezervuoja tik pirkėjai</button>';
     else action = cardPay(o)
-      ? `<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti ir apmokėti ${eur(o.price)}</button><span class="muted" style="font-size:13px">💳 Saugus mokėjimas kortele per Stripe. ${lateCancel(o) ? '<b style="color:var(--err)">⏰ Iki atsiėmimo liko mažiau nei 2 val. – rezervavus atšaukti nebegalėsi.</b>' : 'Atšaukus ne vėliau kaip 2 val. iki atsiėmimo, pinigai grąžinami automatiškai (atskaičius ~0,30 € mokėjimo mokestį).'}</span>`
+      ? `<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti ir apmokėti ${eur(bTotal(o))}</button><span class="muted" style="font-size:13px">💳 Saugus mokėjimas kortele per Stripe. ${lateCancel(o) ? '<b style="color:var(--err)">⏰ Iki atsiėmimo liko mažiau nei 2 val. – rezervavus atšaukti nebegalėsi.</b>' : 'Atšaukus ne vėliau kaip 2 val. iki atsiėmimo, pinigai grąžinami automatiškai (atskaičius ~0,30 € mokėjimo mokestį).'}</span>`
       : payInfo.on ? '<button class="btn" disabled style="min-height:56px;font-size:18px">Laikinai nepriimami užsakymai</button>'
       : '<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti</button>' + (lateCancel(o) ? '<span class="muted" style="font-size:13px"><b style="color:var(--err)">⏰ Iki atsiėmimo liko mažiau nei 2 val. – rezervavus atšaukti nebegalėsi.</b></span>' : '');
     box.innerHTML = `<div class="detail">
@@ -1648,6 +1655,7 @@
         <div style="display:flex;align-items:center;gap:10px"><div class="muted">${esc(o.business_name)}${o.city ? ' · ' + esc(o.city) : ''}${km != null ? ` · <span class="dist">${fmtKm(km)} nuo tavęs</span>` : ''}</div>${own ? '' : heartBtn(o.id, true)}</div>
         ${ratingHtml(o.seller_id) ? `<div>${ratingHtml(o.seller_id)} <span class="muted">pirkėjų įvertinimas</span></div>` : ''}
         <div><span class="bigprice">${eur(o.price)}</span>${o.value ? `<span class="old" style="font-size:18px">${eur(o.value)}</span>` : ''}${off ? `<span class="off">−${off} %</span>` : ''}</div>
+        ${bFee(o) ? `<div class="feebox"><div><span>Maišelis</span><span>${eur(o.price)}</span></div><div><span>Dropis aptarnavimo mokestis <span class="muted" title="Saugus mokėjimas, pinigų grąžinimas atšaukus laiku ir platformos išlaikymas. Įmonė gauna visą maišelio kainą.">ⓘ</span></span><span>${eur(bFee(o))}</span></div><div class="tot"><span>Iš viso</span><span>${eur(bTotal(o))}</span></div><span class="muted" style="font-size:12px">Mokestis padengia saugų mokėjimą ir platformos išlaikymą. Įmonė gauna visą maišelio kainą.</span></div>` : ''}
         ${guarantee(o) || o.baked_today ? `<div class="guar" style="font-size:16px">✅ ${esc([guarantee(o), o.baked_today ? 'pagaminta šiandien' : ''].filter(Boolean).join(' · '))}</div>` : ''}
         ${o.quantity_left > 0 && o.quantity_left <= 2 ? `<div class="badge last" style="align-self:flex-start;font-size:14px">Liko tik ${o.quantity_left}!</div>` : ''}
         <div class="watchers hidden" id="dWatch" aria-live="polite"><i aria-hidden="true"></i><span></span></div>
@@ -1690,6 +1698,15 @@
   async function loadPayInfo() { try { const { data } = await db.rpc('payment_info'); if (data) payInfo = data; } catch (e) {} }
   function lateCancel(o) { return !!(o && o.pickup_start && Date.now() >= new Date(o.pickup_start).getTime() - 7200000); }
   const cardPay = (o) => !!(o && payInfo.on && (payInfo.card_sellers || []).includes(o.seller_id));
+  const bFee = (o) => cardPay(o) ? Math.round((Number(payInfo.buyer_fee_fixed || 0) + Number(o.price) * Number(payInfo.buyer_fee_pct || 0) / 100) * 100) / 100 : 0;
+  const bTotal = (o) => Math.round((Number(o.price) + bFee(o)) * 100) / 100;
+  let walletSum = null, walletAt = 0;
+  async function loadWalletChip(force) {
+    if (!payInfo.on || !profile || profile.role !== 'pardavejas' || !profile.stripe_ready) return;
+    if (!force && Date.now() - walletAt < 60000) return;
+    walletAt = Date.now();
+    try { const d = await payFn({ action: 'status' }); walletSum = (d.available || 0) + (d.pending || 0); const c = $('walletChip'); if (c) c.textContent = eur(walletSum); } catch (_) {}
+  }
   async function payFn(body) {
     const { data, error } = await db.functions.invoke('payments', { body });
     if (error) {
@@ -1736,8 +1753,8 @@
     let d;
     try { d = await payFn({ action: 'status' }); } catch (e) { st.innerHTML = `<div class="msg">${esc(e.message)}</div>`; return; }
     if (d.ready) st.innerHTML = `<div class="msg ok" style="display:block">✅ Išmokos prijungtos.</div>
-      <div class="wallet"><span class="muted">Tavo Dropis piniginė</span><b>${eur(d.available || 0)}</b><span class="muted" style="font-size:13px">${d.pending ? 'Dar ruošiama: ' + eur(d.pending) + ' (atsiras per kelias dienas). ' : ''}Pinigai į banką pervedami automatiškai kiekvieno mėnesio 1 d. (jei per mėnesį parduota labai mažai – kartu su kita išmoka).</span></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="payOut" ${(d.available || 0) > 0 ? '' : 'disabled'}>Išsiimti dabar</button><button class="btn ghost small" type="button" id="payDash">Išmokų istorija</button></div>`;
+      <div class="wallet"><span class="muted">Tavo Dropis piniginė</span><b>${eur(d.available || 0)}</b><span class="muted" style="font-size:13px">${d.pending ? 'Dar ruošiama: ' + eur(d.pending) + ' (atsiras per kelias dienas). ' : ''}Išsiimk į banką bet kada – gausi visą sumą.</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="payOut" ${(d.available || 0) > 0 ? '' : 'disabled'}>Išsiimti</button><button class="btn ghost small" type="button" id="payDash">Išmokų istorija</button></div>`;
     else if (d.has) st.innerHTML = `<div class="msg" style="display:block">${d.submitted ? '⏳ Stripe tikrina tavo duomenis. Paprastai tai užtrunka kelias minutes.' : 'Registracija Stripe dar nebaigta.'}</div><button class="btn" type="button" id="payGo">${d.submitted ? 'Peržiūrėti duomenis' : 'Tęsti registraciją'}</button>`;
     else st.innerHTML = `<span>Kad galėtum priimti mokėjimus kortele, prijunk savo banko sąskaitą. Užtruks ~5 min.</span><button class="btn" type="button" id="payGo" style="align-self:flex-start">Prijungti išmokas</button>`;
     if ($('payGo')) $('payGo').onclick = async () => {
@@ -1746,14 +1763,9 @@
     };
     if ($('payOut')) $('payOut').onclick = async () => {
       $('payOut').disabled = true;
-      const accept = $('payOut').dataset.accept === '1';
       try {
-        const r = await payFn({ action: 'payout', accept });
-        if (r.needConfirm) {
-          say($('payMsg'), `Šį mėnesį parduota nedaug, todėl išsiimant dabar bus atskaitytas ${eur(r.cost)} pervedimo mokestis – gausi ${eur(r.net)}. Jei palauksi, mėnesio pabaigoje ar vėliau pinigai bus pervesti be šio mokesčio. Norėdamas vis tiek išsiimti, spausk mygtuką dar kartą.`);
-          $('payOut').dataset.accept = '1'; $('payOut').textContent = `Išsiimti ${eur(r.net)}`; $('payOut').disabled = false; return;
-        }
-        say($('payMsg'), `✅ ${eur(r.amount)} išsiųsta į tavo banko sąskaitą${r.cost ? ' (pervedimo mokestis ' + eur(r.cost) + ')' : ''}. Paprastai ateina per 1–3 darbo dienas.`, true); renderPayPanel();
+        const r = await payFn({ action: 'payout' });
+        say($('payMsg'), `✅ ${eur(r.amount)} išsiųsta į tavo banko sąskaitą. Paprastai ateina per 1–3 darbo dienas.`, true); renderPayPanel(); loadWalletChip(true);
       } catch (e) { say($('payMsg'), e.message); $('payOut').disabled = false; }
     };
     if ($('payDash')) $('payDash').onclick = async () => {
@@ -1982,7 +1994,7 @@
     list.innerHTML = data.map(r => {
       const o = r.offers || {};
       const active = r.status === 'rezervuota', pending = r.status === 'laukia_mokejimo';
-      const payLine = r.pay_status === 'apmoketa' || r.pay_status === 'pervesta' ? `<div class="kv"><span>Apmokėta kortele</span><span style="font-weight:700">${eur(r.amount)} ✓</span></div>`
+      const payLine = r.pay_status === 'apmoketa' || r.pay_status === 'pervesta' ? `<div class="kv"><span>Apmokėta kortele</span><span style="font-weight:700">${eur(r.amount)} ✓</span></div>${Number(r.buyer_fee) > 0 ? `<div class="muted" style="font-size:13px">Maišelis ${eur(r.item_price || (r.amount - r.buyer_fee))} + aptarnavimo mokestis ${eur(r.buyer_fee)}</div>` : ''}`
         : r.pay_status === 'grazinta' ? `<div class="kv"><span>Pinigai grąžinti</span><span style="font-weight:700">${eur(r.amount)} ↩️</span></div>`
         : pending ? `<div class="kv"><span>Mokėti</span><span style="font-weight:700">${eur(r.amount)}</span></div>`
         : `<div class="kv"><span>Mokėti vietoje</span><span style="font-weight:700">${eur(o.price)}</span></div>`;

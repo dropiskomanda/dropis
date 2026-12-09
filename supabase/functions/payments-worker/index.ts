@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { stripe, accountReadyById } from "./stripe.ts";
-import { payoutSeller, ltMonth, stripeFeeOf } from "./payouts.ts";
+import { stripeFeeOf } from "./payouts.ts";
 
 // Kviečiama kas minutę (pg_cron). Apdoroja tik tai, kas jau yra duomenų bazėje:
 // neapmokėtas rezervacijas, pervedimus įmonėms, grąžinimus pirkėjams, įmonių paskyrų būseną.
@@ -70,20 +70,6 @@ Deno.serve(async () => {
       const { ready } = await accountReadyById(p.stripe_account_id);
       if (ready) { await db.from("profiles").update({ stripe_ready: true }).eq("id", p.id); out.accounts++; }
     } catch (_) { out.errors++; }
-  }
-
-  // 4) Mėnesio išmokos įmonėms: kiekvieno mėnesio 1 d. nuo 9 val. (Vilniaus laiku)
-  const { lt, month } = ltMonth();
-  if (lt.getDate() === 1 && lt.getHours() >= 9) {
-    const { data: sellers } = await db.from("profiles").select("id,stripe_account_id,last_payout_month,last_auto_payout")
-      .eq("stripe_ready", true).not("stripe_account_id", "is", null).or(`last_auto_payout.is.null,last_auto_payout.neq.${month}`).limit(5);
-    for (const p of sellers ?? []) {
-      try {
-        const r = await payoutSeller(db, p as any, month, `Dropis išmoka ${month}`, { auto: true });
-        if (r.amount) out.payouts++;
-        await db.from("profiles").update({ last_auto_payout: month }).eq("id", p.id);
-      } catch (_) { out.errors++; }
-    }
   }
 
   return new Response(JSON.stringify(out), { headers: { "Content-Type": "application/json" } });

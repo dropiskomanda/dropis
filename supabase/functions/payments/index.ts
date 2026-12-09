@@ -37,8 +37,10 @@ Deno.serve(async (req) => {
           expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
           success_url: `${SITE}/#rezervacijos?mok=${r.id}`,
           cancel_url: `${SITE}/#pasiulymas?id=${r.offer_id}&mok=atsaukta&r=${r.id}`,
-          line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: Math.round(Number(r.amount) * 100),
-            product_data: { name: `${o?.title ?? "Pasiūlymas"} – ${o?.business_name ?? ""}`.slice(0, 250), description: `Užsakymo kodas ${r.code}` } } }],
+          line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: Math.round(Number(r.item_price ?? (Number(r.amount) - Number(r.buyer_fee ?? 0))) * 100),
+            product_data: { name: `${o?.title ?? "Pasiūlymas"} – ${o?.business_name ?? ""}`.slice(0, 250), description: `Užsakymo kodas ${r.code}` } } }]
+            .concat(Number(r.buyer_fee) > 0 ? [{ quantity: 1, price_data: { currency: "eur", unit_amount: Math.round(Number(r.buyer_fee) * 100),
+              product_data: { name: "Dropis aptarnavimo mokestis", description: "Saugus mokėjimas, pirkėjo apsauga ir platformos išlaikymas" } } }] : []),
           metadata: { reservation_id: r.id },
           payment_intent_data: { metadata: { reservation_id: r.id }, transfer_group: `res_${r.id}` },
         }, { idem: `checkout-${r.id}-${r.created_at}` });
@@ -110,10 +112,9 @@ Deno.serve(async (req) => {
     if (action === "payout") {
       if (!p.stripe_account_id || !p.stripe_ready) return json({ error: "Išmokos dar neprijungtos" }, 400);
       const { month } = ltMonth();
-      const r: any = await payoutSeller(admin, p as any, month, "Dropis išmoka", { accept: !!body.accept });
-      if (r.needConfirm) return json({ needConfirm: true, cost: r.cost, net: r.net });
-      if (!r.amount) return json({ error: r.skipped ? "Suma per maža išmokai – ji bus pervesta vėliau, kai susikaups daugiau." : "Šiuo metu nėra pinigų, kuriuos galima išsiimti." }, 400);
-      return json({ ok: true, amount: r.amount, cost: r.cost });
+      const r: any = await payoutSeller(admin, p as any, month, "Dropis išmoka");
+      if (!r.amount) return json({ error: "Šiuo metu nėra pinigų, kuriuos galima išsiimti. Nauji pinigai būna paruošti po kelių dienų." }, 400);
+      return json({ ok: true, amount: r.amount });
     }
 
     if (action === "dashboard") {
