@@ -1543,9 +1543,14 @@
     document.querySelector('#v-home .home-hero')?.classList.toggle('hidden', showAllOffers);
     if (showAllOffers) rows.innerHTML = '';
     $('allBack').classList.toggle('hidden', !showAllOffers);
+    // Jei šiandien nieko nebeliko, automatiškai rodomi rytojaus pasiūlymai
+    if (!shown.length && $('fDay').value === '0' && !selChip && !timeFilter && !diet && !window.__autoTmr) {
+      window.__autoTmr = true; $('fDay').value = '1'; return loadOffers();
+    }
+    const autoNote = window.__autoTmr && $('fDay').value === '1' && shown.length ? `<div class="muted" style="grid-column:1/-1;margin:0 0 4px">Šiandien pasiūlymų nebeliko – rodomi rytojaus pasiūlymai.</div>` : '';
     const cut = !showAllOffers && shown.length > HOME_LIMIT ? shown.slice(0, HOME_LIMIT) : shown;
     $('moreOffers').innerHTML = cut.length < shown.length ? `<a class="btn more-btn" href="#visi">Daugiau pasiūlymų (${shown.length - cut.length}) →</a>` : '';
-    list.innerHTML = shown.length ? cut.map(o => offerCard(o, mine)).join('') : `<div class="empty">${diet && !data.length ? 'Pasiūlymų pagal pasirinktą dietą dabar nėra.' : timeFilter ? 'Pasirinktu atsiėmimo laiku pasiūlymų nėra. Pabandyk kitą laiką.' : !selChip ? ($('fDay').value === '0' ? 'Šiandien pasiūlymų nėra. Pažiūrėk, kas siūloma rytoj.' : 'Rytojui pasiūlymų dar nėra.') : selChip === '@megstami' ? (favOffers.size ? 'Tavo pažymėti pasiūlymai jau pasibaigė arba neatitinka filtrų.' : 'Dar neturi mėgstamų. Paspausk ♡ pasiūlymo kampe, ir jis atsiras čia.') : selChip ? 'Šioje kategorijoje pasiūlymų dabar nėra.' : empty}</div>`;
+    list.innerHTML = shown.length ? autoNote + cut.map(o => offerCard(o, mine)).join('') : `<div class="empty">${diet && !data.length ? 'Pasiūlymų pagal pasirinktą dietą dabar nėra.' : timeFilter ? 'Pasirinktu atsiėmimo laiku pasiūlymų nėra. Pabandyk kitą laiką.' : !selChip ? ($('fDay').value === '0' ? 'Šiandien pasiūlymų nėra. Pažiūrėk, kas siūloma rytoj.' : 'Rytojui pasiūlymų dar nėra.') : selChip === '@megstami' ? (favOffers.size ? 'Tavo pažymėti pasiūlymai jau pasibaigė arba neatitinka filtrų.' : 'Dar neturi mėgstamų. Paspausk ♡ pasiūlymo kampe, ir jis atsiras čia.') : selChip ? 'Šioje kategorijoje pasiūlymų dabar nėra.' : empty}</div>`;
     document.querySelectorAll('#v-home [data-reserve]').forEach(b => b.onclick = () => {
       const m = b.nextElementSibling; reserve(Number(b.dataset.reserve), b, m);
     });
