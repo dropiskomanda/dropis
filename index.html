@@ -512,6 +512,7 @@
   .legal details { border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin:8px 0; background:#fff; }
   .legal summary { cursor:pointer; font-weight:700; }
   .legal details p { margin:10px 0 0; }
+  #v-taisykles h2, #v-taisykles h3 { scroll-margin-top:90px; }
   footer { padding:30px 0 40px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-top:40px; }
   .view { padding:36px 0; }
   .hidden { display:none !important; }
@@ -971,9 +972,15 @@
       <details><summary>Ką galima siūlyti?</summary><p>Saugius, vartoti tinkamus produktus. Negalima siūlyti produktų, kurių „tinka vartoti iki“ data jau praėjo, sugedusių ar netinkamai laikytų produktų. Produktus, kurių „geriausias iki“ data praėjo, galima siūlyti tik jei jie saugūs ir apie tai aiškiai parašyta aprašyme. Alkoholinių gėrimų ir tabako gaminių siūlyti negalima.</p></details>
       <details><summary>Kas sumoka mokesčius?</summary><p>Pardavimus vykdo įmonė, todėl ji pati išrašo dokumentus (jei reikia), apskaito pajamas ir sumoka mokesčius.</p></details>
 
-      <h2 id="taisykles">Naudojimosi taisyklės</h2>
-      <h3>1. Kas mes</h3>
-      <p>Dropis (dropis.lt) valdo [OPERATORIAUS PAVADINIMAS, JURIDINIO ASMENS KODAS, ADRESAS] (toliau – <b>Dropis</b>). Kontaktai: <a href="mailto:info@dropis.lt">info@dropis.lt</a>.</p>
+      <h2 id="taisykles">Naudojimosi ir pirkimo–pardavimo taisyklės</h2>
+      <h3 id="rekvizitai">1. Kas mes ir rekvizitai</h3>
+      <p>Dropis (dropis.lt) valdo ir paslaugą teikia (toliau – <b>Dropis</b>):</p>
+      <ul class="reqs">
+        <li>Veiklą vykdantis asmuo: <b>[VARDAS PAVARDĖ]</b></li>
+        <li>Individualios veiklos pažymos Nr.: <b>[PAŽYMOS NR.]</b></li>
+        <li>Telefonas: <b>[TELEFONAS]</b></li>
+        <li>El. paštas: <a href="mailto:info@dropis.lt">info@dropis.lt</a></li>
+      </ul>
       <p>Dropis teikia tarpininkavimo (informacinės visuomenės) paslaugą: suteikia įmonėms galimybę skelbti pasiūlymus, o pirkėjams – juos rasti ir rezervuoti. <b>Dropis nėra produktų pardavėjas, gamintojas ar tiekėjas.</b> Pirkimo–pardavimo sutartis sudaroma tiesiogiai tarp pirkėjo ir įmonės. Kiekviename pasiūlyme nurodoma, kokia įmonė yra pardavėjas. <b>Maišelių turinį nustato ir paruošia įmonė – Dropis jo nevaldo ir nesiūlo.</b> Turinys priklauso nuo to, kas tą dieną liko neparduota, todėl gali skirtis nuo aprašymo pavyzdžių ir iliustracinių nuotraukų.</p>
       <h3>2. Paskyros</h3>
       <p>2.1. Registruodamasis sutinki su šiomis taisyklėmis. Naudotis Dropis gali pilnamečiai asmenys, o nepilnamečiai nuo 14 metų – su tėvų ar globėjų sutikimu.</p>
@@ -997,6 +1004,11 @@
       <p>3a.2. Įmonėms Dropis paslaugos šiuo metu nemokamos: įmonei pervedama visa jos nustatyta užsakymo kaina. Dropis pajamos – <b>Dropis mokestis, kurį moka pirkėjas</b> (šiuo metu 0,70 € + 5 % nuo užsakymo kainos); jis aiškiai parodomas pirkėjui prieš apmokant. Apie bet kokius įmonėms taikomus mokesčius ar komisinius pranešama el. paštu ne vėliau kaip prieš 30 dienų; nesutikdama įmonė gali bet kada nustoti naudotis Dropis.</p>
       <p>3a.3. Užsakymo kaina pervedama į įmonės išmokų paskyrą (Stripe) po to, kai užsakymas atsiimamas arba baigiasi jo atsiėmimo laikas, ir rodoma įmonės Dropis piniginėje. Įmonė gali bet kada išsiimti visą piniginėje esančią sumą į savo banko sąskaitą – mokesčių už išsiėmimą nėra. Naujos lėšos tampa prieinamos išsiimti po mokėjimo paslaugų teikėjo nustatyto paruošimo laiko (paprastai kelių dienų).</p>
       <p>3a.4. Rezervuojant pirkėjo mokėjimo kortelėje suma tik užrezervuojama (autorizuojama) ir galutinai nuskaičiuojama likus 2 val. iki atsiėmimo pradžios. Jei pirkėjas rezervaciją atšaukia laiku (ne vėliau kaip 2 val. iki atsiėmimo pradžios), rezervacija nuimama ir pirkėjui nenuskaičiuojama jokia suma; įmonei tokiu atveju nieko neišmokama. Jei pirkėjas pagrįstai užginčija mokėjimą dėl įmonės kaltės (pvz., užsakymas neatiduotas), grąžinta suma ir su ginču susiję mokesčiai gali būti išskaičiuoti iš įmonės piniginės.</p>
+      <h3>3b. Kaip vyksta pirkimas</h3>
+      <p>3b.1. Pasiūlyme nurodoma pardavėja įmonė, produktų aprašymas, kaina, Dropis mokestis, galutinė suma ir atsiėmimo vieta bei laikas. Visos kainos nurodomos eurais su visais mokesčiais.</p>
+      <p>3b.2. Pirkėjas pasirenka kiekį, spaudžia „Rezervuoti ir apmokėti“ ir apmoka užsakymą per 5 minutes. Pirkimo–pardavimo sutartis tarp pirkėjo ir įmonės laikoma sudaryta, kai mokėjimas patvirtinamas ir pirkėjas gauna užsakymo kodą (taip pat el. paštu).</p>
+      <p>3b.3. Neapmokėjus per 5 minutes, rezervacija automatiškai atšaukiama.</p>
+      <p>3b.4. Produktai perduodami pirkėjui atsiėmimo vietoje nurodytu laiku. Nuosavybės teisė ir atsitiktinio žuvimo rizika pirkėjui pereina jam atsiėmus produktus.</p>
       <h3>4. Pirkėjų pareigos</h3>
       <ul>
         <li>Atsiimti rezervuotą užsakymą nurodytu laiku arba laiku jį atšaukti. Vienu metu galima turėti ne daugiau kaip 3 aktyvias rezervacijas. Neatsiėmus 3 užsakymų per 60 dienų, rezervuoti negalima 7 dienas.</li>
@@ -1012,20 +1024,44 @@
       <h3>6. Skundai ir ginčai</h3>
       <p>6.1. Dėl produkto pirmiausia kreipkis į įmonę. Dėl Dropis paslaugos rašyk <a href="mailto:info@dropis.lt">info@dropis.lt</a>; atsakysime per 14 dienų.</p>
       <p>6.2. Jei ginčo nepavyksta išspręsti, vartotojas turi teisę kreiptis į Valstybinę vartotojų teisių apsaugos tarnybą (Vilniaus g. 25, Vilnius, vvtat.lt), o dėl maisto saugos – į Valstybinę maisto ir veterinarijos tarnybą (vmvt.lt). Ginčai sprendžiami pagal Lietuvos Respublikos teisę.</p>
-      <h3>7. Asmens duomenys (privatumo politika)</h3>
+      <h3>7. Asmens duomenys</h3>
+      <p>Asmens duomenys tvarkomi pagal <a href="#taisykles?s=privatumas">Privatumo politiką</a>.</p>
+      <h3>8. Taisyklių keitimas</h3>
+      <p>Dropis gali keisti šias taisykles. Apie esminius pakeitimus pranešame iš anksto svetainėje arba el. paštu. Toliau naudodamasis Dropis po pakeitimų įsigaliojimo, sutinki su naujomis taisyklėmis.</p>
+
+      <h2 id="pristatymas">Pristatymo ir grąžinimo sąlygos</h2>
+      <h3>1. Pristatymas</h3>
+      <p>1.1. Produktai <b>nepristatomi</b>. Pirkėjas užsakymą atsiima pats pasiūlyme nurodytoje įmonės vietoje ir nurodytu laiku. Atsiėmimas nemokamas.</p>
+      <p>1.2. Atsiimdamas pirkėjas parodo užsakymą savo telefone ir darbuotojo akivaizdoje perbraukia „Atsiimti“.</p>
+      <p>1.3. Neatsiėmus užsakymo nurodytu laiku, produktai lieka įmonei, o sumokėti pinigai negrąžinami, nes greitai gendančių produktų įmonė kitam pirkėjui parduoti nebegali.</p>
+      <h3>2. Atšaukimas</h3>
+      <p>2.1. Rezervaciją galima atšaukti skiltyje „Mano rezervacijos“ <b>ne vėliau kaip 2 val. iki atsiėmimo pradžios</b>. Tokiu atveju pirkėjui grąžinama <b>visa sumokėta suma</b> (įskaitant Dropis mokestį) tuo pačiu mokėjimo būdu.</p>
+      <p>2.2. Vėliau nei 2 val. iki atsiėmimo pradžios rezervacijos atšaukti negalima.</p>
+      <h3>3. Grąžinimas</h3>
+      <p>3.1. Parduodami produktai yra greitai gendantys maisto produktai, todėl, vadovaujantis Lietuvos Respublikos civilinio kodekso 6.228<sup>10</sup> straipsniu, <b>14 dienų teisė atsisakyti sutarties netaikoma</b>, o tinkamos kokybės produktai atgal nepriimami.</p>
+      <p>3.2. Jei gautas produktas yra sugedęs, netinkamas vartoti, užsakymas buvo neatiduotas ar neatitinka to, kas buvo apmokėta, pirkėjas per 24 val. nuo atsiėmimo laiko pabaigos praneša įmonei arba Dropis (<a href="mailto:info@dropis.lt">info@dropis.lt</a>), nurodo užsakymo kodą ir, jei įmanoma, prideda nuotrauką.</p>
+      <p>3.3. Pagrįstos pretenzijos atveju pirkėjui grąžinama sumokėta suma tuo pačiu mokėjimo būdu ne vėliau kaip per 14 dienų nuo pretenzijos patenkinimo.</p>
+      <p>3.4. Šios sąlygos neriboja vartotojų teisių, numatytų Lietuvos Respublikos teisės aktuose.</p>
+
+      <h2 id="privatumas">Privatumo politika</h2>
+      <p>Duomenų valdytojas – Dropis (rekvizitai nurodyti <a href="#taisykles?s=rekvizitai">taisyklių 1 punkte</a>). Klausimais dėl asmens duomenų rašyk <a href="mailto:info@dropis.lt">info@dropis.lt</a>.</p>
       <p>7.1. Dropis tvarko: el. paštą, slapyvardį, vardą ir pavardę (jei juos nurodai arba prisijungi per Google), profilio nuotrauką, pasirinktas vietas (jei jas išsaugai), rezervacijų istoriją ir atsiliepimus, o įmonių – ir rekvizitus. Duomenys tvarkomi paslaugai teikti (sutarties vykdymas), saugumui užtikrinti ir teisės aktų reikalavimams vykdyti. Jei prisijungi per Google, iš Google gauname tik tavo el. paštą, vardą ir profilio nuotrauką – prie kitų tavo Google duomenų prieigos neturime, o slaptažodžio nematome.</p>
       <p>7.2. Kiti naudotojai mato tik tavo <b>slapyvardį</b>, įvertinimą ir atsiliepimus. Įmonė, kurios maišelį rezervavai, mato tavo slapyvardį ir užsakymo kodą. Vardas, pavardė ir el. paštas viešai nerodomi.</p>
       <p>7.3. Duomenys saugomi Europos Sąjungoje esančiuose serveriuose (Supabase, Airija). El. laiškai siunčiami per Resend. Duomenis saugome, kol turi paskyrą; ištrynus paskyrą, jie ištrinami, išskyrus tuos, kuriuos privalome saugoti pagal įstatymus.</p>
       <p>7.4. Turi teisę susipažinti su savo duomenimis, juos ištaisyti, ištrinti, apriboti jų tvarkymą ir gauti jų kopiją. Rašyk <a href="mailto:info@dropis.lt">info@dropis.lt</a>. Taip pat gali pateikti skundą Valstybinei duomenų apsaugos inspekcijai (vdai.lrv.lt).</p>
       <p>7.5. Vietą nustatome tik tavo leidimu ir tik tam, kad parodytume artimiausius pasiūlymus.</p>
-      <h3>8. Taisyklių keitimas</h3>
-      <p>Dropis gali keisti šias taisykles. Apie esminius pakeitimus pranešame iš anksto svetainėje arba el. paštu. Toliau naudodamasis Dropis po pakeitimų įsigaliojimo, sutinki su naujomis taisyklėmis.</p>
+      <p>7.6. Mokėjimus tvarko mokėjimų paslaugų teikėjas (Stripe). Mokėjimo kortelės duomenų Dropis nemato ir nesaugo.</p>
+      <p>7.7. Svetainė naudoja tik būtinas technologijas (naršyklės atmintį ir sesijos duomenis), kad galėtum prisijungti ir būtų išsaugoti tavo nustatymai. Reklaminių ar sekimo slapukų nenaudojame.</p>
     </div>
   </div>
 
   <footer>
     <span>© Dropis, dropis.lt</span>
-    <span><a href="#taisykles">D.U.K. ir taisyklės</a></span>
+    <span><a href="#taisykles?s=taisykles">Taisyklės</a></span>
+    <span><a href="#taisykles?s=pristatymas">Pristatymas ir grąžinimas</a></span>
+    <span><a href="#taisykles?s=privatumas">Privatumo politika</a></span>
+    <span><a href="#taisykles?s=rekvizitai">Rekvizitai</a></span>
+    <span><a href="#taisykles">D.U.K.</a></span>
     <span>Kontaktai: <a href="mailto:info@dropis.lt">info@dropis.lt</a></span>
   </footer>
 </main>
@@ -1177,6 +1213,7 @@
       if (q === 'imone') { const sr = document.querySelector('input[name="role"][value="pardavejas"]'); sr.checked = true; sr.dispatchEvent(new Event('change')); }
     }
     if (v === 'home') { $('guestInfo').classList.toggle('hidden', !!user); loadOffers(); }
+    if (v === 'taisykles') { const sid = new URLSearchParams(q || '').get('s'); if (sid && $(sid)) setTimeout(() => $(sid).scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }
     if (v === 'greitai') quickPost(q);
     if (v === 'pasiulymas') loadOfferPage(Number(new URLSearchParams(q || '').get('id')));
     if (v === 'rezervacijos') { const mk = new URLSearchParams(q || '').get('mok'); if (mk) confirmPaid(Number(mk)); else loadMyRes(); }
