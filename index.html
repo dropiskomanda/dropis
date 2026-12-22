@@ -161,6 +161,8 @@
     #offersList .offer > .btn { min-height:38px; font-size:13px; padding:6px 8px; border-radius:10px; }
     #offersList .top > div { min-width:0; }
   }
+  .sorry { background:#F6F8F4; border:1px solid var(--line); border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:6px; font-size:15px; line-height:1.45; }
+  .sorry b { font-size:17px; } .sorry p { margin:0; } .sorry .btn { align-self:flex-start; margin-top:8px; }
   .feeline { font-size:13px; color:var(--muted); margin-top:-2px; }
   .feebox { background:#F0FDF4; border:1px solid #BBF7D0; border-radius:14px; padding:12px 14px; display:flex; flex-direction:column; gap:6px; margin:10px 0; }
   .feebox > div { display:flex; justify-content:space-between; gap:10px; font-size:15px; }
@@ -2137,13 +2139,17 @@
         : pending ? `<div class="kv"><span>Mokėti</span><span style="font-weight:700">${eur(r.amount)}</span></div>`
         : `<div class="kv"><span>Mokėti vietoje</span><span style="font-weight:700">${eur(o.price)}</span></div>`;
       return `<div class="res">
-        <div class="top" style="display:flex;justify-content:space-between;gap:10px">
+        <div class="top" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
           <div><h3>${esc(o.title)}${(r.qty || 1) > 1 ? ` <span class="qtybadge">× ${r.qty}</span>` : ''}</h3><div class="muted">${esc(o.business_name)}${(o.address || o.city) ? ' · ' + esc(fullAddr(o)) : ''}</div></div>
           <span class="badge ${(r.status === 'atsaukta' || r.status === 'neatsiimta') ? 'red' : r.status === 'atsiimta' ? 'gray' : ''}">${statusName[r.status]}</span></div>
-        <div class="kv"><span>Atsiėmimas</span><span>${o.pickup_start ? esc(when(o.pickup_start, o.pickup_end)) : ''}</span></div>
+        ${r.cancelled_by === 'imone' ? '' : `<div class="kv"><span>Atsiėmimas</span><span>${o.pickup_start ? esc(when(o.pickup_start, o.pickup_end)) : ''}</span></div>`}
         <div class="kv"><span>Užsakymo kodas</span><span class="code">${esc(r.code)}</span></div>
         ${payLine}
-        ${r.cancelled_by === 'imone' ? `<div class="msg" style="display:block"><b>Įmonė atšaukė užsakymą, atsiimti neik.</b> Priežastis: ${esc(r.cancel_reason || '')}. ${r.pay_status === 'apmoketa' ? 'Grąžiname visą sumą.' : ''}</div>` : ''}
+        ${r.cancelled_by === 'imone' ? `<div class="sorry"><b>Atsiprašome, šįkart nepavyko</b>
+          <p>${esc(o.business_name || 'Įmonė')} negali paruošti šio užsakymo, todėl vykti nereikia.</p>
+          ${r.cancel_reason ? `<p class="muted">Priežastis: ${esc(r.cancel_reason)}</p>` : ''}
+          ${r.pay_status === 'grazinta' ? `<p>Grąžinome visą sumą. Kortelėje ją pamatysi per kelias dienas.</p>` : r.pay_status === 'apmoketa' ? `<p>Grąžiname visą sumą, ${eur(r.amount)}.</p>` : ''}
+          <a class="btn small" href="#pasiulymai">Rasti kitą pasiūlymą</a></div>` : ''}
         ${pending ? `<div class="msg" style="display:block">⏳ Rezervacija dar neapmokėta. Apmokėk per 5 min., kitaip ji bus atšaukta.</div>
           <div class="row-btns">${r.checkout_url ? `<a class="btn small" href="${esc(r.checkout_url)}">Apmokėti ${eur(r.amount)}</a>` : ''}<button class="btn ghost small" data-unpend="${r.id}">Atšaukti</button></div>` : ''}
         ${active ? `<div class="swipe" data-swipe="${r.id}" data-what="${esc(o.title)} · ${esc(o.business_name)}"><span>Perbrauk, kad atsiimtum →</span><div class="knob" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#04210F" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg></div></div>
