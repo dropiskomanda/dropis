@@ -2140,7 +2140,7 @@
           <div class="row-btns">${r.checkout_url ? `<a class="btn small" href="${esc(r.checkout_url)}">Apmokėti ${eur(r.amount)}</a>` : ''}<button class="btn ghost small" data-unpend="${r.id}">Atšaukti</button></div>` : ''}
         ${active ? `<div class="swipe" data-swipe="${r.id}" data-what="${esc(o.title)} · ${esc(o.business_name)}"><span>Perbrauk, kad atsiimtum →</span><div class="knob" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#04210F" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg></div></div>
           <p class="muted" style="margin:0;font-size:13px">Perbrauk tik būdamas vietoje, darbuotojo akivaizdoje.</p>
-          <div class="row-btns"><button class="btn ghost small" data-share-res="${r.id}">📤 Pasidalink su draugu</button>${lateCancel(o) ? '' : `<button class="btn danger small" data-cancel="${r.id}">Atšaukti rezervaciją</button>`}</div>${lateCancel(o) ? '<span class="muted" style="font-size:13px">Atšaukti nebegalima – iki atsiėmimo liko mažiau nei 2 val.</span>' : `<span class="muted" style="font-size:13px">Atšaukti galima iki ${new Date(new Date(o.pickup_start).getTime() - 7200000).toLocaleTimeString('lt-LT', { hour: '2-digit', minute: '2-digit' })}</span>`}` : ''}
+          ${lateCancel(o) ? '' : `<div class="row-btns"><button class="btn danger small" data-cancel="${r.id}">Atšaukti rezervaciją</button></div>`}${lateCancel(o) ? '<span class="muted" style="font-size:13px">Atšaukti nebegalima – iki atsiėmimo liko mažiau nei 2 val.</span>' : `<span class="muted" style="font-size:13px">Atšaukti galima iki ${new Date(new Date(o.pickup_start).getTime() - 7200000).toLocaleTimeString('lt-LT', { hour: '2-digit', minute: '2-digit' })}</span>`}` : ''}
         ${r.status === 'atsiimta' && r.picked_up_at ? `<div class="muted">Atsiimta ${new Date(r.picked_up_at).toLocaleString('lt-LT')}</div>` : ''}
         ${r.status === 'atsiimta' ? `<div><b style="font-size:14px">${rated[r.id] ? 'Tavo įvertinimas' : 'Įvertink įmonę'}</b><div class="rate${rated[r.id] ? ' locked' : ''}" data-rate="${r.id}">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" class="${(rated[r.id] || 0) >= n ? 'on' : ''}" aria-label="${n} žvaigždutės"${rated[r.id] ? ' disabled' : ''}>★</button>`).join('')}</div>${rated[r.id] ? '' : '<span class="muted" style="font-size:12px">Įvertinimo vėliau pakeisti nebus galima.</span>'}</div>` : ''}
         ${r.status === 'atsiimta' ? `<details class="revbox"${myRev[r.id] && (myRev[r.id].photos || []).length ? '' : ''}><summary class="linkbtn" style="cursor:pointer">${myRev[r.id] && (myRev[r.id].photos || []).length ? '📸 Tavo nuotraukos (' + myRev[r.id].photos.length + ')' : '📸 Parodyk, ką gavai'}</summary>
@@ -2154,10 +2154,6 @@
             <button class="btn small" data-rev-save="${r.id}" style="align-self:flex-start">Pateikti</button>`}</div></details>` : ''}
         <div class="msg" id="mr-${r.id}"></div></div>`;
     }).join('');
-    list.querySelectorAll('[data-share-res]').forEach(b => b.onclick = () => {
-      const r = data.find(x => x.id === Number(b.dataset.shareRes)), o = r.offers || {};
-      shareLink({ title: o.title, text: `Ką tik rezervavau „${o.title}“ už ${eur(o.price)}${o.value ? ' vietoj ' + eur(o.value) : ''} per Dropis 😋 Pabandyk ir tu!`, hash: '#pasiulymas?id=' + o.id });
-    });
     list.querySelectorAll('[data-rev-save]').forEach(b => b.onclick = async () => {
       const id = Number(b.dataset.revSave), m = $('mr-' + id);
       const stars = rated[id] || Number([...document.querySelectorAll(`[data-rate="${id}"] button.on`)].length) || 0;
