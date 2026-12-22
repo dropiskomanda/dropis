@@ -561,9 +561,9 @@
             <span class="hole"></span>
             <b class="t">Kepinių maišelis</b>
             <span class="w">Šiandien 18:00–19:30</span>
-            <s class="o">11,00 €</s>
-            <span class="p">3,99 €</span>
-            <span class="d">−64 %</span>
+            <s class="o">16,00 €</s>
+            <span class="p">5,49 €</span>
+            <span class="d">−66 %</span>
           </div>
         </div>
       </section>
@@ -724,7 +724,7 @@
         <select id="oCat" hidden aria-hidden="true" tabindex="-1"><option value="patiekalai">Patiekalai</option><option value="kepiniai" selected>Kepiniai</option><option value="bakaleja">Parduotuvių produktai</option><option value="saldumynai">Saldumynai ir užkandžiai</option><option value="gerimai">Nealkoholiniai gėrimai</option><option value="kita">Kita</option></select></div>
       <div class="field"><label for="oTitle">Pavadinimas</label><input id="oTitle" placeholder="pvz., Kepinių staigmenos maišelis" maxlength="80"></div>
       <div class="cols3">
-        <div class="field"><label for="oPrice">Kaina pirkėjui, €</label><input id="oPrice" inputmode="decimal" placeholder="pvz., 4,99"></div>
+        <div class="field"><label for="oPrice">Kaina pirkėjui, € (nuo 5 €)</label><input id="oPrice" inputmode="decimal" placeholder="pvz., 5,99"></div>
         <div class="field"><label for="oValue">Vertė ne mažesnė nei, €</label><input id="oValue" inputmode="decimal" placeholder="pvz., 10,00"></div>
         <div class="field"><label for="oQty">Kiek maišelių</label><input id="oQty" type="number" min="1" max="500" value="5"></div>
       </div>
@@ -976,6 +976,7 @@
       <details><summary>Kiek kainuoja?</summary><p>Įmonėms Dropis nekainuoja nieko: nei registracija, nei pasiūlymai, nei pardavimai. Gauni visą savo nustatytą maišelio kainą. Nedidelį Dropis mokestį (0,70 € + 5 % nuo užsakymo kainos) moka pirkėjas – jis pridedamas prie kainos ir aiškiai jam parodomas. Apie bet kokius būsimus įmonėms taikomus mokesčius pranešime bent prieš 30 dienų.</p></details>
       <details><summary>Kada gausiu pinigus?</summary><p>Pinigai už atsiimtus (ir laiku neatsiimtus) užsakymus – visa maišelio kaina – kaupiasi tavo Dropis piniginėje. Kai nori, spaudi „Išsiimti“ ir gauni visą piniginėje rodomą sumą, be jokių mokesčių. Į banką pinigai ateina per 1–3 darbo dienas.</p></details>
       <details><summary>Kas gali parduoti maistą per Dropis?</summary><p>Tik įmonės ir individualią veiklą vykdantys asmenys, kurie teisėtai tvarko maistą: yra įregistravę arba patvirtinę savo veiklą Valstybinėje maisto ir veterinarijos tarnyboje (VMVT) ir laikosi maisto saugos reikalavimų.</p></details>
+      <details><summary>Kokia mažiausia maišelio kaina?</summary><p>5 €. Jei produktų liko nedaug, sudėk į vieną maišelį daugiau arba kelių rūšių. Pinigus iš piniginės gali išsiimti bet kokios sumos.</p></details>
       <details><summary>Ką galima siūlyti?</summary><p>Saugius, vartoti tinkamus produktus. Negalima siūlyti produktų, kurių „tinka vartoti iki“ data jau praėjo, sugedusių ar netinkamai laikytų produktų. Produktus, kurių „geriausias iki“ data praėjo, galima siūlyti tik jei jie saugūs ir apie tai aiškiai parašyta aprašyme. Alkoholinių gėrimų ir tabako gaminių siūlyti negalima.</p></details>
       <details><summary>Kas sumoka mokesčius?</summary><p>Pardavimus vykdo įmonė, todėl ji pati išrašo dokumentus (jei reikia), apskaito pajamas ir sumoka mokesčius.</p></details>
 
@@ -2368,6 +2369,7 @@
     const title = $('oTitle').value.trim(), price = toNum($('oPrice').value), value = toNum($('oValue').value), qty = parseInt($('oQty').value, 10);
     if (title.length < 2) return say(msg, 'Įrašyk pavadinimą.');
     if (!price || price <= 0) return say(msg, 'Įrašyk kainą.');
+    if (price < 5) return say(msg, 'Mažiausia kaina pirkėjui – 5 €. Jei produktų mažai, sudėk į maišelį daugiau.');
     if (!qty || qty < 1) return say(msg, 'Įrašyk maišelių skaičių.');
     let urls; try { urls = await uploadPending(msg); } catch (e) { return say(msg, e.message); }
     say(msg, 'Saugoma…', true);
@@ -2544,6 +2546,7 @@
     const qty = parseInt($('oQty').value, 10), date = $('oDate').value, s = $('oStart').value, en = $('oEnd').value;
     if (title.length < 2) return say(msg, 'Įrašyk pavadinimą.');
     if (!price || price <= 0) return say(msg, 'Įrašyk kainą.');
+    if (price < 5) return say(msg, 'Mažiausia kaina pirkėjui – 5 €. Jei produktų mažai, sudėk į maišelį daugiau.');
     if (!qty || qty < 1) return say(msg, 'Įrašyk maišelių skaičių.');
     if (!date || !s || !en) return say(msg, 'Nurodyk atsiėmimo dieną ir laiką.');
     const start = new Date(date + 'T' + s), end = new Date(date + 'T' + en);
