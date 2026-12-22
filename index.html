@@ -255,9 +255,9 @@
   .swipe { position:relative; height:64px; border-radius:999px; background:var(--green-l); border:2px solid var(--green); user-select:none; touch-action:none; overflow:hidden; }
   .swipe span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--green-d); padding-left:40px; }
   .knob { position:absolute; left:4px; top:4px; width:52px; height:52px; border-radius:999px; background:var(--green); display:flex; align-items:center; justify-content:center; cursor:grab; box-shadow:0 2px 8px rgba(0,0,0,.15); }
-  .done { position:fixed; inset:0; background:var(--green); z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:#04210F; text-align:center; padding:20px; }
-  .done .big { font-size:clamp(48px, 12vw, 96px); font-weight:800; letter-spacing:-2px; animation:pulse 1.2s ease-in-out infinite; }
-  .done .clock { font-size:28px; font-weight:800; }
+  #doneScreen { position:fixed; inset:0; background:var(--green); z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:#04210F; text-align:center; padding:20px; }
+  #doneScreen .big { font-size:clamp(48px, 12vw, 96px); font-weight:800; letter-spacing:-2px; animation:pulse 1.2s ease-in-out infinite; }
+  #doneScreen .clock { font-size:28px; font-weight:800; }
   @keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.06); } }
   .prof { display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
   .avatar { width:96px; height:96px; border-radius:999px; background:var(--green-l); color:var(--green-d); display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:800; overflow:hidden; flex-shrink:0; border:3px solid var(--green); }
@@ -387,12 +387,19 @@
   .statgrid .row { display:flex; flex-wrap:wrap; gap:8px 18px; color:var(--muted, #5B665E); font-size:15px; }
   .statgrid .row b { color:var(--text); }
   .steps3 { display:flex; flex-direction:column; gap:10px; }
-  .steps3 .bar { height:8px; background:#EEF2EF; border-radius:99px; overflow:hidden; }
-  .steps3 .bar i { display:block; height:100%; background:var(--green); border-radius:99px; }
-  .steps3 .st { display:flex; gap:10px; align-items:center; font-size:15px; }
-  .steps3 .st .n { flex:0 0 26px; height:26px; border-radius:50%; background:#EEF2EF; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; }
-  .steps3 .st.done .n { background:var(--green); color:#04210F; }
-  .steps3 .st.now { font-weight:700; }
+  #doneScreen.hidden { display:none; }
+  .steps3 { max-width:560px; }
+  .steps3 .sttab { border:1px solid var(--line); border-radius:14px; background:#fff; overflow:hidden; }
+  .steps3 .strow { display:flex; gap:12px; align-items:center; padding:12px 14px; border-bottom:1px solid var(--line); }
+  .steps3 .strow:last-child { border-bottom:0; }
+  .steps3 .strow .n { flex:0 0 28px; height:28px; border-radius:50%; background:#EEF2EF; color:var(--muted); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; }
+  .steps3 .strow .t { flex:1; min-width:0; font-size:15px; font-weight:600; }
+  .steps3 .strow .t small { display:block; font-weight:400; font-size:13px; color:var(--muted); }
+  .steps3 .strow .s { flex:none; font-size:13px; font-weight:700; color:var(--muted); }
+  .steps3 .is-ok .n { background:var(--green); color:#04210F; }
+  .steps3 .is-ok .s { color:var(--green-d); }
+  .steps3 .is-now { background:var(--green-l); }
+  .steps3 .is-now .n { background:#04210F; color:#fff; }
   .surprise { display:flex; gap:8px; align-items:flex-start; margin-top:10px; background:#FFF8E6; border:1px solid #F4E2B0; color:#5A4500; border-radius:12px; padding:10px 12px; font-size:14px; line-height:1.45; }
   .cover { position:relative; }
   .toprated { position:absolute; top:10px; left:10px; background:#FFF4CC; color:#6B4E00; font-size:12px; font-weight:800; padding:5px 10px; border-radius:999px; box-shadow:0 2px 8px rgba(0,0,0,.18); white-space:nowrap; }
@@ -1096,7 +1103,7 @@
   </div>
 </div>
 
-<div class="done hidden" id="doneScreen" role="dialog" aria-live="assertive">
+<div class="hidden" id="doneScreen" role="dialog" aria-live="assertive">
   <div class="big">✅ Atsiimta</div>
   <div id="doneWhat" style="font-size:20px;font-weight:700"></div>
   <div class="clock" id="doneClock"></div>
@@ -2450,17 +2457,17 @@
     const okPay = !payInfo.on || (payInfo.card_sellers || []).includes(user.id);
     $('needProfile').classList.toggle('hidden', okBiz && okComp && okPay);
     {
-      const s1 = okBiz, sub = ['tikrinama', 'patvirtinta'].includes(profile && profile.seller_status), s3 = okComp;
-      const total = payInfo.on ? 4 : 3;
-      const done = [s1, s1 && (sub || !requireComp), s3, payInfo.on && okPay].filter(Boolean).length;
-      const step = (ok, now, n, t) => `<div class="st ${ok ? 'done' : now ? 'now' : ''}"><span class="n">${ok ? '✓' : n}</span><span>${t}</span></div>`;
-      $('needProfile').innerHTML = `<div class="steps3"><b style="font-size:18px">Liko ${total - done} žingsn${total - done === 1 ? 'is' : 'iai'} iki pirmo pasiūlymo</b>
-        <div class="bar" aria-hidden="true"><i style="width:${Math.round(done / total * 100)}%"></i></div>
-        <span class="muted" style="font-size:14px">Kad pirkėjai jumis pasitikėtų – užtruks ~2 min.</span>
-        ${step(s1, !s1, 1, s1 ? 'Įmonės pavadinimas ir adresas' : '<a href="#verslas">Įmonės pavadinimas ir adresas →</a>')}
-        ${step(s1 && (sub || !requireComp), s1 && !sub, 2, profile.seller_status === 'atmesta' ? '<a href="#verslas">Rekvizitai atmesti – pataisyk ir pateik iš naujo →</a>' : (sub ? 'Rekvizitai ir VMVT pateikti' : '<a href="#verslas">Pateik įmonės rekvizitus ir VMVT numerį →</a>'))}
-        ${step(s3, sub && !s3, 3, s3 ? 'Patvirtinta' : profile.seller_status === 'tikrinama' ? 'Tikriname duomenis (dažniausiai per 1–2 darbo dienas) ⏳' : 'Patvirtinimas')}
-        ${payInfo.on ? step(okPay, s3 && !okPay, 4, okPay ? 'Išmokos prijungtos' : '<a href="#verslas">Prijunk banko sąskaitą išmokoms gauti →</a>') : ''}</div>`;
+      const sst = (profile && profile.seller_status) || 'nepateikta', sub = ['tikrinama', 'patvirtinta'].includes(sst);
+      const rowsS = [{ ok: okBiz, t: 'Pavadinimas ir adresas', d: 'Matys pirkėjai', h: '#verslas', b: 'Užpildyti' }];
+      if (requireComp || sst !== 'nepateikta') {
+        rowsS.push({ ok: sub, t: 'Įmonės rekvizitai', d: sst === 'atmesta' ? 'Atmesta' + (profile.seller_note ? ': ' + profile.seller_note : '') + '. Pataisyk ir pateik iš naujo' : 'Įmonės kodas ir VMVT numeris', h: '#verslas', b: sst === 'atmesta' ? 'Pataisyti' : 'Pateikti' });
+        rowsS.push({ ok: sst === 'patvirtinta', t: 'Dropis patvirtinimas', d: sst === 'patvirtinta' ? 'Rekvizitai patikrinti' : 'Atsiųsime laišką, dažniausiai per 1–2 darbo dienas', wait: sst === 'tikrinama' ? 'Tikriname' : 'Laukia' });
+      }
+      if (payInfo.on) rowsS.push({ ok: okPay, t: 'Banko sąskaita išmokoms', d: 'Kad gautum pinigus už pardavimus', h: '#pinigine', b: 'Prijungti' });
+      const left = rowsS.filter(r => !r.ok).length;
+      const nowI = rowsS.findIndex(r => !r.ok && !r.wait);
+      $('needProfile').innerHTML = `<div class="steps3"><b style="font-size:18px">Iki pirmo pasiūlymo liko: ${left}</b>
+        <div class="sttab">${rowsS.map((r, i) => `<div class="strow ${r.ok ? 'is-ok' : i === nowI ? 'is-now' : ''}"><span class="n">${r.ok ? '✓' : i + 1}</span><span class="t">${r.t}<small>${esc(r.d)}</small></span>${r.ok ? '<span class="s">Atlikta</span>' : r.wait ? `<span class="s">${r.wait}</span>` : i === nowI ? `<a class="btn small" href="${r.h}">${r.b}</a>` : `<a class="s" href="${r.h}">${r.b}</a>`}</div>`).join('')}</div></div>`;
     }
     renderSellerStats();
     await loadSellerLocs();
