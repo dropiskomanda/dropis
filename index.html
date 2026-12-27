@@ -390,8 +390,6 @@
   .statgrid .row b { color:var(--text); }
   .steps3 { display:flex; flex-direction:column; gap:10px; }
   #doneScreen.hidden { display:none; }
-  .cantgive summary { cursor:pointer; color:#B91C1C; font-weight:600; font-size:14px; width:fit-content; padding:6px 0; }
-  .cantgive .cg { display:flex; flex-direction:column; gap:12px; padding:14px; border:1px solid #F1C9C9; background:#FFF8F8; border-radius:14px; margin-top:6px; }
   .steps3 { max-width:560px; }
   .steps3 .sttab { border:1px solid var(--line); border-radius:14px; background:#fff; overflow:hidden; }
   .steps3 .strow { display:flex; gap:12px; align-items:center; padding:12px 14px; border-bottom:1px solid var(--line); }
@@ -980,7 +978,7 @@
       <details><summary>Kiek kainuoja?</summary><p>Įmonėms Dropis nekainuoja nieko: nei registracija, nei pasiūlymai, nei pardavimai. Gauni visą savo nustatytą maišelio kainą. Nedidelį Dropis mokestį (0,70 € + 5 % nuo užsakymo kainos) moka pirkėjas – jis pridedamas prie kainos ir aiškiai jam parodomas. Apie bet kokius būsimus įmonėms taikomus mokesčius pranešime bent prieš 30 dienų.</p></details>
       <details><summary>Kada gausiu pinigus?</summary><p>Pinigai už atsiimtus (ir laiku neatsiimtus) užsakymus – visa maišelio kaina – kaupiasi tavo Dropis piniginėje. Kai nori, spaudi „Išsiimti“ ir gauni visą piniginėje rodomą sumą, be jokių mokesčių. Į banką pinigai ateina per 1–3 darbo dienas.</p></details>
       <details><summary>Kas gali parduoti maistą per Dropis?</summary><p>Tik įmonės ir individualią veiklą vykdantys asmenys, kurie teisėtai tvarko maistą: yra įregistravę arba patvirtinę savo veiklą Valstybinėje maisto ir veterinarijos tarnyboje (VMVT) ir laikosi maisto saugos reikalavimų.</p></details>
-      <details><summary>Ką daryti, jei negaliu atiduoti užsakymo?</summary><p>Skiltyje „Gauti užsakymai“ prie užsakymo spausk „Negaliu atiduoti“ ir nurodyk priežastį. Pirkėjas iškart gaus pranešimą ir atgaus visus pinigus. Padaryk tai kuo anksčiau, kad žmogus neitų veltui.</p></details>
+      <details><summary>Ar galiu atšaukti nupirktą užsakymą?</summary><p>Ne. Kai pirkėjas užsakymą nupirko, jį reikia atiduoti. Todėl į skelbimą dėk tik tiek vienetų, kiek tikrai turėsi. Jei užsakymo neatiduosi, pirkėjas galės susigrąžinti pinigus.</p></details>
       <details><summary>Kokia mažiausia maišelio kaina?</summary><p>5 €. Jei produktų liko nedaug, sudėk į vieną maišelį daugiau arba kelių rūšių. Pinigus iš piniginės gali išsiimti bet kokios sumos.</p></details>
       <details><summary>Ką galima siūlyti?</summary><p>Saugius, vartoti tinkamus produktus. Negalima siūlyti produktų, kurių „tinka vartoti iki“ data jau praėjo, sugedusių ar netinkamai laikytų produktų. Produktus, kurių „geriausias iki“ data praėjo, galima siūlyti tik jei jie saugūs ir apie tai aiškiai parašyta aprašyme. Alkoholinių gėrimų ir tabako gaminių siūlyti negalima.</p></details>
       <details><summary>Kas sumoka mokesčius?</summary><p>Pardavimus vykdo įmonė, todėl ji pati išrašo dokumentus (jei reikia), apskaito pajamas ir sumoka mokesčius.</p></details>
@@ -1050,7 +1048,7 @@
       <h3>2. Atšaukimas</h3>
       <p>2.1. Rezervaciją galima atšaukti skiltyje „Mano rezervacijos“ <b>ne vėliau kaip 2 val. iki atsiėmimo pradžios</b>. Tokiu atveju pirkėjui grąžinama <b>visa sumokėta suma</b> (įskaitant Dropis mokestį) tuo pačiu mokėjimo būdu.</p>
       <p>2.2. Vėliau nei 2 val. iki atsiėmimo pradžios pirkėjas rezervacijos atšaukti negali.</p>
-      <p>2.3. Jei įmonė dėl pateisinamos priežasties užsakymo atiduoti negali, ji gali jį atšaukti. Pirkėjui apie tai pranešama ir grąžinama <b>visa sumokėta suma</b> (įskaitant Dropis mokestį). Įmonei, kuri užsakymus atšaukinėja dažnai, Dropis gali apriboti paskyrą.</p>
+      <p>2.3. Nupirkto užsakymo įmonė atšaukti negali ir privalo jį atiduoti nurodytu atsiėmimo laiku. Jei užsakymas neatiduotas, taikomas 3.2 punktas. Įmonei, kuri užsakymų neatiduoda, Dropis gali apriboti paskyrą.</p>
       <h3>3. Grąžinimas</h3>
       <p>3.1. Parduodami produktai yra greitai gendantys maisto produktai, todėl, vadovaujantis Lietuvos Respublikos civilinio kodekso 6.228<sup>10</sup> straipsniu, <b>14 dienų teisė atsisakyti sutarties netaikoma</b>, o tinkamos kokybės produktai atgal nepriimami.</p>
       <p>3.2. Jei gautas produktas yra sugedęs, netinkamas vartoti, užsakymas buvo neatiduotas ar neatitinka to, kas buvo apmokėta, pirkėjas per 24 val. nuo atsiėmimo laiko pabaigos praneša įmonei arba Dropis (<a href="mailto:info@dropis.lt">info@dropis.lt</a>), nurodo užsakymo kodą ir, jei įmanoma, prideda nuotrauką.</p>
@@ -2620,26 +2618,9 @@
         <div style="display:flex;justify-content:space-between;gap:10px"><div><span class="code">${esc(r.code)}</span><div class="muted">${(r.qty || 1) > 1 ? `<span class="qtybadge">${r.qty} vnt.</span> ` : ''}${esc(o.title)} · ${o.pickup_start ? esc(when(o.pickup_start, o.pickup_end)) : ''}</div><div style="font-size:14px">Pirkėjas: <b>${esc(r.buyer_nickname || 'Pirkėjas')}</b> ${ratingTxt(ratings[r.buyer_id])}</div>${r.pay_status === 'pervesta' ? `<div class="badge" style="margin-top:6px">✅ ${eur(r.amount - (r.fee || 0))} pervesta į tavo sąskaitą</div>` : r.pay_status === 'apmoketa' ? `<div class="badge" style="margin-top:6px">💳 Apmokėta kortele – ${eur(r.amount - (r.fee || 0))} gausi po atsiėmimo</div>` : r.pay_status === 'grazinta' ? '<div class="badge gray" style="margin-top:6px">↩️ Pinigai grąžinti pirkėjui</div>' : `<div class="badge gray" style="margin-top:6px">Mokama vietoje: ${eur(o.price * (r.qty || 1))}</div>`}</div>
         <span class="badge ${(r.status === 'atsaukta' || r.status === 'neatsiimta') ? 'red' : r.status === 'atsiimta' ? 'gray' : ''}">${statusName[r.status]}</span></div>
         ${r.cancelled_by === 'imone' ? `<div class="muted" style="font-size:14px">Atšaukėte jūs: ${esc(r.cancel_reason || '')}. Pirkėjui grąžinama visa suma.</div>` : ''}
-        ${r.status === 'rezervuota' ? `<button class="btn small" data-give="${r.id}" style="align-self:flex-start">Pažymėti, kad atiduota</button>
-        <details class="cantgive"><summary>Negaliu atiduoti</summary><div class="cg">
-          <span class="muted" style="font-size:14px">Užsakymas bus atšauktas, pirkėjas gaus pranešimą ir atgaus visus pinigus. Atstatyti nebus galima.</span>
-          <div class="field"><label for="cr-${r.id}">Priežastis</label><select id="cr-${r.id}" data-reason="${r.id}"><option value="">Pasirink…</option><option value="baigesi">Baigėsi produktai</option><option value="sugedo">Produktai netinkami parduoti</option><option value="nedirbame">Šiandien nedirbame</option><option value="kita">Kita priežastis</option></select></div>
-          <div class="field hidden" id="cnw-${r.id}"><label for="cn-${r.id}">Parašyk priežastį (pirkėjas ją matys)</label><input id="cn-${r.id}" maxlength="150"></div>
-          <label class="consent"><input type="checkbox" id="cs-${r.id}" checked> <span>Sustabdyti šį skelbimą, kad niekas daugiau nepirktų</span></label>
-          <button type="button" class="btn danger small" data-cantgive="${r.id}" style="align-self:flex-start">Atšaukti užsakymą</button></div></details>` : ''}
+        ${r.status === 'rezervuota' ? `<button class="btn small" data-give="${r.id}" style="align-self:flex-start">Pažymėti, kad atiduota</button>` : ''}
         <div class="msg" id="sr-${r.id}"></div></div>`;
     }).join('');
-    list.querySelectorAll('[data-reason]').forEach(x => x.onchange = () => $('cnw-' + x.dataset.reason).classList.toggle('hidden', x.value !== 'kita'));
-    list.querySelectorAll('[data-cantgive]').forEach(b => b.onclick = async () => {
-      const id = b.dataset.cantgive, m = $('sr-' + id), why = $('cr-' + id).value, note = $('cn-' + id).value.trim();
-      if (!why) return say(m, 'Pasirink priežastį.');
-      if (why === 'kita' && !note) return say(m, 'Parašyk priežastį.');
-      if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Spausk dar kartą, kad atšauktum'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Atšaukti užsakymą'; }, 5000); return; }
-      b.disabled = true;
-      const { error } = await db.rpc('seller_cancel_reservation', { p_id: Number(id), p_reason: why, p_note: note || null, p_stop: $('cs-' + id).checked });
-      if (error) { b.disabled = false; return say(m, translate(error)); }
-      toast('Užsakymas atšauktas. Pirkėjui pranešėme, pinigai grąžinami.', 4000); loadSellerRes();
-    });
     list.querySelectorAll('[data-give]').forEach(b => b.onclick = async () => {
       const { error } = await db.rpc('redeem_reservation', { p_id: Number(b.dataset.give) });
       if (error) return say($('sr-' + b.dataset.give), translate(error));
