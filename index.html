@@ -2601,7 +2601,9 @@
     if (error) { box.innerHTML = '<div class="empty">Nepavyko užkrauti.</div>'; return; }
     if (!data.length) { box.innerHTML = '<div class="empty">Dar neįkėlei nė vieno pasiūlymo.</div>'; return; }
     const now = new Date();
-    box.innerHTML = data.map(o => {
+    // Seniau nei prieš 3 dienas pasibaigusių neberodome (paskutinis lieka, kad būtų galima jį kartoti)
+    const recent = data.filter((o, i) => i === 0 || new Date(o.pickup_end) > now - 3 * 864e5);
+    box.innerHTML = '<div class="muted" style="font-size:14px">Pasibaigę pasiūlymai po 3 dienų iš šio sąrašo dingsta patys. Parduotus rasi skiltyje <a href="#uzsakymai">Gauti užsakymai</a>.</div>' + recent.map(o => {
       const over = new Date(o.pickup_end) < now;
       const state = !o.active ? ['Sustabdytas', 'gray'] : over ? ['Baigėsi', 'gray'] : ['Aktyvus', ''];
       return `<div class="res">
