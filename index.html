@@ -141,24 +141,24 @@
   .more-wrap:empty { display:none; }
   .more-btn { min-width:min(100%,320px); justify-content:center; }
   @media (max-width:640px) {
-    #offersList.offers { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
-    #offersList .offer { padding:8px; gap:6px; border-radius:16px; min-width:0; overflow:hidden; }
-    #offersList .offer > a.olink, #offersList .top, #offersList .top > div { min-width:0; max-width:100%; }
-    #offersList .offer > a.olink { gap:6px; }
-    #offersList .cover { border-radius:12px; aspect-ratio:1/1; }
-    #offersList .heart { top:14px; right:14px; width:34px; height:34px; }
-    #offersList .heart svg { width:18px; height:18px; }
-    #offersList .toprated { top:6px; left:6px; font-size:10px; padding:3px 7px; }
-    #offersList .phcount, #offersList .tagrow, #offersList .kv, #offersList .guar, #offersList .badge.gray:not(.last) { display:none; }
-    #offersList .top { flex-direction:column; gap:4px; }
-    #offersList .top h3 { font-size:15px; line-height:1.25; margin:0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-    #offersList .top .muted { font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    #offersList .top .dist, #offersList .top div[style*="font-size:14px"] { font-size:12px !important; }
-    #offersList .top .badge { font-size:11px; padding:2px 6px; align-self:flex-start; }
-    #offersList .price { font-size:19px; }
-    #offersList .old { font-size:12px; margin-left:4px; }
-    #offersList .offer > .btn { min-height:38px; font-size:13px; padding:6px 8px; border-radius:10px; }
-    #offersList .top > div { min-width:0; }
+    :is(#offersList,#soldList).offers { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+    :is(#offersList,#soldList) .offer { padding:8px; gap:6px; border-radius:16px; min-width:0; overflow:hidden; }
+    :is(#offersList,#soldList) .offer > a.olink, :is(#offersList,#soldList) .top, :is(#offersList,#soldList) .top > div { min-width:0; max-width:100%; }
+    :is(#offersList,#soldList) .offer > a.olink { gap:6px; }
+    :is(#offersList,#soldList) .cover { border-radius:12px; aspect-ratio:1/1; }
+    :is(#offersList,#soldList) .heart { top:14px; right:14px; width:34px; height:34px; }
+    :is(#offersList,#soldList) .heart svg { width:18px; height:18px; }
+    :is(#offersList,#soldList) .toprated { top:6px; left:6px; font-size:10px; padding:3px 7px; }
+    :is(#offersList,#soldList) .phcount, :is(#offersList,#soldList) .tagrow, :is(#offersList,#soldList) .kv, :is(#offersList,#soldList) .guar, :is(#offersList,#soldList) .badge.gray:not(.last) { display:none; }
+    :is(#offersList,#soldList) .top { flex-direction:column; gap:4px; }
+    :is(#offersList,#soldList) .top h3 { font-size:15px; line-height:1.25; margin:0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    :is(#offersList,#soldList) .top .muted { font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    :is(#offersList,#soldList) .top .dist, :is(#offersList,#soldList) .top div[style*="font-size:14px"] { font-size:12px !important; }
+    :is(#offersList,#soldList) .top .badge { font-size:11px; padding:2px 6px; align-self:flex-start; }
+    :is(#offersList,#soldList) .price { font-size:19px; }
+    :is(#offersList,#soldList) .old { font-size:12px; margin-left:4px; }
+    :is(#offersList,#soldList) .offer > .btn { min-height:38px; font-size:13px; padding:6px 8px; border-radius:10px; }
+    :is(#offersList,#soldList) .top > div { min-width:0; }
   }
   .sorry { background:#F6F8F4; border:1px solid var(--line); border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:6px; font-size:15px; line-height:1.45; }
   .sorry b { font-size:17px; } .sorry p { margin:0; } .sorry .btn { align-self:flex-start; margin-top:8px; }
@@ -600,6 +600,7 @@
     <div id="homeMapWrap" class="hidden"><div id="homeMap" aria-label="Pasiūlymų žemėlapis"></div><p class="muted" id="homeMapNote" style="font-size:13px;margin:8px 0 0"></p></div>
     <div class="offers" id="offersList"></div>
     <div id="moreOffers" class="more-wrap"></div>
+    <section id="soldSec" class="hidden" style="margin-top:34px"><h2 style="font-size:24px;margin:0 0 4px">Išparduota</h2><p class="muted" style="margin:0 0 14px">Pasižymėk 🔔 ir pranešime, kai įmonė vėl įkels.</p><div class="offers" id="soldList"></div></section>
 
     <div id="filterSheet" class="fsheet hidden" role="dialog" aria-modal="true" aria-labelledby="fsTitle">
       <div class="sheet">
@@ -1520,9 +1521,12 @@
     return g.length ? g.join(' · ').replace(/^v/, 'V') : '';
   }
   let popTop = new Set();
+  // Išparduotas ir jau pasibaigęs: dar 30 dienų rodomas užtamsintas, kol įmonė įkels iš naujo
+  const isGone = (o) => o.active && o.quantity_left < 1 && new Date(o.pickup_end) <= new Date();
+  const goneDay = (o) => new Date(o.pickup_end).toLocaleDateString('lt-LT', { month: 'long', day: 'numeric' });
   function offerCard(o, mine) {
     OFFERS[o.id] = o;
-    const left = o.quantity_left, sold = left < 1, has = mine.has(o.id);
+    const left = o.quantity_left, sold = left < 1, gone = isGone(o), has = !gone && mine.has(o.id);
     let btn;
     if (user && o.seller_id === user.id) btn = `<a class="btn ghost" href="#pasiulymas?id=${o.id}">Tavo pasiūlymas</a>`;
     else if (has) btn = `<a class="btn ghost" href="#rezervacijos">Jau rezervuota ✓</a>`;
@@ -1531,7 +1535,7 @@
     else if (payInfo.on && !cardPay(o)) btn = `<button class="btn" disabled>Laikinai nepriimami užsakymai</button>`;
     else btn = `<button class="btn" data-reserve="${o.id}">${cardPay(o) ? 'Rezervuoti ir apmokėti' : 'Rezervuoti'}</button>`;
     const ph = (o.photos && o.photos.length) ? o.photos : [coverUrl(o.cover)];
-    const tags = [
+    const tags = gone ? '' : [
       isNow(o) ? '<span class="badge hot">⏰ Atsiimk dabar</span>' : '',
       discount(o) >= 50 ? `<span class="badge hot">🔥 −${discount(o)} %</span>` : '',
       popTop.has(o.id) ? '<span class="badge pop">📈 Populiaru</span>' : '',
@@ -1540,11 +1544,11 @@
     return `<div class="offer${sold ? ' sold' : ''}">${heartBtn(o.id)}<a class="olink" href="#pasiulymas?id=${o.id}">
       <div class="cover"><img src="${esc(ph[0])}" alt="${esc(o.title)}" loading="lazy">${heroes.has(o.seller_id) ? '<span class="toprated" title="Įmonė turi 10 ir daugiau teigiamų atsiliepimų">🏆 Geriausiai vertinama</span>' : ''}${ph.length > 1 ? `<span class="phcount">${ph.length} nuotr.</span>` : ''}</div>
       <div class="top"><div><h3>${esc(o.title)}</h3><div class="muted">${esc(o.business_name)}${o.city ? ' · ' + esc(o.city) : ''}</div>${ratingHtml(o.seller_id) ? `<div style="font-size:14px">${ratingHtml(o.seller_id)}</div>` : ''}${o.km != null ? `<div class="dist">${fmtKm(o.km)} nuo tavęs</div>` : ''}</div>
-      <span class="badge ${sold ? 'gray' : left <= 2 ? 'last' : ''}">${sold ? 'Neliko' : left <= 2 ? `Liko tik ${left}!` : 'Liko ' + left}</span></div>
+      <span class="badge ${sold ? 'gray' : left <= 2 ? 'last' : ''}">${gone ? 'Išparduota' : sold ? 'Neliko' : left <= 2 ? `Liko tik ${left}!` : 'Liko ' + left}</span></div>
       ${tags.trim() ? `<div class="tagrow">${tags}</div>` : ''}
-      <div class="kv"><span>Atsiėmimas</span><span>${esc(when(o.pickup_start, o.pickup_end))}</span></div>
+      <div class="kv"><span>${gone ? 'Išparduota' : 'Atsiėmimas'}</span><span>${esc(gone ? goneDay(o) : when(o.pickup_start, o.pickup_end))}</span></div>
       ${guarantee(o) ? `<div class="guar">✅ ${esc(guarantee(o))}</div>` : ''}
-      <div class="pricebox"><div><span class="price">${eur(o.price)}</span>${o.value ? `<span class="old">${eur(o.value)}</span>` : ''} <span class="badge gray">${catName[o.category] || ''}</span></div>${bFee(o) ? `<div class="feeline">${eur(bTotal(o))} su Dropis mokesčiu</div>` : ''}</div>
+      <div class="pricebox"><div><span class="price">${eur(o.price)}</span>${o.value ? `<span class="old">${eur(o.value)}</span>` : ''} <span class="badge gray">${catName[o.category] || ''}</span></div>${bFee(o) && !gone ? `<div class="feeline">${eur(bTotal(o))} su Dropis mokesčiu</div>` : ''}</div>
       </a>${btn}<div class="msg" id="rm-${o.id}-${Math.random().toString(36).slice(2, 6)}"></div></div>`;
   }
 
@@ -1552,7 +1556,7 @@
     const list = $('offersList'), msg = $('offersMsg'), rows = $('homeRows');
     say(msg, 'Kraunama…', true);
     const q = db.from('offers').select('*').eq('active', true).gt('pickup_end', new Date().toISOString()).order('pickup_start');
-    const [{ data: raw, error }, { data: hz }, { data: rt }, { data: pop }] = await Promise.all([q, db.rpc('local_heroes'), db.rpc('seller_ratings'), db.rpc('popular_offers'), loadPayInfo()]);
+    const [{ data: raw, error }, { data: hz }, { data: rt }, { data: pop }, { data: goneRaw }] = await Promise.all([q, db.rpc('local_heroes'), db.rpc('seller_ratings'), db.rpc('popular_offers'), db.rpc('sold_out_offers'), loadPayInfo()]);
     popScore = {}; (pop || []).forEach(x => popScore[x.offer_id] = x.score);
     popTop = new Set((pop || []).filter(x => x.score >= 5).slice(0, 3).map(x => x.offer_id));
     db.rpc('saved_today').then(({ data: n }) => {
@@ -1613,6 +1617,13 @@
     const cut = !showAllOffers && shown.length > HOME_LIMIT ? shown.slice(0, HOME_LIMIT) : shown;
     $('moreOffers').innerHTML = cut.length < shown.length ? `<a class="btn more-btn" href="#visi">Daugiau pasiūlymų (${shown.length - cut.length}) →</a>` : '';
     list.innerHTML = shown.length ? cut.map(o => offerCard(o, mine)).join('') : `<div class="empty">${diet && !data.length ? 'Pasiūlymų pagal pasirinktą dietą dabar nėra.' : timeFilter ? 'Pasirinktu atsiėmimo laiku pasiūlymų nėra. Pabandyk kitą laiką.' : !selChip ? ($('fDay').value === '0' ? 'Šiandien pasiūlymų nėra. Pažiūrėk, kas siūloma rytoj.' : $('fDay').value === '1' ? 'Rytojui pasiūlymų dar nėra.' : empty) : selChip === '@megstami' ? (favOffers.size ? 'Tavo pažymėti pasiūlymai jau pasibaigė arba neatitinka filtrų.' : 'Dar neturi mėgstamų. Paspausk ♡ pasiūlymo kampe, ir jis atsiras čia.') : selChip ? 'Šioje kategorijoje pasiūlymų dabar nėra.' : empty}</div>`;
+    let gone = (goneRaw || []).filter(isGone).map(o => ({ ...o, km: (curLoc && o.lat != null) ? kmBetween(curLoc.lat, curLoc.lng, o.lat, o.lng) : null }));
+    if (curLoc && maxKm) gone = gone.filter(o => o.km != null && o.km <= maxKm);
+    if (diet === 'vegan') gone = gone.filter(o => o.vegan); else if (diet === 'veg') gone = gone.filter(o => o.vegetarian || o.vegan);
+    if (selChip) gone = gone.filter(filters[selChip] || (o => o.category === selChip));
+    if (timeFilter || selChip === '@dabar' || homeView === 'map') gone = [];
+    $('soldSec').classList.toggle('hidden', !gone.length);
+    $('soldList').innerHTML = gone.slice(0, showAllOffers ? 60 : 8).map(o => offerCard(o, mine)).join('');
     document.querySelectorAll('#v-home [data-reserve]').forEach(b => b.onclick = () => {
       const m = b.nextElementSibling; reserve(Number(b.dataset.reserve), b, m);
     });
@@ -1746,7 +1757,7 @@
     await loadFavs();
     if (!sRatings[o.seller_id]) { const { data: rt } = await db.rpc('seller_ratings'); (rt || []).forEach(x => sRatings[x.seller_id] = x); }
     const ph = (o.photos && o.photos.length) ? o.photos : [coverUrl(o.cover)];
-    const left = o.quantity_left, sold = left < 1, over = new Date(o.pickup_end) < new Date();
+    const left = o.quantity_left, sold = left < 1, over = new Date(o.pickup_end) < new Date(), gone = isGone(o);
     const km = (curLoc && o.lat != null) ? kmBetween(curLoc.lat, curLoc.lng, o.lat, o.lng) : null;
     const off = o.value ? Math.round((o.value - o.price) / o.value * 100) : null;
     let has = false;
@@ -1760,13 +1771,13 @@
         <div class="kv"><span>Rezervuota</span><span style="font-weight:700">${o.quantity_total - o.quantity_left} iš ${o.quantity_total}</span></div>
         <div class="row-btns">${o.active && !over ? '<button class="btn ghost small" id="dStop">Sustabdyti</button>' : `<span class="badge gray">${!o.active ? 'Sustabdytas' : 'Baigėsi'}</span>`}
         <button class="btn danger small" id="dDel">Ištrinti</button></div></div>`;
-    else if (!o.active || over) action = '<button class="btn" disabled>Pasiūlymas nebegalioja</button>';
-    else if (has) action = '<a class="btn ghost" href="#rezervacijos">Jau rezervuota ✓ Žiūrėti rezervaciją</a>';
+    else if ((!o.active || over) && !gone) action = '<button class="btn" disabled>Pasiūlymas nebegalioja</button>';
+    else if (has && !gone) action = '<a class="btn ghost" href="#rezervacijos">Jau rezervuota ✓ Žiūrėti rezervaciją</a>';
     else if (sold && !(user && profile && profile.role === 'pardavejas')) {
       let pos = 0;
       if (user) { const { data: p } = await db.rpc('waitlist_position', { p_offer_id: id }); pos = p || 0; }
       action = pos ? `<div class="optbox"><b>🔔 Pranešime tau</b><span class="muted" style="font-size:14px">Kai atsiras maišelis arba įmonė vėl paskelbs šį pasiūlymą, gausi pranešimą 🔔 ir el. laišką ✉️. Pranešimą gauna visi pasižymėję vienu metu – kas pirmas rezervuos, tas ir gaus.</span><button class="btn ghost small" id="wLeave" style="align-self:flex-start">Nebepranešti</button></div>`
-        : `<div class="optbox"><b>Visi maišeliai išparduoti</b><span class="muted" style="font-size:14px">Pasižymėk – kai atsiras laisvas maišelis arba įmonė papildys asortimentą, iškart gausi pranešimą ir el. laišką. Kas pirmas rezervuos, tas ir gaus.</span>
+        : `<div class="optbox"><b>Visi maišeliai išparduoti</b><span class="muted" style="font-size:14px">Pasižymėk – ${gone ? 'kai įmonė vėl įkels šį pasiūlymą' : 'kai atsiras laisvas maišelis arba įmonė papildys asortimentą'}, iškart gausi pranešimą ir el. laišką. Kas pirmas rezervuos, tas ir gaus.</span>
           <button class="btn" id="wJoin">🔔 Pranešk, kai atsiras</button></div>`;
     }
     else if (sold) action = '<button class="btn" disabled>Visi rezervuoti</button>';
@@ -1780,19 +1791,19 @@
     let qty = 1;
     box.innerHTML = `<div class="detail">
       <div>
-        <div class="cover"><img src="${esc(ph[0])}" alt="${esc(o.title)}" id="dCover"></div>
+        <div class="cover"><img src="${esc(ph[0])}" alt="${esc(o.title)}" id="dCover"${gone ? ' style="filter:grayscale(1);opacity:.6"' : ''}></div>
         ${(o.photos && o.photos.length) ? '' : '<div class="muted" style="font-size:12px;margin-top:6px">📷 Nuotrauka iliustracinė.</div>'}
         <div class="surprise">🎁 <span><b>Tai staigmena.</b> Maišelio turinys priklauso nuo to, kas tą dieną liko neparduota, todėl tikslų turinį sužinosi atsiimdamas. Turinys kasdien gali skirtis.</span></div>
         ${algHtml(o)}
         ${ph.length > 1 ? `<div class="thumbs" style="margin-top:10px">${ph.map((u, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-src="${esc(u)}" aria-label="Nuotrauka ${i + 1}"><img src="${esc(u)}" alt=""></button>`).join('')}</div>` : ''}
       </div>
       <div style="display:flex;flex-direction:column;gap:14px">
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge gray">${catName[o.category] || ''}</span>${o.vegan ? '<span class="badge veg">🌱 Veganiška</span>' : (o.vegetarian ? '<span class="badge veg">🥗 Vegetariška</span>' : '')}${isNow(o) ? '<span class="badge hot">⏰ Atsiimk dabar</span>' : ''}<span class="badge ${sold ? 'gray' : ''}">${sold ? 'Neliko' : 'Liko ' + left}</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge gray">${catName[o.category] || ''}</span>${o.vegan ? '<span class="badge veg">🌱 Veganiška</span>' : (o.vegetarian ? '<span class="badge veg">🥗 Vegetariška</span>' : '')}${isNow(o) ? '<span class="badge hot">⏰ Atsiimk dabar</span>' : ''}<span class="badge ${sold ? 'gray' : ''}">${gone ? 'Išparduota' : sold ? 'Neliko' : 'Liko ' + left}</span></div>
         <h1 style="font-size:clamp(28px,4vw,40px);margin:0">${esc(o.title)}</h1>
         <div style="display:flex;align-items:center;gap:10px"><div class="muted">${esc(o.business_name)}${o.city ? ' · ' + esc(o.city) : ''}${km != null ? ` · <span class="dist">${fmtKm(km)} nuo tavęs</span>` : ''}</div>${own ? '' : heartBtn(o.id, true)}</div>
         ${ratingHtml(o.seller_id) ? `<div>${ratingHtml(o.seller_id)} <span class="muted">pirkėjų įvertinimas</span></div>` : ''}
         <div><span class="bigprice">${eur(o.price)}</span>${o.value ? `<span class="old" style="font-size:18px">${eur(o.value)}</span>` : ''}${off ? `<span class="off">−${off} %</span>` : ''}</div>
-        ${bFee(o) ? `<div class="feebox">${canQty ? `<div class="qtyrow"><span>Kiekis</span><div class="qty" role="group" aria-label="Kiekis"><button type="button" id="qMinus" aria-label="Mažiau" disabled>−</button><b id="qVal" aria-live="polite">1</b><button type="button" id="qPlus" aria-label="Daugiau">+</button></div></div>` : ''}<div><span id="fbItemLbl">Maišelis</span><span id="fbItem">${eur(o.price)}</span></div><div><span class="feelbl">Dropis mokestis <span class="infowrap"><button type="button" class="infobtn" aria-label="Kas yra Dropis mokestis?" aria-expanded="false" onclick="event.stopPropagation();const w=this.parentNode;const o=w.classList.toggle('open');this.setAttribute('aria-expanded',o)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.25" fill="currentColor"/></svg></button><span class="infopop" role="tooltip"><b>Dropis mokestis</b>Padengia išlaidas, leidžiančias mūsų bendruomenei saugiai ir sklandžiai naudotis Dropis.</span></span></span><span id="fbFee">${eur(bFee(o))}</span></div><div class="tot"><span>Iš viso</span><span id="fbTot">${eur(bTotal(o))}</span></div></div>` : ''}
+        ${bFee(o) && !gone ? `<div class="feebox">${canQty ? `<div class="qtyrow"><span>Kiekis</span><div class="qty" role="group" aria-label="Kiekis"><button type="button" id="qMinus" aria-label="Mažiau" disabled>−</button><b id="qVal" aria-live="polite">1</b><button type="button" id="qPlus" aria-label="Daugiau">+</button></div></div>` : ''}<div><span id="fbItemLbl">Maišelis</span><span id="fbItem">${eur(o.price)}</span></div><div><span class="feelbl">Dropis mokestis <span class="infowrap"><button type="button" class="infobtn" aria-label="Kas yra Dropis mokestis?" aria-expanded="false" onclick="event.stopPropagation();const w=this.parentNode;const o=w.classList.toggle('open');this.setAttribute('aria-expanded',o)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.25" fill="currentColor"/></svg></button><span class="infopop" role="tooltip"><b>Dropis mokestis</b>Padengia išlaidas, leidžiančias mūsų bendruomenei saugiai ir sklandžiai naudotis Dropis.</span></span></span><span id="fbFee">${eur(bFee(o))}</span></div><div class="tot"><span>Iš viso</span><span id="fbTot">${eur(bTotal(o))}</span></div></div>` : ''}
         ${guarantee(o) || o.baked_today ? `<div class="guar" style="font-size:16px">✅ ${esc([guarantee(o), o.baked_today ? 'pagaminta šiandien' : ''].filter(Boolean).join(' · '))}</div>` : ''}
         ${o.quantity_left > 0 && o.quantity_left <= 2 ? `<div class="badge last" style="align-self:flex-start;font-size:14px">Liko tik ${o.quantity_left}!</div>` : ''}
         <div class="watchers hidden" id="dWatch" aria-live="polite"><i aria-hidden="true"></i><span></span></div>
@@ -1801,7 +1812,7 @@
         <div class="msg" id="rm-${o.id}"></div>
         ${o.description ? `<div><h3 style="font-size:17px">Kas gali būti viduje?</h3><p class="muted" style="margin:6px 0 0;white-space:pre-line">${esc(o.description)}</p></div>` : '<p class="muted" style="margin:0">Staigmena: tikslus turinys priklauso nuo to, kas liko dienos pabaigoje.</p>'}
         <div class="card" style="display:flex;flex-direction:column;gap:8px">
-          <div class="kv"><span>Atsiėmimas</span><span style="font-weight:700">${esc(when(o.pickup_start, o.pickup_end))}</span></div>
+          <div class="kv"><span>${gone ? 'Išparduota' : 'Atsiėmimas'}</span><span style="font-weight:700">${esc(gone ? goneDay(o) : when(o.pickup_start, o.pickup_end))}</span></div>
           ${o.address ? `<div class="kv"><span>Adresas</span><span>${esc(fullAddr(o))}</span></div>` : ''}
           <div class="muted" style="font-size:13px">Pardavėjas ir atsakingas už produktą: <b>${esc(o.seller_legal_name || (o.location_id ? o.business_name.replace(/ – [^–]*$/, '') : o.business_name))}</b>${o.seller_company_code ? ', įm. k. ' + esc(o.seller_company_code) : ''}. Dropis yra tik tarpininkas. <a href="#taisykles">Plačiau</a></div>
           ${o.lat != null ? '<div id="offerMap" aria-label="Atsiėmimo vieta žemėlapyje"></div>' : ''}
@@ -2602,10 +2613,10 @@
     if (!data.length) { box.innerHTML = '<div class="empty">Dar neįkėlei nė vieno pasiūlymo.</div>'; return; }
     const now = new Date();
     // Seniau nei prieš 3 dienas pasibaigusių neberodome (paskutinis lieka, kad būtų galima jį kartoti)
-    const recent = data.filter((o, i) => i === 0 || new Date(o.pickup_end) > now - 3 * 864e5);
-    box.innerHTML = '<div class="muted" style="font-size:14px">Pasibaigę pasiūlymai po 3 dienų iš šio sąrašo dingsta patys. Parduotus rasi skiltyje <a href="#uzsakymai">Gauti užsakymai</a>.</div>' + recent.map(o => {
+    const recent = data.filter((o, i) => i === 0 || new Date(o.pickup_end) > now - (isGone(o) ? 30 : 3) * 864e5);
+    box.innerHTML = '<div class="muted" style="font-size:14px">Neparduoti pasiūlymai po 3 dienų dingsta patys. Išparduotus pirkėjai dar 30 dienų mato užtamsintus ir gali pasižymėti 🔔 – kai įkelsi iš naujo, jiems pranešime.</div>' + recent.map(o => {
       const over = new Date(o.pickup_end) < now;
-      const state = !o.active ? ['Sustabdytas', 'gray'] : over ? ['Baigėsi', 'gray'] : ['Aktyvus', ''];
+      const state = !o.active ? ['Sustabdytas', 'gray'] : isGone(o) ? ['Išparduota', 'gray'] : over ? ['Baigėsi', 'gray'] : ['Aktyvus', ''];
       return `<div class="res">
         <div style="display:flex;justify-content:space-between;gap:10px"><div style="display:flex;gap:12px;align-items:center"><img src="${esc((o.photos && o.photos[0]) || coverUrl(o.cover))}" alt="" style="width:56px;height:56px;border-radius:10px;object-fit:cover"><div><h3>${esc(o.title)}</h3><div class="muted">${esc(when(o.pickup_start, o.pickup_end))} · ${eur(o.price)}</div></div></div>
         <span class="badge ${state[1]}">${state[0]}</span></div>
@@ -2614,7 +2625,7 @@
           <button class="btn small" data-repeat="${o.id}">🔁 Kartoti</button>
           ${!over ? `<button class="btn ghost small" data-add="${o.id}">➕ Papildyti</button>` : ''}
           <a class="btn ghost small" href="#pasiulymas?id=${o.id}">Peržiūrėti</a>
-          ${o.active && !over ? `<button class="btn ghost small" data-stop="${o.id}">Sustabdyti</button>` : ''}
+          ${o.active && !over ? `<button class="btn ghost small" data-stop="${o.id}">Sustabdyti</button>` : isGone(o) ? `<button class="btn ghost small" data-stop="${o.id}">Neberodyti pirkėjams</button>` : ''}
           <button class="btn danger small" data-del="${o.id}">Ištrinti</button>
         </div>
         <div class="msg" id="so-${o.id}"></div>
