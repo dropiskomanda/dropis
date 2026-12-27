@@ -54,42 +54,62 @@ Deno.serve(async () => {
   const { data: jobs } = await db.from("payment_jobs").select("*").eq("status", "laukia").lt("attempts", 6).order("id").limit(20);
   for (const j of jobs ?? []) {
     const { data: r } = await db.from("reservations").select("*").eq("id", j.reservation_id).single();
+    const run = `${j.round ?? 0}-${j.attempts}`; // naujas bandymas – naujas raktas, kad Stripe negrąžintų senos klaidos
     try {
       if (!r?.payment_intent) throw new Error("Nėra mokėjimo");
       if (j.kind === "transfer") {
-        const { data: seller } = await db.from("profiles").select("stripe_account_id").eq("id", r.seller_id).single();
-        if (!seller?.stripe_account_id) throw new Error("Įmonė neprijungusi išmokų");
-        if (!r.captured_at) { await capture(r.payment_intent, r.id); await db.from("reservations").update({ captured_at: new Date().toISOString() }).eq("id", r.id); }
-        const sf = await stripeFeeOf(r.payment_intent);
-        const cents = Math.round((Number(r.amount) - Number(r.fee ?? 0)) * 100);
-        const t = await stripe("transfers", {
-          amount: cents, currency: "eur", destination: seller.stripe_account_id,
-          source_transaction: sf.charge, transfer_group: `res_${r.id}`,
-          description: `Dropis užsakymas ${r.code}`, metadata: { reservation_id: r.id },
-        }, { idem: `transfer-${r.id}` });
-        await db.from("reservations").update({ pay_status: "pervesta", transfer_id: t.id, stripe_fee: sf.fee, pay_error: null }).eq("id", r.id);
-        out.transfers++;
+        const { data: rj } = await db.from("payment_jobs").select("id").eq("reservation_id", r.id).eq("kind", "refund").maybeSingle();
+        if (!rj) {
+          const { data: seller } = await db.from("profiles").select("stripe_account_id").eq("id", r.seller_id).single();
+          if (!seller?.stripe_account_id) throw new Error("Įmonė neprijungusi išmokų");
+          if (!r.captured_at) { await capture(r.payment_intent, r.id); await db.from("reservations").update({ captured_at: new Date().toISOString() }).eq("id", r.id); }
+          const sf = await stripeFeeOf(r.payment_intent);
+          const cents = Math.round((Number(r.amount) - Number(r.fee ?? 0)) * 100);
+          const old = await stripe(`transfers?transfer_group=res_${r.id}&limit=1`);
+          const t = old.data?.[0] ?? await stripe("transfers", {
+            amount: cents, currency: "eur", destination: seller.stripe_account_id,
+            source_transaction: sf.charge, transfer_group: `res_${r.id}`,
+            description: `Dropis užsakymas ${r.code}`, metadata: { reservation_id: r.id },
+          }, { idem: `transfer-${r.id}-${run}` });
+          await db.from("reservations").update({ pay_status: "pervesta", transfer_id: t.id, stripe_fee: sf.fee, pay_error: null }).eq("id", r.id);
+          out.transfers++;
+        }
       } else {
         const pi = await stripe(`payment_intents/${r.payment_intent}`);
+        let refundId: string | null = null, fee: number | null = null, covered = 0;
         if (pi.status === "requires_capture") {
           // Pinigai dar tik užblokuoti – nuimame blokavimą: pirkėjas atgauna viską, Stripe mokesčio nėra
-          await stripe(`payment_intents/${r.payment_intent}/cancel`, { cancellation_reason: "requested_by_customer" }, { idem: `cancel-${r.id}` });
-          await db.from("reservations").update({ pay_status: "grazinta", pay_error: null }).eq("id", r.id);
-        } else if (pi.status === "canceled") {
-          await db.from("reservations").update({ pay_status: "grazinta", pay_error: null }).eq("id", r.id);
-        } else {
-          const rf = await stripe("refunds", { payment_intent: r.payment_intent, metadata: { reservation_id: r.id } }, { idem: `refund-${r.id}` });
-          await db.from("reservations").update({ pay_status: "grazinta", refund_id: rf.id, pay_error: null }).eq("id", r.id);
+          await stripe(`payment_intents/${r.payment_intent}/cancel`, { cancellation_reason: "requested_by_customer" }, { idem: `cancel-${r.id}-${run}` });
+        } else if (pi.status !== "canceled") {
+          // Jei įmonei jau pervesta – pirma atsiimame iš jos piniginės, tik tada grąžiname pirkėjui
+          const tr = await stripe(`transfers?transfer_group=res_${r.id}&limit=10`);
+          for (const t of tr.data ?? []) {
+            const rest = t.amount - (t.amount_reversed ?? 0);
+            if (rest <= 0) continue;
+            try { await stripe(`transfers/${t.id}/reversals`, { amount: rest, metadata: { reservation_id: r.id } }, { idem: `reversal-${t.id}-${run}` }); }
+            catch (e) {
+              if (!j.force) throw Object.assign(new Error(`Nepavyko atsiimti iš įmonės: ${(e as Error).message}`), { final: true });
+              covered += rest / 100;
+            }
+          }
+          fee = (await stripeFeeOf(r.payment_intent)).fee;
+          const done = await stripe(`refunds?payment_intent=${r.payment_intent}&limit=1`);
+          const rf = done.data?.find((x: any) => x.status !== "failed" && x.status !== "canceled")
+            ?? await stripe("refunds", { payment_intent: r.payment_intent, metadata: { reservation_id: r.id } }, { idem: `refund-${r.id}-${run}` });
+          refundId = rf.id;
         }
+        const { error } = await db.rpc("refund_done", { p_id: r.id, p_refund: refundId, p_fee: fee, p_covered: covered });
+        if (error) throw new Error(error.message);
         out.refunds++;
       }
       await db.from("payment_jobs").update({ status: "atlikta", attempts: j.attempts + 1, error: null }).eq("id", j.id);
     } catch (e) {
       out.errors++;
       const msg = String((e as Error).message).slice(0, 500);
-      const failed = j.attempts + 1 >= 6;
+      const failed = (e as any).final || j.attempts + 1 >= 6;
       await db.from("payment_jobs").update({ attempts: j.attempts + 1, error: msg, status: failed ? "klaida" : "laukia" }).eq("id", j.id);
-      if (failed && r) await db.from("reservations").update({ pay_status: "klaida", pay_error: msg }).eq("id", r.id);
+      // jau įmonei pervesto užsakymo būsena lieka „pervesta“, kol grąžinimas tikrai pavyksta
+      if (failed && r && r.pay_status !== "pervesta") await db.from("reservations").update({ pay_status: "klaida", pay_error: msg }).eq("id", r.id);
     }
   }
 

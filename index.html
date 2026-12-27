@@ -273,10 +273,19 @@
   .awrap { overflow-x:auto; border:1px solid var(--line); border-radius:16px; }
   .atools { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
   .atools input, .atools select { flex:1 1 200px; }
+  .atools input, .atools select { min-height:44px; padding:0 12px; border:1px solid var(--line); border-radius:12px; background:#fff; font:inherit; font-size:16px; }
+  @media (max-width:760px) {
+    .aorders thead { display:none; } .aorders, .aorders tbody { display:block; }
+    .aorders tr { display:grid; grid-template-columns:1fr auto; gap:4px 12px; padding:14px; border-bottom:1px solid var(--line); }
+    .aorders td { border:0; padding:0; } .aorders td:nth-child(2n) { text-align:right; } .aorders td:last-child { grid-column:1 / -1; text-align:left; } .aorders .actbox { max-width:none; }
+  }
   .acard { border:1px solid var(--line); border-radius:16px; padding:14px; background:#fff; display:flex; flex-direction:column; gap:8px; }
   .acard .kv span:first-child { color:var(--muted); }
   .agrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:12px; }
   @media (max-width:640px) { .agrid { grid-template-columns:1fr; } }
+  .aact summary { cursor:pointer; color:#B91C1C; font-weight:600; font-size:14px; width:fit-content; padding:6px 0; }
+  .actbox { display:flex; flex-direction:column; gap:10px; min-width:230px; max-width:320px; padding:12px; border:1px solid #F1C9C9; background:#FFF8F8; border-radius:14px; }
+  .actbox .btn { align-self:flex-start; }
   .stats { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px; }
   .stat { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; }
   .stat b { display:block; font-size:28px; font-weight:800; letter-spacing:-1px; }
@@ -1915,7 +1924,7 @@
 
 
   // ---------- Valdymo skydas ----------
-  const ATABS = [['suvestine', '📊 Suvestinė'], ['uzsakymai', '🧾 Užsakymai'], ['imones', '🏪 Įmonės'], ['pirkejai', '👤 Pirkėjai'], ['problemos', '⚠️ Problemos'], ['atsiliepimai', '📸 Atsiliepimai'], ['nustatymai', '⚙️ Nustatymai']];
+  const ATABS = [['suvestine', '📊 Suvestinė'], ['pinigai', '💶 Pinigai'], ['uzsakymai', '🧾 Užsakymai'], ['skelbimai', '🧺 Skelbimai'], ['imones', '🏪 Įmonės'], ['pirkejai', '👤 Pirkėjai'], ['problemos', '⚠️ Problemos'], ['atsiliepimai', '📸 Atsiliepimai'], ['nustatymai', '⚙️ Nustatymai']];
   let aTab = 'suvestine', aPending = 0;
   const dt = (x) => x ? new Date(x).toLocaleString('lt-LT', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
   const dd = (x) => x ? new Date(x).toLocaleDateString('lt-LT') : '';
@@ -1956,6 +1965,8 @@
       const [st, pr] = await Promise.all([arpc('admin_stats'), arpc('admin_pending_reviews')]); aPending = st.companies_pending; aRevPending = (pr || []).length; renderATabs();
       if (aTab === 'atsiliepimai') return aReviews(pr || []);
       if (aTab === 'suvestine') return aStats(st);
+      if (aTab === 'pinigai') return aMoney();
+      if (aTab === 'skelbimai') return aOffers();
       if (aTab === 'uzsakymai') return aOrders();
       if (aTab === 'imones') return aCompanies();
       if (aTab === 'pirkejai') return aBuyers();
@@ -1966,26 +1977,91 @@
   }
   function aStats(st) {
     const pct = (st.picked_total + st.cancelled_total) ? Math.round(st.picked_total / (st.picked_total + st.cancelled_total) * 100) : 0;
-    $('aBody').innerHTML = `
+    $('aBody').innerHTML = `<div id="aMon"></div>
       <h3 style="margin:0 0 10px">Šiandien</h3>
       <div class="stats" style="margin-bottom:20px">${stat(st.res_today, 'Rezervuota šiandien')}${stat(st.picked_today, 'Atsiimta šiandien', true)}${stat(st.active_offers, 'Aktyvūs pasiūlymai')}${stat(st.companies_pending, 'Įmonės laukia patvirtinimo')}</div>
       <h3 style="margin:0 0 10px">Šį mėnesį</h3>
       <div class="stats" style="margin-bottom:20px">${stat(st.res_month, 'Rezervacijos')}${stat(st.picked_month, 'Atsiimta', true)}${stat(st.new_users_month, 'Nauji naudotojai')}</div>
       <h3 style="margin:0 0 10px">Iš viso</h3>
       <div class="stats">${stat(st.buyers, 'Pirkėjai')}${stat(st.companies, 'Įmonės')}${stat(st.picked_total, 'Išgelbėta maišelių', true)}${stat('~' + st.picked_total + ' kg', 'Išgelbėta maisto')}${stat(eur(st.turnover_total), 'Įmonių apyvarta per Dropis', true)}${stat(eur(st.saved_total), 'Pirkėjai sutaupė', true)}${stat(pct + ' %', 'Atsiėmimo rodiklis')}${stat(st.cancelled_total, 'Atšaukta')}</div>`;
+    arpc('admin_money').then(m => { if ($('aMon')) $('aMon').innerHTML = profitBox(m) + (m.stuck.length ? `<div class="msg" style="display:block;margin-bottom:20px">⚠️ Strigusių mokėjimų: <b>${m.stuck.length}</b>. Žiūrėk skiltyje „💶 Pinigai“.</div>` : ''); }).catch(() => {});
+  }
+  const profitBox = (m) => `<h3 style="margin:0 0 10px">Tau liko</h3><div class="stats" style="margin-bottom:20px">${[['today', 'Šiandien'], ['month', 'Šį mėnesį'], ['total', 'Iš viso']].map(([k, t]) => { const v = m.periods[k] || {}; return `<div class="stat"><b class="g" ${Number(v.profit) < 0 ? 'style="color:#B91C1C"' : ''}>${eur(v.profit || 0)}</b><span>${t}</span></div>`; }).join('')}</div>`;
+  async function aMoney() {
+    const m = await arpc('admin_money'), t = m.periods.month || {}, now = new Date();
+    const cur = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const months = [...new Set([cur, ...m.months.map(x => x.m)])];
+    const row = (a, b, c) => `<div class="kv"><span>${a}</span><span style="font-weight:700${c ? ';color:' + c : ''}">${b}</span></div>`;
+    $('aBody').innerHTML = profitBox(m) + `
+      ${m.stuck.length ? `<h3 style="margin:0 0 8px">⚠️ Strigę mokėjimai</h3><div class="agrid" style="margin-bottom:22px">${m.stuck.map(x => `<div class="acard"><div><b>${esc(x.code)}</b> · ${esc(x.business || '')} · ${eur(x.amount)}</div>
+        <div>${x.kind === 'transfer' ? 'Nepavyko pervesti pinigų įmonei' : 'Nepavyko grąžinti pinigų pirkėjui'}</div>${x.error ? `<div class="muted" style="font-size:13px">${esc(x.error)}</div>` : ''}
+        ${x.status === 'klaida' ? `<div class="row-btns"><button class="btn small" data-retry="${x.id}">Bandyti dar kartą</button></div>` : '<span class="muted" style="font-size:13px">Bandoma automatiškai…</span>'}</div>`).join('')}</div>` : ''}
+      <h3 style="margin:0 0 8px">Šis mėnuo</h3>
+      <div class="acard" style="max-width:520px;margin-bottom:22px">
+        ${row('Pirkėjai sumokėjo', eur(t.gross || 0))}${row('Dropis mokestis', '+' + eur(t.fee || 0))}${row('Stripe mokesčiai už mokėjimus', '−' + eur(t.stripe || 0))}
+        ${Number(t.covered) > 0 ? row('Grąžinta iš Dropis pinigų', '−' + eur(t.covered)) : ''}${row('Tau liko', eur(t.profit || 0), Number(t.profit) < 0 ? '#B91C1C' : 'var(--green-d)')}
+        <span class="muted" style="font-size:13px">Dar laukia atsiėmimo: ${m.waiting.n} užs., ${eur(m.waiting.fee)} Dropis mokesčio.</span>
+        <span class="muted" style="font-size:13px">Čia neįskaičiuoti Stripe mokesčiai už įmonių paskyras (apie 2 € per mėn. už aktyvią įmonę) ir išmokas į banką.</span></div>
+      <h3 style="margin:0 0 8px">Pagal mėnesius</h3>
+      ${m.months.length ? `<div class="awrap" style="margin-bottom:22px"><table class="atable"><thead><tr><th>Mėnuo</th><th>Mokėjimų</th><th>Sumokėta</th><th>Dropis</th><th>Stripe</th><th>Tau liko</th></tr></thead><tbody>${m.months.map(x => `<tr><td>${esc(x.m)}</td><td>${x.n}</td><td>${eur(x.gross)}</td><td>${eur(x.fee)}</td><td>−${eur(Number(x.stripe) + Number(x.covered))}</td><td><b style="color:${Number(x.profit) < 0 ? '#B91C1C' : 'var(--green-d)'}">${eur(x.profit)}</b></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty" style="padding:14px;margin-bottom:22px">Pardavimų dar nėra.</div>'}
+      <h3 style="margin:0 0 8px">Atsisiųsti į Excel</h3>
+      <div class="atools" style="max-width:520px"><select id="amMonth" aria-label="Mėnuo">${months.map(x => `<option>${x}</option>`).join('')}</select><button class="btn small" type="button" id="amGet">⬇️ Atsisiųsti</button></div>`;
+    $('aBody').querySelectorAll('[data-retry]').forEach(b => b.onclick = async () => { b.disabled = true; try { await arpc('admin_retry_payment', { p_job: Number(b.dataset.retry) }); toast('Bandome dar kartą, užtruks apie minutę', 3500); aMoney(); } catch (e) { b.disabled = false; } });
+    $('amGet').onclick = async () => {
+      const mo = $('amMonth').value, rows = await arpc('admin_export', { p_month: mo });
+      if (!rows.length) return toast('Šį mėnesį pardavimų nėra', 2500);
+      const cell = (x) => { if (x === null || x === undefined) return ''; if (typeof x === 'number') return String(x).replace('.', ','); let v = String(x); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+      const keys = ['data', 'kodas', 'imone', 'preke', 'kiekis', 'sumoketa', 'imonei', 'dropis', 'stripe', 'dengta', 'liko', 'busena'];
+      const head = ['Data', 'Kodas', 'Įmonė', 'Prekė', 'Kiekis', 'Pirkėjas sumokėjo', 'Įmonei', 'Dropis mokestis', 'Stripe mokestis', 'Padengta iš Dropis', 'Liko Dropis', 'Būsena'];
+      const csv = '\ufeff' + [head.map(cell).join(';'), ...rows.map(x => keys.map(k => cell(x[k])).join(';'))].join('\r\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `dropis-${mo}.csv`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    };
+  }
+  async function aOffers() {
+    const rows = await arpc('admin_offers');
+    $('aBody').innerHTML = `<p class="muted" style="margin:0 0 12px">Dabar rodomi skelbimai: <b>${rows.length}</b>. Sustabdžius įmonė gaus laišką su priežastimi. Jau nupirktus užsakymus ji vis tiek turės atiduoti.</p>` +
+      (rows.length ? `<div class="agrid">${rows.map(o => `<div class="acard">
+        <div style="display:flex;gap:12px;align-items:flex-start"><img src="${esc((o.photos && o.photos[0]) || coverUrl(o.cover))}" alt="" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:12px;flex:none"><div style="min-width:0"><a href="#pasiulymas?id=${o.id}"><b>${esc(o.title)}</b></a><div class="muted" style="font-size:13px">${esc(o.business_name || '')}${o.city ? ' · ' + esc(o.city) : ''}</div></div></div>
+        <div class="kv"><span>Kaina</span><span>${eur(o.price)}${o.value ? ` <s class="muted">${eur(o.value)}</s>` : ''}</span></div>
+        <div class="kv"><span>Liko</span><span>${o.quantity_left} iš ${o.quantity_total}</span></div>
+        <div class="kv"><span>Atsiėmimas</span><span>${dt(o.pickup_start)}</span></div>
+        <div class="kv"><span>Alergenai</span><span>${o.allergens && o.allergens.length ? esc(o.allergens.map(k => ALG[k] || k).join(', ')) : 'nenurodyti'}</span></div>
+        ${o.repeats ? '<span class="muted" style="font-size:13px">🔁 Kartojasi automatiškai. Sustabdžius nebesikartos.</span>' : ''}
+        <details class="aact"><summary>Sustabdyti</summary><div class="actbox"><div class="field"><label for="ost-${o.id}">Priežastis (įmonė ją matys)</label><input id="ost-${o.id}" maxlength="150" placeholder="pvz., netinkama nuotrauka"></div><button type="button" class="btn danger small" data-ostop="${o.id}">Sustabdyti skelbimą</button></div></details></div>`).join('')}</div>` : '<div class="empty">Aktyvių skelbimų nėra.</div>');
+    $('aBody').querySelectorAll('[data-ostop]').forEach(b => b.onclick = async () => {
+      const why = $('ost-' + b.dataset.ostop).value.trim(); if (!why) return toast('Parašyk priežastį', 2500);
+      b.disabled = true; try { await arpc('admin_stop_offer', { p_id: Number(b.dataset.ostop), p_reason: why }); toast('Skelbimas sustabdytas', 2500); aOffers(); } catch (e) { b.disabled = false; }
+    });
+  }
+  function refundCell(r) {
+    if (r.pay_status === 'grazinta') return `<span class="muted" style="font-size:13px">↩️ Pinigai grąžinti${r.cancelled_by === 'admin' && r.cancel_reason ? ': ' + esc(r.cancel_reason) : ''}</span>`;
+    if (r.refund_job === 'laukia') return '<span class="muted" style="font-size:13px">⏳ Grąžinama…</span>';
+    if (!['apmoketa', 'pervesta', 'klaida'].includes(r.pay_status)) return '';
+    const bad = r.refund_job === 'klaida';
+    return `<details class="aact"><summary>${bad ? '⚠️ Grąžinti nepavyko' : 'Grąžinti pinigus'}</summary><div class="actbox">
+      ${bad ? `<span class="muted" style="font-size:13px">${esc(r.refund_error || '')}</span>` : `<span class="muted" style="font-size:13px">Pirkėjui grįš visa suma: <b>${eur(r.amount)}</b>.${r.pay_status === 'pervesta' ? ` Iš įmonės piniginės bus atsiimta ${eur(r.item_price)}.` : ''}</span>`}
+      <div class="field"><label for="rfw-${r.id}">Priežastis (pirkėjas ir įmonė ją matys)</label><input id="rfw-${r.id}" maxlength="150" placeholder="pvz., užsakymas neatiduotas"></div>
+      ${bad && r.pay_status === 'pervesta' ? `<label class="consent" style="font-size:13px"><input type="checkbox" id="rff-${r.id}"> <span>Jei iš įmonės atsiimti nepavyks, grąžinti iš Dropis pinigų. Tuomet prarasi iki ${eur(r.item_price)}.</span></label>` : ''}
+      <button type="button" class="btn danger small" data-refund="${r.id}" data-sum="${esc(eur(r.amount))}">Grąžinti ${eur(r.amount)}</button></div></details>`;
   }
   async function aOrders() {
     $('aBody').innerHTML = `<div class="atools"><input id="aoSearch" placeholder="Ieškoti: kodas, slapyvardis, el. paštas, įmonė" aria-label="Paieška"><select id="aoStatus" aria-label="Būsena"><option value="">Visos būsenos</option><option value="rezervuota">Rezervuota</option><option value="atsiimta">Atsiimta</option><option value="atsaukta">Atšaukta</option><option value="neatsiimta">Neatsiimta</option></select></div><div id="aoList"></div>`;
     let t;
     const run = async () => {
       const rows = await arpc('admin_reservations', { p_search: $('aoSearch').value.trim() || null, p_status: $('aoStatus').value || null });
-      $('aoList').innerHTML = rows.length ? `<p class="muted" style="margin:0 0 8px">Rasta: ${rows.length}${rows.length === 300 ? ' (rodomi paskutiniai 300)' : ''}</p><div class="awrap"><table class="atable"><thead><tr><th>Kada</th><th>Kodas</th><th>Pirkėjas</th><th>Įmonė / pasiūlymas</th><th>Kaina</th><th>Atsiėmimas</th><th>Būsena</th></tr></thead><tbody>${rows.map(r => `<tr>
+      $('aoList').innerHTML = rows.length ? `<p class="muted" style="margin:0 0 8px">Rasta: ${rows.length}${rows.length === 300 ? ' (rodomi paskutiniai 300)' : ''}</p><div class="awrap"><table class="atable aorders"><thead><tr><th>Kada</th><th>Kodas</th><th>Pirkėjas</th><th>Įmonė / pasiūlymas</th><th>Sumokėta</th><th>Atsiėmimas</th><th>Būsena</th><th></th></tr></thead><tbody>${rows.map(r => `<tr>
         <td>${dt(r.created_at)}</td><td><b>${esc(r.code)}</b></td>
         <td>${esc(r.buyer_nickname || '')}<div class="muted" style="font-size:12px">${esc(r.buyer_email || '')}</div></td>
         <td><b>${esc(r.business_name)}</b><div class="muted" style="font-size:12px">${esc(r.title)}</div></td>
-        <td>${r.coupon ? '0 € 🎁' : eur(r.price)}</td>
+        <td>${r.coupon ? '0 € 🎁' : eur(r.amount ?? r.price)}${(r.qty || 1) > 1 ? `<div class="muted" style="font-size:12px">${r.qty} vnt.</div>` : ''}</td>
         <td>${dt(r.pickup_start)}${r.picked_up_at ? `<div class="muted" style="font-size:12px">atsiimta ${dt(r.picked_up_at)}</div>` : ''}</td>
-        <td><span class="badge ${(r.status === 'atsaukta' || r.status === 'neatsiimta') ? 'red' : r.status === 'atsiimta' ? 'gray' : ''}">${statusName[r.status]}</span></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Užsakymų nerasta.</div>';
+        <td><span class="badge ${(r.status === 'atsaukta' || r.status === 'neatsiimta') ? 'red' : r.status === 'atsiimta' ? 'gray' : ''}">${statusName[r.status]}</span></td><td>${refundCell(r)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Užsakymų nerasta.</div>';
+      $('aoList').querySelectorAll('[data-refund]').forEach(b => b.onclick = async () => {
+        const id = b.dataset.refund, why = $('rfw-' + id).value.trim(); if (!why) return toast('Parašyk priežastį', 2500);
+        if (!b.dataset.sure) { b.dataset.sure = '1'; const old = b.textContent; b.textContent = 'Tikrai? Spausk dar kartą'; setTimeout(() => { delete b.dataset.sure; b.textContent = old; }, 5000); return; }
+        b.disabled = true;
+        try { await arpc('admin_refund', { p_id: Number(id), p_reason: why, p_force: !!($('rff-' + id) && $('rff-' + id).checked) }); toast('Grąžinama ' + b.dataset.sum + '. Užtruks apie minutę.', 4000); run(); } catch (e) { b.disabled = false; }
+      });
     };
     $('aoSearch').oninput = () => { clearTimeout(t); t = setTimeout(run, 350); };
     $('aoStatus').onchange = run;
@@ -2112,7 +2188,16 @@
       <button class="btn small" type="button" id="asFeeSave" style="align-self:flex-start">Išsaugoti komisinį</button>
       <div class="field"><label for="asFix">Mokėjimo mokestis įmonei, € už maišelį</label><input id="asFix" type="number" min="0" max="2" step="0.01" style="max-width:140px"><span class="muted" style="font-size:13px">Išskaičiuojamas iš įmonės išmokos ir padengia Stripe mokesčius. Pridedamas prie komisinio. Jei komisinis jau apima viską, nustatyk 0.</span></div>
       <button class="btn small" type="button" id="asFixSave" style="align-self:flex-start">Išsaugoti mokėjimo mokestį</button>
-    </div>`;
+    </div>
+    <div class="panel" style="max-width:640px;margin-top:16px"><h3 style="margin:0">📢 Pranešimas visiems</h3>
+      <div class="field"><label for="abTo">Kam</label><select id="abTo"><option value="imones">Įmonėms</option><option value="pirkejai">Pirkėjams</option><option value="visi">Visiems</option></select></div>
+      <div class="field"><label for="abTxt">Tekstas</label><textarea id="abTxt" maxlength="230" placeholder="pvz., Sausio 1 d. į laiškus neatsakinėsime."></textarea><span class="muted" style="font-size:13px">Matys svetainėje prie varpelio ir telefone, jei įsijungę pranešimus. Laiškai nesiunčiami.</span></div>
+      <button class="btn small" type="button" id="abSend" style="align-self:flex-start">Siųsti</button></div>`;
+    $('abSend').onclick = async () => {
+      const b = $('abSend'), tx = $('abTxt').value.trim(); if (tx.length < 5) return toast('Parašyk pranešimą', 2500);
+      if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tikrai? Spausk dar kartą'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Siųsti'; }, 5000); return; }
+      b.disabled = true; try { const n = await arpc('admin_broadcast', { p_to: $('abTo').value, p_text: tx }); toast(`Išsiųsta: ${n}`, 3000); $('abTxt').value = ''; } catch (e) {} b.disabled = false;
+    };
     loadPayInfo().then(() => { $('asFee').value = payInfo.commission ?? 0; $('asFix').value = payInfo.fixed_fee ?? 0; });
     $('asFixSave').onclick = async () => { try { await arpc('admin_set_fixed_fee', { p_fee: Number($('asFix').value) || 0 }); toast('Mokėjimo mokestis išsaugotas', 2500); } catch (e) {} };
     $('asPay').onchange = async () => { try { await arpc('admin_set_setting', { p_key: 'mokejimai', p_value: $('asPay').checked }); toast('Išsaugota', 2500); } catch (e) { $('asPay').checked = !$('asPay').checked; } };
@@ -2151,6 +2236,7 @@
           ${r.cancel_reason ? `<p class="muted">Priežastis: ${esc(r.cancel_reason)}</p>` : ''}
           ${r.pay_status === 'grazinta' ? `<p>Grąžinome visą sumą. Kortelėje ją pamatysi per kelias dienas.</p>` : r.pay_status === 'apmoketa' ? `<p>Grąžiname visą sumą, ${eur(r.amount)}.</p>` : ''}
           <a class="btn small" href="#pasiulymai">Rasti kitą pasiūlymą</a></div>` : ''}
+        ${r.cancelled_by === 'admin' ? `<div class="sorry"><b>Grąžinome pinigus</b>${r.cancel_reason ? `<p class="muted">Priežastis: ${esc(r.cancel_reason)}</p>` : ''}<p>Visa suma, ${eur(r.amount)}, kortelėje pasirodys per kelias dienas.</p></div>` : ''}
         ${pending ? `<div class="msg" style="display:block">⏳ Rezervacija dar neapmokėta. Apmokėk per 5 min., kitaip ji bus atšaukta.</div>
           <div class="row-btns">${r.checkout_url ? `<a class="btn small" href="${esc(r.checkout_url)}">Apmokėti ${eur(r.amount)}</a>` : ''}<button class="btn ghost small" data-unpend="${r.id}">Atšaukti</button></div>` : ''}
         ${active ? `<div class="swipe" data-swipe="${r.id}" data-what="${esc(o.title)} · ${esc(o.business_name)}"><span>Perbrauk, kad atsiimtum →</span><div class="knob" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#04210F" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg></div></div>
@@ -2631,6 +2717,7 @@
       return `<div class="res">
         <div style="display:flex;justify-content:space-between;gap:10px"><div><span class="code">${esc(r.code)}</span><div class="muted">${(r.qty || 1) > 1 ? `<span class="qtybadge">${r.qty} vnt.</span> ` : ''}${esc(o.title)} · ${o.pickup_start ? esc(when(o.pickup_start, o.pickup_end)) : ''}</div><div style="font-size:14px">Pirkėjas: <b>${esc(r.buyer_nickname || 'Pirkėjas')}</b> ${ratingTxt(ratings[r.buyer_id])}</div>${r.pay_status === 'pervesta' ? `<div class="badge" style="margin-top:6px">✅ ${eur(r.amount - (r.fee || 0))} pervesta į tavo sąskaitą</div>` : r.pay_status === 'apmoketa' ? `<div class="badge" style="margin-top:6px">💳 Apmokėta kortele – ${eur(r.amount - (r.fee || 0))} gausi po atsiėmimo</div>` : r.pay_status === 'grazinta' ? '<div class="badge gray" style="margin-top:6px">↩️ Pinigai grąžinti pirkėjui</div>' : `<div class="badge gray" style="margin-top:6px">Mokama vietoje: ${eur(o.price * (r.qty || 1))}</div>`}</div>
         <span class="badge ${(r.status === 'atsaukta' || r.status === 'neatsiimta') ? 'red' : r.status === 'atsiimta' ? 'gray' : ''}">${statusName[r.status]}</span></div>
+        ${r.cancelled_by === 'admin' ? `<div class="muted" style="font-size:14px">Dropis grąžino pinigus pirkėjui${r.cancel_reason ? ': ' + esc(r.cancel_reason) : ''}.</div>` : ''}
         ${r.cancelled_by === 'imone' ? `<div class="muted" style="font-size:14px">Atšaukėte jūs: ${esc(r.cancel_reason || '')}. Pirkėjui grąžinama visa suma.</div>` : ''}
         ${r.status === 'rezervuota' ? `<button class="btn small" data-give="${r.id}" style="align-self:flex-start">Pažymėti, kad atiduota</button>` : ''}
         <div class="msg" id="sr-${r.id}"></div></div>`;
