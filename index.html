@@ -1192,6 +1192,9 @@
     if (data) welcomePushAsk();
   }
 
+  // Administratorius gali viską: ir pirkti, ir parduoti
+  const canSell = () => !!profile && (profile.role === 'pardavejas' || !!profile.is_admin);
+
   // ---------- Navigacija ----------
   function renderNav() {
     const r = profile && profile.role;
@@ -1199,11 +1202,14 @@
     if (!user) links = [['#', 'Visi pasiūlymai'], ['#registracija?prisijungti', 'Prisijungti'], ['#registracija?nauja', 'Registruotis']];
     else if (r === 'pardavejas') links = [['#', 'Visi pasiūlymai'], ['#pardavimas', 'Įkelti pasiūlymą'], ['#uzsakymai', 'Gauti užsakymai'], ['#verslas', 'Verslo duomenys'], ['#pinigine', `💰 Piniginė <b class="walletchip" id="walletChip">${walletSum == null ? '' : eur(walletSum)}</b>`], ['#profilis', 'Profilis']];
     else links = [['#', 'Visi pasiūlymai'], ['#megstami', '❤️ Mėgstami'], ['#rezervacijos', 'Mano rezervacijos'], ['#profilis', 'Profilis']];
-    if (profile && profile.is_admin) links.push(['#admin', '⚙️ Valdymo skydas']);
+    if (profile && profile.is_admin) {
+      if (r !== 'pardavejas') links.splice(3, 0, ['#pardavimas', 'Įkelti pasiūlymą'], ['#uzsakymai', 'Gauti užsakymai'], ['#verslas', 'Verslo duomenys'], ['#pinigine', `💰 Piniginė <b class="walletchip" id="walletChip">${walletSum == null ? '' : eur(walletSum)}</b>`]);
+      links.push(['#admin', '⚙️ Valdymo skydas']);
+    }
     const cur = (location.hash === '#pasiulymai' || !location.hash) ? '#' : location.hash;
     $('nav').innerHTML = links.map(([h, t]) => `<a href="${h}" class="${h === cur ? 'on' : ''}">${t}</a>`).join('') +
       (user ? `<button type="button" class="bell" id="bellBtn" aria-label="Pranešimai">🔔 Pranešimai<span class="cnt hidden" id="bellCnt"></span></button><button type="button" id="logoutBtn">Atsijungti</button>` : '');
-    if (r === 'pardavejas') loadWalletChip();
+    if (canSell()) loadWalletChip();
     $('mBell').classList.toggle('hidden', !user);
     if (user) {
       $('logoutBtn').onclick = async () => { forgetAccount(user.id); await db.auth.signOut(); location.hash = '#'; };
@@ -1222,7 +1228,7 @@
     else if (v === 'home' && selChip === '@megstami' && !location.hash.startsWith('#megstami')) { selChip = ''; renderChips(); }
     if (!views.includes(v)) v = 'home';
     if (v === 'verslas' && /stripe=/.test(q || '')) v = 'pinigine';
-    if (v === 'pinigine' && user && !(profile && profile.role === 'pardavejas')) v = 'home';
+    if (v === 'pinigine' && user && !canSell()) v = 'home';
     if (['rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'pinigine', 'profilis', 'admin'].includes(v) && !user) v = 'registracija';
     if (v === 'admin' && user && !(profile && profile.is_admin)) v = 'home';
     if (v === 'registracija' && user && q !== 'kita') v = profile && profile.role === 'pardavejas' ? 'pardavimas' : 'home';
@@ -1518,7 +1524,8 @@
     OFFERS[o.id] = o;
     const left = o.quantity_left, sold = left < 1, has = mine.has(o.id);
     let btn;
-    if (has) btn = `<a class="btn ghost" href="#rezervacijos">Jau rezervuota ✓</a>`;
+    if (user && o.seller_id === user.id) btn = `<a class="btn ghost" href="#pasiulymas?id=${o.id}">Tavo pasiūlymas</a>`;
+    else if (has) btn = `<a class="btn ghost" href="#rezervacijos">Jau rezervuota ✓</a>`;
     else if (sold) btn = (user && profile && profile.role === 'pardavejas') ? `<button class="btn" disabled>Visi rezervuoti</button>` : `<a class="btn ghost" href="#pasiulymas?id=${o.id}">🔔 Pranešk, kai atsiras</a>`;
     else if (user && profile && profile.role === 'pardavejas') btn = `<button class="btn" disabled>Rezervuoja tik pirkėjai</button>`;
     else if (payInfo.on && !cardPay(o)) btn = `<button class="btn" disabled>Laikinai nepriimami užsakymai</button>`;
@@ -1841,7 +1848,7 @@
   const bTotal = (o, q = 1) => Math.round((Number(o.price) * q + bFee(o, q)) * 100) / 100;
   let walletSum = null, walletAt = 0;
   async function loadWalletChip(force) {
-    if (!payInfo.on || !profile || profile.role !== 'pardavejas' || !profile.stripe_ready) return;
+    if (!payInfo.on || !canSell() || !profile.stripe_ready) return;
     if (!force && Date.now() - walletAt < 60000) return;
     walletAt = Date.now();
     try { const d = await payFn({ action: 'status' }); walletSum = (d.available || 0) + (d.pending || 0); const c = $('walletChip'); if (c) c.textContent = eur(walletSum); } catch (_) {}
@@ -2559,7 +2566,7 @@
 
   async function loadSellerOffers() {
     const { data: st } = await db.from('app_settings').select('value').eq('key', 'reikalauti_rekvizitu').maybeSingle();
-    requireComp = st ? st.value : true;
+    requireComp = (st ? st.value : true) && !(profile && profile.is_admin);
     const okBiz = !!(profile && profile.business && profile.address), okComp = !requireComp || (profile && profile.seller_status === 'patvirtinta');
     await loadPayInfo();
     const okPay = !payInfo.on || (payInfo.card_sellers || []).includes(user.id);
@@ -2874,7 +2881,7 @@
     $('pName').textContent = profile.nickname ? '@' + profile.nickname : 'Nusistatyk slapyvardį';
     $('pNick').textContent = full ? full + ' · matoma tik tau' : 'Įrašyk vardą ir pavardę žemiau';
     $('pEmail').textContent = user.email;
-    $('pRole').textContent = profile.role === 'pardavejas' ? 'Įmonė' : 'Pirkėjas';
+    $('pRole').textContent = profile.is_admin ? 'Administratorius' : profile.role === 'pardavejas' ? 'Įmonė' : 'Pirkėjas';
     $('pAvatar').innerHTML = profile.avatar_url ? `<img src="${esc(profile.avatar_url)}" alt="Profilio nuotrauka">` : esc(initials());
   }
   const stat = (val, label, green) => `<div class="stat"><b class="${green ? 'g' : ''}">${val}</b><span>${label}</span></div>`;

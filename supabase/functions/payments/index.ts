@@ -67,8 +67,8 @@ Deno.serve(async (req) => {
     }
 
     // ---- Įmonės išmokos (Stripe Connect Express) ----
-    const { data: p } = await admin.from("profiles").select("id,role,email,stripe_account_id,stripe_ready,business,last_payout_month").eq("id", user.id).single();
-    if (!p || p.role !== "pardavejas") return json({ error: "Tik įmonėms" }, 403);
+    const { data: p } = await admin.from("profiles").select("id,role,is_admin,email,stripe_account_id,stripe_ready,business,last_payout_month").eq("id", user.id).single();
+    if (!p || (p.role !== "pardavejas" && !p.is_admin)) return json({ error: "Tik įmonėms" }, 403);
 
     if (action === "onboard") {
       let acct = p.stripe_account_id;
