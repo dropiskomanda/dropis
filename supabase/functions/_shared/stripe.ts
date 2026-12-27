@@ -1,5 +1,5 @@
 // Mažas Stripe REST klientas be papildomų bibliotekų.
-export const SITE = Deno.env.get("SITE_URL") ?? "https://dropis.vercel.app";
+export const SITE = Deno.env.get("SITE_URL") ?? "https://dropis.lt";
 
 function flatten(obj: Record<string, unknown>, prefix = "", out: [string, string][] = []): [string, string][] {
   for (const [k, v] of Object.entries(obj)) {
