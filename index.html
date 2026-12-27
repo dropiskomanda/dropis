@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="lt">
 <head>
-<meta name="paysera-verify" content="paysera-verify-4490068ce89a428940ad1bd20a9d7f3f" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dropis – neišparduotas maistas perpus pigiau</title>
@@ -497,6 +496,8 @@
   .days { display:flex; gap:6px; flex-wrap:wrap; }
   .days label { display:inline-flex; align-items:center; justify-content:center; min-width:48px; min-height:44px; border-radius:12px; border:1px solid var(--line); cursor:pointer; font-weight:700; background:#fff; }
   .days label:has(input:checked) { background:var(--green); border-color:var(--green); color:#04210F; }
+  .algs label { min-width:0; padding:0 14px; font-size:14px; font-weight:600; }
+  .algs label:has(input:focus-visible) { outline:2px solid var(--green-d); outline-offset:2px; }
   .days input { position:absolute; opacity:0; }
   .optbox { border:1px solid var(--line); border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:10px; background:#fff; }
   .badges { display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:10px; }
@@ -745,6 +746,9 @@
         <div class="field"><label for="oStart">Nuo</label><select id="oStart"><option>06:00</option><option>06:30</option><option>07:00</option><option>07:30</option><option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option selected>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option><option>22:30</option><option>23:00</option><option>23:30</option></select></div>
         <div class="field"><label for="oEnd">Iki</label><select id="oEnd"><option>06:00</option><option>06:30</option><option>07:00</option><option>07:30</option><option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option><option selected>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option><option>22:30</option><option>23:00</option><option>23:30</option></select></div>
       </div>
+      <div class="field"><span class="flabel" id="oAlgLbl">Alergenai</span>
+        <span class="muted" style="font-size:13px;margin-top:-4px">Pažymėk visus, kurių maišelyje <b>gali</b> būti.</span>
+        <div class="days algs" id="oAlg" role="group" aria-labelledby="oAlgLbl"></div></div>
       <div class="card" id="pickPreview" style="padding:12px 16px;font-weight:600;background:var(--green-l);border-color:#BDEFCF"></div>
       <div class="coverpeek" id="coverPeek"><img id="coverPeekImg" alt=""><span id="coverPeekTxt">Nuotrauka parinkta pagal kategoriją</span><button type="button" class="linkbtn" id="coverPeekBtn">Keisti</button></div>
       <details id="oMore" class="omore"><summary><span>⚙️ Daugiau nustatymų</span><small class="muted" id="oMoreHint">dieta, aprašymas, nuotrauka, kartojimas</small></summary><div class="omore-body">
@@ -964,7 +968,7 @@
       <details><summary>Kas bus maišelyje?</summary><p>Tai staigmena: tikslus turinys priklauso nuo to, kas įmonei liko tą dieną. Pasiūlymo aprašyme įmonė nurodo, kokių produktų gali būti ir kokia apytikslė jų vertė.</p></details>
       <details><summary>Ar gausiu tai, kas nuotraukoje?</summary><p>Nebūtinai. Jei įmonė neįkėlė savo nuotraukų, rodoma <b>iliustracinė nuotrauka</b>, parodanti, kokio tipo produktų gali būti. Maišelio turinys priklauso nuo to, kas tą dieną liko neparduota, todėl kasdien skiriasi – tai staigmena iki atsiėmimo.</p></details>
       <details><summary>Maišelis man nepatiko. Ką daryti?</summary><p>Turinys priklauso nuo to, kas konkrečioje vietoje tą dieną liko neparduota, todėl kartais jis gali būti kitoks, nei tikėjaisi. Palik įmonei atsiliepimą – tai padeda jai ir kitiems pirkėjams. Jei produktas buvo sugadintas ar netinkamas vartoti, žiūrėk klausimą „Gavau sugadintą produktą“ žemiau.</p></details>
-      <details><summary>Turiu alergiją. Ką daryti?</summary><p>Kadangi maišelio turinys iš anksto nežinomas, prieš atsiimdamas <b>paklausk įmonės darbuotojo apie alergenus</b>. Įmonė privalo suteikti informaciją apie alergenus. Jei produkte gali būti tau netinkamų medžiagų, jo nevartok.</p></details>
+      <details><summary>Turiu alergiją. Ką daryti?</summary><p>Skelbime įmonė nurodo, kokių alergenų maišelyje gali būti. Kadangi tikslus turinys iš anksto nežinomas, prieš atsiimdamas dar <b>paklausk įmonės darbuotojo apie alergenus</b>. Įmonė privalo suteikti informaciją apie alergenus. Jei produkte gali būti tau netinkamų medžiagų, jo nevartok.</p></details>
       <details><summary>Kaip sumokėti?</summary><p>Sumoki kortele (arba Apple Pay / Google Pay), kai rezervuoji. Apmokėti reikia per 5 minutes – kitaip rezervacija atšaukiama ir maišelis vėl tampa laisvas kitiems. Mokėjimus saugiai tvarko Stripe. Iš pradžių pinigai kortelėje tik užrezervuojami, o galutinai nuskaičiuojami likus 2 val. iki atsiėmimo. Jei atšauki anksčiau, rezervacija tiesiog nuimama ir visa suma lieka tavo kortelėje.</p></details>
       <details><summary>Kas yra Dropis mokestis?</summary><p>Tai nedidelis mokestis, kuris pridedamas prie maišelio kainos ir padengia išlaidas, leidžiančias saugiai ir sklandžiai naudotis Dropis (saugūs mokėjimai, pinigų grąžinimas atšaukus, pagalba). Jis sudaro <b>0,70 € + 5 % nuo užsakymo kainos</b> ir visada aiškiai parodomas prieš apmokant. Pvz., už 5,00 € maišelį mokestis – 0,95 €, iš viso 5,95 €. Įmonė gauna visą maišelio kainą.</p></details>
       <details><summary>Ar galiu nusipirkti kelis maišelius?</summary><p>Taip. Pasiūlymo puslapyje pasirink kiekį (iki 10 vnt., bet ne daugiau, nei liko). 0,70 € fiksuota mokesčio dalis imama <b>vieną kartą už visą užsakymą</b>, todėl kelis maišelius pirkti vienu užsakymu pigiau nei atskirai. Pvz., 2 maišeliai po 5,00 €: 10,00 € + 1,20 € mokestis = 11,20 €.</p></details>
@@ -1002,7 +1006,7 @@
       <ul>
         <li>atsako už siūlomų produktų <b>kokybę, saugą, sudėtį, laikymo sąlygas, galiojimo terminus</b> ir atitiktį aprašymui;</li>
         <li>laikosi maisto saugos, higienos ir ženklinimo reikalavimų, o maistą tvarko tik būdama tam įregistruota ar patvirtinta VMVT;</li>
-        <li>pirkėjo prašymu suteikia informaciją apie alergenus;</li>
+        <li>skelbime nurodo, kokių alergenų gali būti, ir pirkėjo prašymu suteikia išsamią informaciją apie juos;</li>
         <li>nesiūlo produktų, kurių „tinka vartoti iki“ data praėjusi, ir kitų nesaugių produktų;</li>
         <li>teikia teisingą informaciją apie save, produktus, kainas ir atsiėmimo laiką bei atiduoda rezervuotus produktus;</li>
         <li>kaip pardavėjas, vykdo visas vartotojų teisių apsaugos teisės aktuose numatytas pareigas ir nagrinėja pirkėjų pretenzijas;</li>
@@ -1765,6 +1769,7 @@
         <div class="cover"><img src="${esc(ph[0])}" alt="${esc(o.title)}" id="dCover"></div>
         ${(o.photos && o.photos.length) ? '' : '<div class="muted" style="font-size:12px;margin-top:6px">📷 Nuotrauka iliustracinė.</div>'}
         <div class="surprise">🎁 <span><b>Tai staigmena.</b> Maišelio turinys priklauso nuo to, kas tą dieną liko neparduota, todėl tikslų turinį sužinosi atsiimdamas. Turinys kasdien gali skirtis.</span></div>
+        ${algHtml(o)}
         ${ph.length > 1 ? `<div class="thumbs" style="margin-top:10px">${ph.map((u, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-src="${esc(u)}" aria-label="Nuotrauka ${i + 1}"><img src="${esc(u)}" alt=""></button>`).join('')}</div>` : ''}
       </div>
       <div style="display:flex;flex-direction:column;gap:14px">
@@ -2264,6 +2269,16 @@
     img.src = own || (ci ? ci.src : '');
     $('coverPeekTxt').textContent = own ? 'Bus rodomos tavo nuotraukos' : 'Nuotrauka parinkta pagal kategoriją';
   }
+  const ALG = { gliutenas: 'Gliutenas', pienas: 'Pienas', kiausiniai: 'Kiaušiniai', riesutai: 'Riešutai', zemes_riesutai: 'Žemės riešutai', soja: 'Soja', sezamas: 'Sezamas', zuvis: 'Žuvis', veziagyviai: 'Vėžiagyviai', moliuskai: 'Moliuskai', salierai: 'Salierai', garstycios: 'Garstyčios', lubinai: 'Lubinai', sulfitai: 'Sulfitai', nera: 'Alergenų nėra' };
+  $('oAlg').innerHTML = Object.entries(ALG).map(([k, v]) => `<label><input type="checkbox" value="${k}">${v}</label>`).join('');
+  $('oAlg').onchange = (e) => $('oAlg').querySelectorAll('input').forEach(x => { if (e.target.checked && x !== e.target && (e.target.value === 'nera' || x.value === 'nera')) x.checked = false; });
+  const getAlg = () => { const a = [...$('oAlg').querySelectorAll('input:checked')].map(x => x.value); return a.length ? a : null; };
+  const setAlg = (a) => $('oAlg').querySelectorAll('input').forEach(x => { x.checked = (a || []).includes(x.value); });
+  function algHtml(o) {
+    const a = o.allergens || [];
+    const t = !a.length ? 'įmonė nenurodė. Paklausk prieš atsiimdamas.' : a[0] === 'nera' ? 'įmonė nurodė, kad alergenų nėra.' : 'gali būti: <b>' + a.map(k => esc((ALG[k] || k).toLowerCase())).join(', ') + '</b>.';
+    return `<div class="surprise">⚠️ <span><b>Alergenai</b> – ${t}</span></div>`;
+  }
   function syncMore() {
     const used = $('oDiet').value || $('oDesc').value.trim() || $('oFresh').checked || $('oRepeat').checked || (typeof pending !== 'undefined' && pending.length) || !$('oReuse').classList.contains('hidden');
     if (used) $('oMore').open = true;
@@ -2389,10 +2404,10 @@
       cover: (document.querySelector('input[name="oCover"]:checked') || {}).value || null, photos: urls,
       price, value, quantity: qty, vegan: $('oDiet').value === 'vegan', vegetarian: $('oDiet').value !== '',
       start_time: $('oStart').value || null, end_time: $('oEnd').value || null,
-      min_items: parseInt($('oMin').value, 10) || null, baked_today: $('oFresh').checked, location_id: Number($('oLoc').value) || null });
+      min_items: parseInt($('oMin').value, 10) || null, baked_today: $('oFresh').checked, allergens: getAlg(), location_id: Number($('oLoc').value) || null });
     if (error) return say(msg, 'Nepavyko išsaugoti juodraščio.');
     say(msg, '💾 Juodraštis išsaugotas! Kai patvirtinsime įmonės duomenis, paskelbsi jį vienu paspaudimu.', true);
-    setReuse([]); $('oTitle').value = ''; $('oDesc').value = ''; $('oPrice').value = ''; $('oValue').value = ''; $('oDiet').value = ''; $('oMin').value = ''; $('oFresh').checked = false;
+    setReuse([]); $('oTitle').value = ''; $('oDesc').value = ''; $('oPrice').value = ''; $('oValue').value = ''; $('oDiet').value = ''; $('oMin').value = ''; $('oFresh').checked = false; setAlg();
     pending.forEach(p => URL.revokeObjectURL(p.url)); pending = []; renderPending();
     loadDrafts();
   }
@@ -2422,7 +2437,7 @@
     $('oDiet').value = o.vegan ? 'vegan' : (o.vegetarian ? 'veg' : '');
     $('oPrice').value = String(o.price).replace('.', ','); $('oValue').value = o.value ? String(o.value).replace('.', ',') : '';
     $('oQty').value = o.quantity_total || o.quantity || 5;
-    $('oMin').value = o.min_items || ''; $('oFresh').checked = !!o.baked_today;
+    $('oMin').value = o.min_items || ''; $('oFresh').checked = !!o.baked_today; setAlg(o.allergens);
     $('oLoc').value = o.location_id && sellerLocs.some(l => l.id === o.location_id) ? String(o.location_id) : '';
     renderCovers($('oCat').value, o.cover);
     const st = o.pickup_start ? hhmm(o.pickup_start) : String(o.start_time).slice(0, 5), en = o.pickup_end ? hhmm(o.pickup_end) : String(o.end_time).slice(0, 5);
@@ -2563,6 +2578,7 @@
     const start = new Date(date + 'T' + s), end = new Date(date + 'T' + en);
     if (end <= start) return say(msg, 'Laikas „Iki“ turi būti vėlesnis nei „Nuo“.');
     if (end <= new Date()) return say(msg, 'Atsiėmimo laikas jau praėjo.');
+    if (!getAlg()) { $('oAlg').scrollIntoView({ behavior: 'smooth', block: 'center' }); return say(msg, 'Pažymėk alergenus arba „Alergenų nėra“.'); }
     const repeatDays = $('oRepeat').checked ? [...$('oRepeatDays').querySelectorAll('input:checked')].map(x => Number(x.value)) : [];
     if ($('oRepeat').checked && !repeatDays.length) return say(msg, 'Pažymėk bent vieną dieną automatiniam kartojimui.');
     let urls; try { urls = await uploadPending(msg); } catch (e) { return say(msg, e.message); }
@@ -2573,7 +2589,7 @@
       vegan: $('oDiet').value === 'vegan', vegetarian: $('oDiet').value !== '',
       price, value, quantity_total: qty, pickup_start: start.toISOString(), pickup_end: end.toISOString(), photos: urls,
       cover: (document.querySelector('input[name="oCover"]:checked') || {}).value || 'kita',
-      min_items: parseInt($('oMin').value, 10) || null, baked_today: $('oFresh').checked, location_id: Number($('oLoc').value) || null }).select('id,city').single();
+      min_items: parseInt($('oMin').value, 10) || null, baked_today: $('oFresh').checked, allergens: getAlg(), location_id: Number($('oLoc').value) || null }).select('id,city').single();
     if (subBtn) subBtn.disabled = false;
     if (error) { console.error('offer insert', error); return say(msg, /[ąčęėįšųūž]/i.test(error.message || '') ? error.message : 'Nepavyko paskelbti (' + (error.code || '') + ': ' + (error.message || 'nežinoma klaida') + ')'); }
     if (repeatDays.length) {
@@ -2582,14 +2598,14 @@
         price, value, quantity: qty, cover: (document.querySelector('input[name="oCover"]:checked') || {}).value || 'kita',
         photos: urls, vegan: $('oDiet').value === 'vegan', vegetarian: $('oDiet').value !== '',
         weekdays: repeatDays, start_time: s, end_time: en, last_posted_on: date,
-        min_items: parseInt($('oMin').value, 10) || null, baked_today: $('oFresh').checked, location_id: Number($('oLoc').value) || null });
+        min_items: parseInt($('oMin').value, 10) || null, baked_today: $('oFresh').checked, allergens: getAlg(), location_id: Number($('oLoc').value) || null });
       if (te) say(msg, 'Pasiūlymas paskelbtas, bet automatinio kartojimo įjungti nepavyko: ' + (te.message || ''));
       else say(msg, '✅ Pasiūlymas paskelbtas ir bus kartojamas automatiškai!', true);
     } else say(msg, 'Pasiūlymas paskelbtas!', true);
     if (newOffer) { toast(`✅ Pasiūlymas paskelbtas${newOffer.city ? ' (' + newOffer.city + ')' : ''}`, 4000); msg.insertAdjacentHTML('beforeend', ` <a href="#pasiulymas?id=${newOffer.id}">Peržiūrėti skelbimą →</a>`); msg.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     if (fromDraft) { await db.from('offer_drafts').delete().eq('id', fromDraft); fromDraft = null; }
     $('oRepeat').checked = false; $('oRepeatDays').classList.add('hidden'); setReuse([]);
-    $('oTitle').value = ''; $('oDesc').value = ''; $('oPrice').value = ''; $('oValue').value = ''; $('oDiet').value = ''; $('oMin').value = ''; $('oFresh').checked = false;
+    $('oTitle').value = ''; $('oDesc').value = ''; $('oPrice').value = ''; $('oValue').value = ''; $('oDiet').value = ''; $('oMin').value = ''; $('oFresh').checked = false; setAlg();
     pending.forEach(p => URL.revokeObjectURL(p.url)); pending = []; renderPending();
     loadSellerOffers();
   });
