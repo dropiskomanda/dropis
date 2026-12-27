@@ -147,6 +147,7 @@
     :is(#offersList,#soldList) .offer > a.olink { gap:6px; }
     :is(#offersList,#soldList) .cover { border-radius:12px; aspect-ratio:1/1; }
     :is(#offersList,#soldList) .heart { top:14px; right:14px; width:34px; height:34px; }
+    :is(#offersList,#soldList) .heart.has-n { min-width:34px; padding:0 9px; gap:4px; } :is(#offersList,#soldList) .heart .hn { font-size:13px; }
     :is(#offersList,#soldList) .heart svg { width:18px; height:18px; }
     :is(#offersList,#soldList) .toprated { top:6px; left:6px; font-size:10px; padding:3px 7px; }
     :is(#offersList,#soldList) .phcount, :is(#offersList,#soldList) .tagrow, :is(#offersList,#soldList) .kv, :is(#offersList,#soldList) .guar, :is(#offersList,#soldList) .badge.gray:not(.last) { display:none; }
@@ -436,6 +437,8 @@
   .heart svg path { fill:none; stroke:#1F2937; stroke-width:2; }
   .heart.on svg path { fill:#EF4444; stroke:#EF4444; }
   .heart:active { transform:scale(.88); }
+  .heart .hn { display:none; font:700 14px Inter, sans-serif; color:#1F2937; line-height:1; }
+  .heart.has-n { width:auto !important; min-width:44px; padding:0 12px; gap:6px; border-radius:999px; } .heart.has-n .hn { display:inline; }
   .heart.inline { position:static; box-shadow:none; border:1px solid var(--line); flex:none; }
   .offer > a.olink { color:inherit; text-decoration:none; display:flex; flex-direction:column; gap:10px; flex:1 1 auto; }
   .offer .pricebox { margin-top:auto; display:flex; flex-direction:column; gap:4px; }
@@ -1621,17 +1624,18 @@
     if (curLoc && maxKm) gone = gone.filter(o => o.km != null && o.km <= maxKm);
     if (diet === 'vegan') gone = gone.filter(o => o.vegan); else if (diet === 'veg') gone = gone.filter(o => o.vegetarian || o.vegan);
     if (selChip) gone = gone.filter(filters[selChip] || (o => o.category === selChip));
-    if (timeFilter || selChip === '@dabar' || homeView === 'map') gone = [];
-    $('soldSec').classList.toggle('hidden', !gone.length);
+    if (timeFilter || selChip === '@dabar') gone = [];
+    $('soldSec').classList.toggle('hidden', !gone.length || homeView === 'map');
     $('soldList').innerHTML = gone.slice(0, showAllOffers ? 60 : 8).map(o => offerCard(o, mine)).join('');
     document.querySelectorAll('#v-home [data-reserve]').forEach(b => b.onclick = () => {
       const m = b.nextElementSibling; reserve(Number(b.dataset.reserve), b, m);
     });
   }
 
-  let favs = new Set(), favOffers = new Set();
+  let favs = new Set(), favOffers = new Set(), heartN = {};
   async function loadFavs() {
     favs = new Set(); favOffers = new Set();
+    const { data: hn } = await db.rpc('offer_hearts'); heartN = {}; (hn || []).forEach(x => heartN[x.offer_id] = x.n);
     if (!user || !profile || profile.role !== 'pirkejas') return;
     const [{ data: f1 }, { data: f2 }] = await Promise.all([
       db.from('favorites').select('seller_id').eq('buyer_id', user.id),
@@ -1642,8 +1646,8 @@
   // ❤️ – pažymi tik vieną pasiūlymą
   function heartBtn(oid, inline) {
     if (user && profile && profile.role === 'pardavejas') return '';
-    const on = favOffers.has(oid);
-    return `<button type="button" class="heart ${inline ? 'inline' : ''} ${on ? 'on' : ''}" data-fav-offer="${oid}" aria-pressed="${on}" aria-label="${on ? 'Pašalinti iš mėgstamų' : 'Pridėti prie mėgstamų'}" title="${on ? 'Mėgstamas' : 'Pridėti prie mėgstamų'}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 5.3 3 1.7-1.9 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg></button>`;
+    const on = favOffers.has(oid), n = heartN[oid] || 0;
+    return `<button type="button" class="heart ${n ? 'has-n' : ''} ${inline ? 'inline' : ''} ${on ? 'on' : ''}" data-fav-offer="${oid}" aria-pressed="${on}" aria-label="${on ? 'Pašalinti iš mėgstamų' : 'Pridėti prie mėgstamų'}" title="${on ? 'Mėgstamas' : 'Pridėti prie mėgstamų'}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 5.3 3 1.7-1.9 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="hn">${n || ''}</span></button>`;
   }
   // 🔔 – seka įmonę (pranešimai apie naujus pasiūlymus)
   function followBtn(sid, name) {
@@ -1659,10 +1663,11 @@
     if (h) {
       const oid = Number(h.dataset.favOffer), on = favOffers.has(oid);
       const set = (v) => document.querySelectorAll(`[data-fav-offer="${oid}"]`).forEach(x => { x.classList.toggle('on', v); x.setAttribute('aria-pressed', v); x.setAttribute('aria-label', v ? 'Pašalinti iš mėgstamų' : 'Pridėti prie mėgstamų'); });
-      set(!on);
+      const cnt = (d) => { const n = heartN[oid] = Math.max(0, (heartN[oid] || 0) + d); document.querySelectorAll(`[data-fav-offer="${oid}"]`).forEach(x => { x.classList.toggle('has-n', n > 0); x.querySelector('.hn').textContent = n || ''; }); };
+      set(!on); cnt(on ? -1 : 1);
       const { error } = on ? await db.from('favorite_offers').delete().eq('buyer_id', user.id).eq('offer_id', oid)
                            : await db.from('favorite_offers').insert({ buyer_id: user.id, offer_id: oid });
-      if (error) { set(on); toast('Nepavyko. Pabandyk dar kartą.', 3000); return; }
+      if (error) { set(on); cnt(on ? 1 : -1); toast('Nepavyko. Pabandyk dar kartą.', 3000); return; }
       if (on) favOffers.delete(oid); else favOffers.add(oid);
       toast(on ? 'Pašalinta iš mėgstamų' : '❤️ Pridėta prie mėgstamų. Kai atsiras maišelių, pranešime 🔔', 3500);
       if (!on) maybeAskPush();
@@ -1691,6 +1696,7 @@
     $('homeMapWrap').classList.toggle('hidden', v !== 'map');
     $('offersList').classList.toggle('hidden', v === 'map');
     $('homeRows').classList.toggle('hidden', v === 'map');
+    $('soldSec').classList.toggle('hidden', v === 'map' || !$('soldList').children.length);
     $('fDist').disabled = v === 'map'; $('fDist').title = v === 'map' ? 'Žemėlapyje rodoma visa Lietuva' : '';
     if (changed && curLoc && Number($('fDist').value)) loadOffers();
     else if (v === 'map') renderHomeMap();
@@ -2612,6 +2618,7 @@
     if (error) { box.innerHTML = '<div class="empty">Nepavyko užkrauti.</div>'; return; }
     if (!data.length) { box.innerHTML = '<div class="empty">Dar neįkėlei nė vieno pasiūlymo.</div>'; return; }
     const now = new Date();
+    const { data: intr } = await db.rpc('my_offer_interest'); const IN = {}; (intr || []).forEach(x => IN[x.offer_id] = x);
     // Seniau nei prieš 3 dienas pasibaigusių neberodome (paskutinis lieka, kad būtų galima jį kartoti)
     const recent = data.filter((o, i) => i === 0 || new Date(o.pickup_end) > now - (isGone(o) ? 30 : 3) * 864e5);
     box.innerHTML = '<div class="muted" style="font-size:14px">Neparduoti pasiūlymai po 3 dienų dingsta patys. Išparduotus pirkėjai dar 30 dienų mato užtamsintus ir gali pasižymėti 🔔 – kai įkelsi iš naujo, jiems pranešime.</div>' + recent.map(o => {
@@ -2621,6 +2628,7 @@
         <div style="display:flex;justify-content:space-between;gap:10px"><div style="display:flex;gap:12px;align-items:center"><img src="${esc((o.photos && o.photos[0]) || coverUrl(o.cover))}" alt="" style="width:56px;height:56px;border-radius:10px;object-fit:cover"><div><h3>${esc(o.title)}</h3><div class="muted">${esc(when(o.pickup_start, o.pickup_end))} · ${eur(o.price)}</div></div></div>
         <span class="badge ${state[1]}">${state[0]}</span></div>
         <div class="kv"><span>Rezervuota</span><span style="font-weight:700">${o.quantity_total - o.quantity_left} iš ${o.quantity_total}</span></div>
+        <div class="kv"><span>Susidomėjimas</span><span style="font-weight:700">❤️ ${(IN[o.id] || {}).hearts || 0} pasilaikė · 🔔 ${(IN[o.id] || {}).waiting || 0} laukia</span></div>
         <div class="row-btns">
           <button class="btn small" data-repeat="${o.id}">🔁 Kartoti</button>
           ${!over ? `<button class="btn ghost small" data-add="${o.id}">➕ Papildyti</button>` : ''}
