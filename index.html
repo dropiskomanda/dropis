@@ -3366,9 +3366,9 @@
       <span class="muted" style="font-size:14px;margin-top:-6px">${rev > 0 ? 'iš to, ką kitaip būtumėte išmetę' : 'Paskelbkite pasiūlymą – pirmieji pirkėjai dažnai atsiranda tą pačią dieną.'}</span>
       <div class="row"><span>🛍️ <b>${t.bags || 0}</b> parduota maišelių</span><span>🌍 <b>~${t.bags || 0} kg</b> išgelbėto maisto</span><span>👥 <b>${t.new_customers || 0}</b> nauji klientai</span>${d.reviews ? `<span>⭐ <b>${Number(d.rating).toFixed(1).replace('.', ',')}</b> (${d.reviews})</span>` : ''}</div>
       ${pct != null ? `<span style="font-size:14px;font-weight:700;color:${pct >= 0 ? 'var(--green-d)' : '#B42318'}">${pct >= 0 ? '+' : ''}${pct} % lyginant su praeitu mėnesiu</span>` : ''}
-      <details style="margin-top:4px"><summary class="linkbtn" style="cursor:pointer">⏰ Kasdienis priminimas: ${profile.remind_on === false ? 'išjungtas' : 'kasdien ' + String(profile.remind_time || '13:00').slice(0, 5)}</summary>
+      <details style="margin-top:4px"><summary class="linkbtn" style="cursor:pointer">⏰ Priminimas: ${profile.remind_on === false ? 'išjungtas' : 'įjungtas, ' + String(profile.remind_time || '13:00').slice(0, 5)}</summary>
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
-          <span class="muted" style="font-size:14px">Dienomis, kai dar nieko nepaskelbėte, atsiųsime laišką su mygtukais „3 / 5 / 10 maišelių“ – paspaudus pasiūlymas paskelbiamas iškart, toks pat kaip paskutinis.</span>
+          <span class="muted" style="font-size:14px">Dienomis, kai dar nieko nepaskelbėte, atsiųsime laišką su mygtukais „3 / 5 / 10 maišelių“ – paspaudus pasiūlymas paskelbiamas iškart, toks pat kaip paskutinis. Jei nesureaguosite du kartus iš eilės, nebesiųsime, kol vėl ką nors įkelsite.</span>
           <label class="consent" style="font-size:15px;color:var(--text)"><input type="checkbox" id="remOn" ${profile.remind_on === false ? '' : 'checked'}> Siųsti priminimą</label>
           <div class="field" style="max-width:180px"><label for="remTime">Laikas</label><select id="remTime">${['10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'].map(h => `<option ${String(profile.remind_time || '13:00').slice(0, 5) === h ? 'selected' : ''}>${h}</option>`).join('')}</select></div>
           <button class="btn small" type="button" id="remSave" style="align-self:flex-start">Išsaugoti</button></div></details>`;
@@ -3393,12 +3393,13 @@
   }
   async function quickPost(q) {
     const box = $('quickBox'), p = new URLSearchParams(q || '');
-    box.innerHTML = '<div class="msg ok" style="display:block">Skelbiama…</div>';
+    box.innerHTML = '<div class="msg ok" style="display:block">Palauk akimirką…</div>';
     const { data: d, error } = await db.rpc('quick_post', { p_token: p.get('t') || '', p_qty: Number(p.get('q') || 0) });
     const r = error ? { status: 'err' } : d;
     const msgs = {
       ok: `<div style="font-size:48px">✅</div><h2 style="margin:0">Paskelbta!</h2><p class="muted" style="margin:0"><b>${esc(r.title || '')}</b> – ${r.qty} maiš., atsiėmimas šiandien ${esc(r.window || '')}. Pirkėjai jau gali rezervuoti.</p><a class="btn" href="#pasiulymas?id=${r.offer_id}">Žiūrėti pasiūlymą</a>`,
       skip: '<div style="font-size:48px">👍</div><h2 style="margin:0">Gerai, šiandien nieko</h2><p class="muted" style="margin:0">Rytoj vėl priminsime.</p>',
+      off: '<div style="font-size:48px">👌</div><h2 style="margin:0">Priminimai išjungti</h2><p class="muted" style="margin:0">Daugiau jų nesiųsime. Vėl įjungti gali puslapyje „Įkelti pasiūlymą“.</p>',
       used: `<div style="font-size:48px">✅</div><h2 style="margin:0">Jau atlikta</h2><p class="muted" style="margin:0">Šiandienos priminimas jau panaudotas.${r.result && r.result !== 'nieko' ? ` <a href="#pasiulymas?id=${esc(r.result)}">Žiūrėti pasiūlymą</a>` : ''}</p>`,
       old: '<div style="font-size:48px">⏰</div><h2 style="margin:0">Nuoroda nebegalioja</h2><p class="muted" style="margin:0">Ši nuoroda galiojo tik priminimo dieną. Pasiūlymą gali paskelbti puslapyje „Įkelti pasiūlymą“.</p>',
       late: '<div style="font-size:48px">⏰</div><h2 style="margin:0">Atsiėmimo laikas jau praėjo</h2><p class="muted" style="margin:0">Pasiūlymą su kitu laiku gali paskelbti puslapyje „Įkelti pasiūlymą“.</p>',
