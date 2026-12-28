@@ -1803,7 +1803,7 @@
       <div>
         <div class="cover"><img src="${esc(ph[0])}" alt="${esc(o.title)}" id="dCover"${gone ? ' style="filter:grayscale(1);opacity:.6"' : ''}></div>
         ${(o.photos && o.photos.length) ? '' : '<div class="muted" style="font-size:12px;margin-top:6px">📷 Nuotrauka iliustracinė.</div>'}
-        <div class="surprise">🎁 <span><b>Tai staigmena.</b> Maišelio turinys priklauso nuo to, kas tą dieną liko neparduota, todėl tikslų turinį sužinosi atsiimdamas. Turinys kasdien gali skirtis.</span></div>
+        <div class="surprise">🎁 <span><b>Tai staigmena.</b> Įmonė įdės tai, kas tą dieną liko neparduota, o ką gavai, pamatysi atsiimdamas.</span></div>
         ${algHtml(o)}
         ${ph.length > 1 ? `<div class="thumbs" style="margin-top:10px">${ph.map((u, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-src="${esc(u)}" aria-label="Nuotrauka ${i + 1}"><img src="${esc(u)}" alt=""></button>`).join('')}</div>` : ''}
       </div>
@@ -1820,7 +1820,7 @@
         ${action}
         ${own ? '' : '<button type="button" class="btn ghost small" id="dShare" style="align-self:flex-start">📤 Pasidalink su draugu</button>'}
         <div class="msg" id="rm-${o.id}"></div>
-        ${o.description ? `<div><h3 style="font-size:17px">Kas gali būti viduje?</h3><p class="muted" style="margin:6px 0 0;white-space:pre-line">${esc(o.description)}</p></div>` : '<p class="muted" style="margin:0">Staigmena: tikslus turinys priklauso nuo to, kas liko dienos pabaigoje.</p>'}
+        ${o.description ? `<div><h3 style="font-size:17px">Kas gali būti viduje?</h3><p class="muted" style="margin:6px 0 0;white-space:pre-line">${esc(o.description)}</p></div>` : ''}
         <div class="card" style="display:flex;flex-direction:column;gap:8px">
           <div class="kv"><span>${gone ? 'Išparduota' : 'Atsiėmimas'}</span><span style="font-weight:700">${esc(gone ? goneDay(o) : when(o.pickup_start, o.pickup_end))}</span></div>
           ${o.address ? `<div class="kv"><span>Adresas</span><span>${esc(fullAddr(o))}</span></div>` : ''}
