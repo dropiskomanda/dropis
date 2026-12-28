@@ -750,10 +750,7 @@
         <div class="field"><label for="oValue">Vertė ne mažesnė nei, €</label><input id="oValue" inputmode="decimal" placeholder="pvz., 10,00"></div>
         <div class="field"><label for="oQty">Kiek maišelių</label><input id="oQty" type="number" min="1" max="500" value="5"></div>
       </div>
-      <div class="cols2">
-        <div class="field"><label for="oMin">Mažiausiai vnt. maišelyje</label><input id="oMin" type="number" min="1" max="100" inputmode="numeric" placeholder="pvz., 4"></div>
-      </div>
-      <p class="muted" style="margin:-6px 0 0;font-size:13px">💡 Pirkėjai daug drąsiau perka, kai mato <b>vertę</b> ir <b>mažiausią kiekį</b>, pvz. „Bent 4 vnt. · vertė nuo 10 €“.</p>
+      <p class="muted" style="margin:-6px 0 0;font-size:13px">💡 Pirkėjai drąsiau perka, kai mato <b>vertę</b>: ji rodoma perbraukta šalia tavo kainos.</p>
       <div class="field"><span>Kada atsiimti?</span>
         <div class="tabs" role="radiogroup" aria-label="Atsiėmimo diena" style="max-width:360px">
           <button type="button" class="on" id="dayToday" role="radio" aria-checked="true">Šiandien</button>
@@ -1526,12 +1523,6 @@
   const isSpecial = (o) => o.featured || discount(o) >= 50;
   let heroes = new Set();
 
-  function guarantee(o) {
-    const g = [];
-    if (o.min_items) g.push(`Bent ${o.min_items} vnt.`);
-    if (o.value) g.push(`vertė nuo ${eur(o.value)}`);
-    return g.length ? g.join(' · ').replace(/^v/, 'V') : '';
-  }
   let popTop = new Set();
   // Išparduotas ir jau pasibaigęs: dar 30 dienų rodomas užtamsintas, kol įmonė įkels iš naujo
   const isGone = (o) => o.active && o.quantity_left < 1 && new Date(o.pickup_end) <= new Date();
@@ -1559,7 +1550,6 @@
       <span class="badge ${sold ? 'gray' : left <= 2 ? 'last' : ''}">${gone ? 'Išparduota' : sold ? 'Neliko' : left <= 2 ? `Liko tik ${left}!` : 'Liko ' + left}</span></div>
       ${tags.trim() ? `<div class="tagrow">${tags}</div>` : ''}
       <div class="kv"><span>${gone ? 'Išparduota' : 'Atsiėmimas'}</span><span>${esc(gone ? goneDay(o) : when(o.pickup_start, o.pickup_end))}</span></div>
-      ${guarantee(o) ? `<div class="guar">✅ ${esc(guarantee(o))}</div>` : ''}
       <div class="pricebox"><div><span class="price">${eur(o.price)}</span>${o.value ? `<span class="old">${eur(o.value)}</span>` : ''} <span class="badge gray">${catName[o.category] || ''}</span></div>${bFee(o) && !gone ? `<div class="feeline">${eur(bTotal(o))} su Dropis mokesčiu</div>` : ''}</div>
       </a>${btn}<div class="msg" id="rm-${o.id}-${Math.random().toString(36).slice(2, 6)}"></div></div>`;
   }
@@ -1819,7 +1809,7 @@
         ${ratingHtml(o.seller_id) ? `<div>${ratingHtml(o.seller_id)} <span class="muted">pirkėjų įvertinimas</span></div>` : ''}
         <div><span class="bigprice">${eur(o.price)}</span>${o.value ? `<span class="old" style="font-size:18px">${eur(o.value)}</span>` : ''}${off ? `<span class="off">−${off} %</span>` : ''}</div>
         ${bFee(o) && !gone ? `<div class="feebox">${canQty ? `<div class="qtyrow"><span>Kiekis</span><div class="qty" role="group" aria-label="Kiekis"><button type="button" id="qMinus" aria-label="Mažiau" disabled>−</button><b id="qVal" aria-live="polite">1</b><button type="button" id="qPlus" aria-label="Daugiau">+</button></div></div>` : ''}<div><span id="fbItemLbl">Maišelis</span><span id="fbItem">${eur(o.price)}</span></div><div><span class="feelbl">Dropis mokestis <span class="infowrap"><button type="button" class="infobtn" aria-label="Kas yra Dropis mokestis?" aria-expanded="false" onclick="event.stopPropagation();const w=this.parentNode;const o=w.classList.toggle('open');this.setAttribute('aria-expanded',o)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.25" fill="currentColor"/></svg></button><span class="infopop" role="tooltip"><b>Dropis mokestis</b>Padengia išlaidas, leidžiančias mūsų bendruomenei saugiai ir sklandžiai naudotis Dropis.</span></span></span><span id="fbFee">${eur(bFee(o))}</span></div><div class="tot"><span>Iš viso</span><span id="fbTot">${eur(bTotal(o))}</span></div></div>` : ''}
-        ${guarantee(o) || o.baked_today ? `<div class="guar" style="font-size:16px">✅ ${esc([guarantee(o), o.baked_today ? 'pagaminta šiandien' : ''].filter(Boolean).join(' · '))}</div>` : ''}
+        ${o.baked_today ? '<div class="guar" style="font-size:16px">✅ Pagaminta šiandien</div>' : ''}
         ${o.quantity_left > 0 && o.quantity_left <= 2 ? `<div class="badge last" style="align-self:flex-start;font-size:14px">Liko tik ${o.quantity_left}!</div>` : ''}
         <div class="watchers hidden" id="dWatch" aria-live="polite"><i aria-hidden="true"></i><span></span></div>
         ${action}
@@ -2521,10 +2511,10 @@
       cover: (document.querySelector('input[name="oCover"]:checked') || {}).value || null, photos: urls,
       price, value, quantity: qty, vegan: $('oDiet').value === 'vegan', vegetarian: $('oDiet').value !== '',
       start_time: $('oStart').value || null, end_time: $('oEnd').value || null,
-      min_items: parseInt($('oMin').value, 10) || null, baked_today: $('oFresh').checked, allergens: getAlg(), location_id: Number($('oLoc').value) || null });
+      min_items: null, baked_today: $('oFresh').checked, allergens: getAlg(), location_id: Number($('oLoc').value) || null });
     if (error) return say(msg, 'Nepavyko išsaugoti juodraščio.');
     say(msg, '💾 Juodraštis išsaugotas! Kai patvirtinsime įmonės duomenis, paskelbsi jį vienu paspaudimu.', true);
-    setReuse([]); $('oTitle').value = ''; $('oDesc').value = ''; $('oPrice').value = ''; $('oValue').value = ''; $('oDiet').value = ''; $('oMin').value = ''; $('oFresh').checked = false; setAlg();
+    setReuse([]); $('oTitle').value = ''; $('oDesc').value = ''; $('oPrice').value = ''; $('oValue').value = ''; $('oDiet').value = ''; $('oFresh').checked = false; setAlg();
     pending.forEach(p => URL.revokeObjectURL(p.url)); pending = []; renderPending();
     loadDrafts();
   }
@@ -2554,7 +2544,7 @@
     $('oDiet').value = o.vegan ? 'vegan' : (o.vegetarian ? 'veg' : '');
     $('oPrice').value = String(o.price).replace('.', ','); $('oValue').value = o.value ? String(o.value).replace('.', ',') : '';
     $('oQty').value = o.quantity_total || o.quantity || 5;
-    $('oMin').value = o.min_items || ''; $('oFresh').checked = !!o.baked_today; setAlg(o.allergens);
+    $('oFresh').checked = !!o.baked_today; setAlg(o.allergens);
     $('oLoc').value = o.location_id && sellerLocs.some(l => l.id === o.location_id) ? String(o.location_id) : '';
     renderCovers($('oCat').value, o.cover);
     const st = o.pickup_start ? hhmm(o.pickup_start) : String(o.start_time).slice(0, 5), en = o.pickup_end ? hhmm(o.pickup_end) : String(o.end_time).slice(0, 5);
@@ -2710,7 +2700,7 @@
       vegan: $('oDiet').value === 'vegan', vegetarian: $('oDiet').value !== '',
       price, value, quantity_total: qty, pickup_start: start.toISOString(), pickup_end: end.toISOString(), photos: urls,
       cover: (document.querySelector('input[name="oCover"]:checked') || {}).value || 'kita',
-      min_items: parseInt($('oMin').value, 10) || null, baked_today: $('oFresh').checked, allergens: getAlg(), location_id: Number($('oLoc').value) || null }).select('id,city').single();
+      min_items: null, baked_today: $('oFresh').checked, allergens: getAlg(), location_id: Number($('oLoc').value) || null }).select('id,city').single();
     if (subBtn) subBtn.disabled = false;
     if (error) { console.error('offer insert', error); return say(msg, /[ąčęėįšųūž]/i.test(error.message || '') ? error.message : 'Nepavyko paskelbti (' + (error.code || '') + ': ' + (error.message || 'nežinoma klaida') + ')'); }
     if (repeatDays.length) {
@@ -2719,14 +2709,14 @@
         price, value, quantity: qty, cover: (document.querySelector('input[name="oCover"]:checked') || {}).value || 'kita',
         photos: urls, vegan: $('oDiet').value === 'vegan', vegetarian: $('oDiet').value !== '',
         weekdays: repeatDays, start_time: s, end_time: en, last_posted_on: date,
-        min_items: parseInt($('oMin').value, 10) || null, baked_today: $('oFresh').checked, allergens: getAlg(), location_id: Number($('oLoc').value) || null });
+        min_items: null, baked_today: $('oFresh').checked, allergens: getAlg(), location_id: Number($('oLoc').value) || null });
       if (te) say(msg, 'Pasiūlymas paskelbtas, bet automatinio kartojimo įjungti nepavyko: ' + (te.message || ''));
       else say(msg, '✅ Pasiūlymas paskelbtas ir bus kartojamas automatiškai!', true);
     } else say(msg, 'Pasiūlymas paskelbtas!', true);
     const postedNote = repeatDays.length ? msg.textContent : '';
     if (fromDraft) { await db.from('offer_drafts').delete().eq('id', fromDraft); fromDraft = null; }
     $('oRepeat').checked = false; $('oRepeatDays').classList.add('hidden'); setReuse([]);
-    $('oTitle').value = ''; $('oDesc').value = ''; $('oPrice').value = ''; $('oValue').value = ''; $('oDiet').value = ''; $('oMin').value = ''; $('oFresh').checked = false; setAlg();
+    $('oTitle').value = ''; $('oDesc').value = ''; $('oPrice').value = ''; $('oValue').value = ''; $('oDiet').value = ''; $('oFresh').checked = false; setAlg();
     pending.forEach(p => URL.revokeObjectURL(p.url)); pending = []; renderPending();
     say(msg, '');
     // Po paskelbimo – į pagrindinį puslapį su patvirtinimu
