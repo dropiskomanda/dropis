@@ -28,6 +28,9 @@ Deno.serve(async (req) => {
     if (action === "start") {
       const { data: r, error } = await userDb.rpc("reserve_offer_pay", { p_offer_id: Number(body.offer_id), p_qty: Math.max(1, Math.min(10, Math.floor(Number(body.qty) || 1))) });
       if (error) return json({ error: error.message }, 400);
+      // Grąžiname į tą patį adresą, iš kurio pirkėjas atėjo – kitu adresu jis būtų neprisijungęs
+      const org = req.headers.get("Origin") ?? "";
+      const back = ["https://dropis.lt", "https://www.dropis.lt", "https://dropis.vercel.app"].includes(org) ? org : SITE;
       try {
         const { data: o } = await admin.from("offers").select("title,business_name").eq("id", r.offer_id).single();
         const s = await stripe("checkout/sessions", {
@@ -35,8 +38,8 @@ Deno.serve(async (req) => {
           locale: "lt",
           customer_email: user.email,
           expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
-          success_url: `${SITE}/#rezervacijos?mok=${r.id}`,
-          cancel_url: `${SITE}/#pasiulymas?id=${r.offer_id}&mok=atsaukta&r=${r.id}`,
+          success_url: `${back}/#rezervacijos?mok=${r.id}`,
+          cancel_url: `${back}/#pasiulymas?id=${r.offer_id}&mok=atsaukta&r=${r.id}`,
           line_items: [{ quantity: Number(r.qty ?? 1), price_data: { currency: "eur", unit_amount: Math.round(Number(r.item_price ?? (Number(r.amount) - Number(r.buyer_fee ?? 0))) * 100 / Number(r.qty ?? 1)),
             product_data: { name: `${o?.title ?? "Pasiūlymas"} – ${o?.business_name ?? ""}`.slice(0, 250), description: `Užsakymo kodas ${r.code}` } } }]
             .concat(Number(r.buyer_fee) > 0 ? [{ quantity: 1, price_data: { currency: "eur", unit_amount: Math.round(Number(r.buyer_fee) * 100),

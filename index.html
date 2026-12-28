@@ -258,6 +258,12 @@
   .msg.ok { color:var(--green-d); } .msg.bad { color:var(--err); }
   .list { display:flex; flex-direction:column; gap:12px; }
   .res { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:18px; display:flex; flex-direction:column; gap:12px; }
+  .bought { max-width:520px; margin:0 auto; background:var(--card); border:1px solid var(--line); border-radius:24px; overflow:hidden; }
+  .bhead { background:var(--green); color:#04210F; padding:28px 24px; text-align:center; } .bhead h2 { margin:12px 0 4px; font-size:30px; } .bhead p { margin:0; }
+  .btick { display:inline-flex; width:60px; height:60px; border-radius:50%; background:#fff; color:#15803D; font-size:32px; font-weight:800; align-items:center; justify-content:center; }
+  .bbody { padding:22px; display:flex; flex-direction:column; gap:14px; }
+  .bitem { display:flex; gap:14px; align-items:center; } .bitem img { width:76px; height:76px; border-radius:14px; object-fit:cover; flex:none; background:var(--green-l); }
+  .bcode { background:var(--green-l); border:2px dashed #22C55E; border-radius:16px; padding:14px; text-align:center; } .bcode span { display:block; font-size:13px; } .bcode b { font-size:30px; letter-spacing:3px; }
   .code { font-size:22px; font-weight:800; letter-spacing:2px; }
   .swipe { position:relative; height:64px; border-radius:999px; background:var(--green-l); border:2px solid var(--green); user-select:none; touch-action:none; overflow:hidden; }
   .swipe span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--green-d); padding-left:40px; }
@@ -721,6 +727,9 @@
     </div>
   </div>
 
+  <!-- SĖKMINGAS PIRKIMAS -->
+  <div id="v-nupirkta" class="view hidden"><div id="boughtBox"></div></div>
+
   <!-- PIRKĖJO REZERVACIJOS -->
   <div id="v-rezervacijos" class="view hidden">
     <h2>Mano rezervacijos</h2>
@@ -1139,6 +1148,11 @@
 </div>
 
 <script>
+  // Senas adresas: neprisijungusius perkeliame į dropis.lt, kad visi būtų viename adrese
+  try {
+    if (location.hostname === 'dropis.vercel.app' && !/access_token|[?&]code=|type=|error/.test(location.href) && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches
+      && ![...Object.keys(localStorage), ...Object.keys(sessionStorage)].some(k => /^sb-.*-auth-token$/.test(k))) location.replace('https://dropis.lt' + location.pathname + location.search + location.hash);
+  } catch (e) {}
   const SUPABASE_URL = 'https://vcsdbmewuqiatjppzmlp.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_-NEwUKDDd6WQhd-LvtG1Bw_V9Ag5-WV';
   // Slaptažodžio atkūrimas: nuoroda iš laiško atsidaro su type=recovery
@@ -1229,7 +1243,7 @@
   }
 
   let posted = null;
-  const views = ['home', 'kaip', 'pinigine', 'greitai', 'pasiulymas', 'registracija', 'rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis', 'taisykles', 'admin'];
+  const views = ['home', 'nupirkta', 'kaip', 'pinigine', 'greitai', 'pasiulymas', 'registracija', 'rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis', 'taisykles', 'admin'];
   function route() {
     if (recoveryMode) { showRecovery(); return; }
     const [h, q] = location.hash.replace('#', '').split('?');
@@ -1241,6 +1255,10 @@
     if (!views.includes(v)) v = 'home';
     if (v === 'verslas' && /stripe=/.test(q || '')) v = 'pinigine';
     if (v === 'pinigine' && user && !canSell()) v = 'home';
+    // Grįžo po apmokėjimo, bet šiame lange neprisijungęs: rodome, kad pirkimas pavyko, o ne tuščią registraciją
+    const paidId = Number(new URLSearchParams(q || '').get(v === 'nupirkta' ? 'id' : 'mok')) || 0;
+    if (['rezervacijos', 'nupirkta'].includes(v) && paidId && !user) { try { localStorage.setItem('dropisPaid', paidId + '|' + Date.now()); } catch (e) {} v = 'nupirkta'; }
+    if (v === 'nupirkta' && !paidId) v = 'home';
     if (['rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'pinigine', 'profilis', 'admin'].includes(v) && !user) v = 'registracija';
     if (v === 'admin' && user && !(profile && profile.is_admin)) v = 'home';
     if (v === 'registracija' && user && q !== 'kita') v = profile && profile.role === 'pardavejas' ? 'pardavimas' : 'home';
@@ -1260,6 +1278,7 @@
     if (v === 'greitai') quickPost(q);
     if (v === 'pasiulymas') loadOfferPage(Number(new URLSearchParams(q || '').get('id')));
     if (v === 'rezervacijos') { const mk = new URLSearchParams(q || '').get('mok'); if (mk) confirmPaid(Number(mk)); else loadMyRes(); }
+    if (v === 'nupirkta') loadBought(paidId);
     if (v === 'pardavimas') loadSellerOffers();
     if (v === 'uzsakymai') loadSellerRes();
     if (v === 'verslas') { fillBiz(); fillComp(); }
@@ -1906,14 +1925,37 @@
     if (error) { say(msgEl || $('rm-' + id), translate(error)); btn.disabled = false; return; }
     location.hash = '#rezervacijos';
   }
-  async function confirmPaid(rid) {
-    try {
-      const d = await payFn({ action: 'confirm', reservation_id: rid });
-      if (d.status === 'rezervuota') toast('✅ Apmokėta! Rezervacija patvirtinta.', 4000);
-      else if (d.status === 'laukia_mokejimo') toast('Mokėjimas dar tikrinamas – atnaujink po minutės.', 4000);
-      else if (d.status === 'nebegalioja') toast('Mokėjimo laikas baigėsi – rezervacija atšaukta.', 4000);
-    } catch (e) { toast(e.message, 4000); }
+  async function confirmPaid(rid, n = 0) {
+    say($('myResMsg'), 'Tvirtinamas mokėjimas…', true);
+    let st = '';
+    try { st = (await payFn({ action: 'confirm', reservation_id: rid })).status; } catch (e) { if (n >= 3) toast(e.message, 4000); }
+    if (st === 'rezervuota') { history.replaceState(null, '', '#nupirkta?id=' + rid); route(); return; }
+    if ((!st || st === 'laukia_mokejimo') && n < 3) return setTimeout(() => { if (location.hash.includes('mok=' + rid)) confirmPaid(rid, n + 1); }, 2000);
+    if (st === 'laukia_mokejimo') toast('Mokėjimas dar tikrinamas – atnaujink po minutės.', 4000);
+    else if (st === 'nebegalioja') toast('Mokėjimo laikas baigėsi – rezervacija atšaukta.', 4000);
     history.replaceState(null, '', '#rezervacijos'); loadMyRes();
+  }
+  // Gražus langas po pirkimo
+  async function loadBought(id) {
+    const box = $('boughtBox');
+    if (!user) {
+      box.innerHTML = `<div class="bought"><div class="bhead"><span class="btick">✓</span><h2>Mokėjimas pavyko!</h2><p>Tavo krepšelis rezervuotas. Prisijunk ir pamatysi užsakymo kodą bei atsiėmimo vietą.</p></div>
+        <div class="bbody"><a class="btn" href="#registracija?prisijungti">Prisijungti ir pamatyti krepšelį</a><p class="muted" style="margin:0;font-size:14px;text-align:center">Junkis ta pačia paskyra, su kuria pirkai.</p></div></div>`;
+      return;
+    }
+    box.innerHTML = '<div class="msg ok">Kraunamas tavo krepšelis…</div>';
+    const { data: r } = await db.from('reservations').select('*, offers(*)').eq('id', id).eq('buyer_id', user.id).maybeSingle();
+    if (!r || !r.offers || r.status !== 'rezervuota') { location.hash = '#rezervacijos'; return; }
+    const o = r.offers, q = r.qty || 1, dir = o.lat != null ? `https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}` : '';
+    box.innerHTML = `<div class="bought"><div class="bhead"><span class="btick">✓</span><h2>Krepšelis tavo!</h2><p>Apmokėta ir rezervuota. Beliko atsiimti.</p></div>
+      <div class="bbody">
+        <div class="bitem"><img src="${esc((o.photos && o.photos[0]) || coverUrl(o.cover))}" alt=""><div style="flex:1;min-width:0"><b>${esc(o.title)}${q > 1 ? ` × ${q}` : ''}</b><div class="muted">${esc(o.business_name)}</div></div><b>${eur(r.amount)}</b></div>
+        <div class="bcode"><span>Užsakymo kodas</span><b>${esc(r.code)}</b></div>
+        <div class="kv"><span>🕒 Atsiėmimas</span><span style="font-weight:700">${esc(when(o.pickup_start, o.pickup_end))}</span></div>
+        ${o.address ? `<div class="kv"><span>📍 Vieta</span><span style="font-weight:700;text-align:right">${esc(fullAddr(o))}</span></div>` : ''}
+        <p class="muted" style="margin:0;font-size:14px">Atvykęs atsidaryk „Mano rezervacijos“, parodyk kodą darbuotojui ir perbrauk, kad atsiimtum.</p>
+        ${dir ? `<a class="btn" href="${dir}" target="_blank" rel="noopener">Rodyti kelią</a>` : ''}
+        <a class="btn ghost" href="#rezervacijos">Mano rezervacijos</a></div></div>`;
   }
   async function loadPayHistory() {
     const box = $('payHist'); if (!box) return;
@@ -3518,6 +3560,7 @@
       if (session && ['SIGNED_IN', 'TOKEN_REFRESHED', 'INITIAL_SESSION', 'USER_UPDATED'].includes(event)) rememberAccount(session);
       applyRef();
       if (!recoveryMode && event === 'SIGNED_IN' && location.hash.startsWith('#registracija')) location.hash = '#';
+      if (user && !recoveryMode) { try { const [pid, at] = (localStorage.getItem('dropisPaid') || '').split('|'); if (pid) { localStorage.removeItem('dropisPaid'); if (Date.now() - Number(at) < 3600000) history.replaceState(null, '', '#rezervacijos?mok=' + Number(pid)); } } catch (e) {} }
       route();
       if (linkError && !recoveryMode && !user) { location.hash = '#registracija?prisijungti'; setTimeout(() => say($('loginMsg'), 'Nuoroda nebegalioja arba jau panaudota. Paspausk „Pamiršai slaptažodį?“ ir gausi naują laišką.'), 50); }
     }, 0);
