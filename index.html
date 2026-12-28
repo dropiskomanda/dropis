@@ -1035,7 +1035,7 @@
       <p>3a.4. Rezervuojant pirkėjo mokėjimo kortelėje suma tik užrezervuojama (autorizuojama) ir galutinai nuskaičiuojama likus 2 val. iki atsiėmimo pradžios. Jei pirkėjas rezervaciją atšaukia laiku (ne vėliau kaip 2 val. iki atsiėmimo pradžios), rezervacija nuimama ir pirkėjui nenuskaičiuojama jokia suma; įmonei tokiu atveju nieko neišmokama. Jei pirkėjas pagrįstai užginčija mokėjimą dėl įmonės kaltės (pvz., užsakymas neatiduotas), grąžinta suma ir su ginču susiję mokesčiai gali būti išskaičiuoti iš įmonės piniginės.</p>
       <h3>3b. Kaip vyksta pirkimas</h3>
       <p>3b.1. Pasiūlyme nurodoma pardavėja įmonė, produktų aprašymas, kaina, Dropis mokestis, galutinė suma ir atsiėmimo vieta bei laikas. Visos kainos nurodomos eurais su visais mokesčiais.</p>
-      <p>3b.2. Pirkėjas pasirenka kiekį, spaudžia „Rezervuoti ir apmokėti“ ir apmoka užsakymą per 5 minutes. Pirkimo–pardavimo sutartis tarp pirkėjo ir įmonės laikoma sudaryta, kai mokėjimas patvirtinamas ir pirkėjas gauna užsakymo kodą (taip pat el. paštu).</p>
+      <p>3b.2. Pirkėjas pasirenka kiekį, spaudžia „Rezervuoti“ ir apmoka užsakymą per 5 minutes. Pirkimo–pardavimo sutartis tarp pirkėjo ir įmonės laikoma sudaryta, kai mokėjimas patvirtinamas ir pirkėjas gauna užsakymo kodą (taip pat el. paštu).</p>
       <p>3b.3. Neapmokėjus per 5 minutes, rezervacija automatiškai atšaukiama.</p>
       <p>3b.4. Produktai perduodami pirkėjui atsiėmimo vietoje nurodytu laiku. Nuosavybės teisė ir atsitiktinio žuvimo rizika pirkėjui pereina jam atsiėmus produktus.</p>
       <h3>4. Pirkėjų pareigos</h3>
@@ -1536,7 +1536,7 @@
     else if (sold) btn = (user && profile && profile.role === 'pardavejas') ? `<button class="btn" disabled>Visi rezervuoti</button>` : `<a class="btn ghost" href="#pasiulymas?id=${o.id}">🔔 Pranešk, kai atsiras</a>`;
     else if (user && profile && profile.role === 'pardavejas') btn = `<button class="btn" disabled>Rezervuoja tik pirkėjai</button>`;
     else if (payInfo.on && !cardPay(o)) btn = `<button class="btn" disabled>Laikinai nepriimami užsakymai</button>`;
-    else btn = `<button class="btn" data-reserve="${o.id}">${cardPay(o) ? 'Rezervuoti ir apmokėti' : 'Rezervuoti'}</button>`;
+    else btn = `<button class="btn" data-reserve="${o.id}">Rezervuoti</button>`;
     const ph = (o.photos && o.photos.length) ? o.photos : [coverUrl(o.cover)];
     const tags = gone ? '' : [
       isNow(o) ? '<span class="badge hot">⏰ Atsiimk dabar</span>' : '',
@@ -1788,7 +1788,7 @@
     else if (sold) action = '<button class="btn" disabled>Visi rezervuoti</button>';
     else if (user && profile && profile.role === 'pardavejas') action = '<button class="btn" disabled>Rezervuoja tik pirkėjai</button>';
     else action = cardPay(o)
-      ? `<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti ir apmokėti ${eur(bTotal(o))}</button><span class="muted" style="font-size:13px">💳 Saugus mokėjimas kortele per Stripe. ${lateCancel(o) ? '<b style="color:var(--err)">⏰ Iki atsiėmimo liko mažiau nei 2 val. – rezervavus atšaukti nebegalėsi.</b>' : 'Iki 2 val. prieš atsiėmimą pinigai kortelėje tik užrezervuojami – atšaukus visa suma lieka tau.'}</span>`
+      ? `<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti · ${eur(bTotal(o))}</button><span class="muted" style="font-size:13px">💳 Saugus mokėjimas kortele per Stripe. ${lateCancel(o) ? '<b style="color:var(--err)">⏰ Iki atsiėmimo liko mažiau nei 2 val. – rezervavus atšaukti nebegalėsi.</b>' : 'Iki 2 val. prieš atsiėmimą pinigai kortelėje tik užrezervuojami – atšaukus visa suma lieka tau.'}</span>`
       : payInfo.on ? '<button class="btn" disabled style="min-height:56px;font-size:18px">Laikinai nepriimami užsakymai</button>'
       : '<button class="btn" id="dReserve" style="min-height:56px;font-size:18px">Rezervuoti</button>' + (lateCancel(o) ? '<span class="muted" style="font-size:13px"><b style="color:var(--err)">⏰ Iki atsiėmimo liko mažiau nei 2 val. – rezervavus atšaukti nebegalėsi.</b></span>' : '');
     const maxQ = Math.min(10, left || 0);
@@ -1835,7 +1835,7 @@
       $('fbItemLbl').textContent = qty > 1 ? `Maišelis × ${qty}` : 'Maišelis';
       $('fbItem').textContent = eur(Math.round(o.price * qty * 100) / 100);
       $('fbFee').textContent = eur(bFee(o, qty)); $('fbTot').textContent = eur(bTotal(o, qty));
-      if ($('dReserve') && !$('dReserve').disabled && !$('dReserve').dataset.sure) $('dReserve').textContent = `Rezervuoti ir apmokėti ${eur(bTotal(o, qty))}`;
+      if ($('dReserve') && !$('dReserve').disabled && !$('dReserve').dataset.sure) $('dReserve').textContent = `Rezervuoti · ${eur(bTotal(o, qty))}`;
     };
     if (canQty && $('qMinus')) { $('qMinus').onclick = () => setQty(qty - 1); $('qPlus').onclick = () => setQty(qty + 1); }
     if ($('dReserve')) $('dReserve').onclick = () => reserve(o.id, $('dReserve'), null, qty);
