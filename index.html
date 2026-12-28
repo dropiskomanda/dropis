@@ -568,6 +568,7 @@
 
   <!-- PRADŽIA -->
   <div id="v-home" class="view hidden">
+    <div id="postedBox" class="card hidden" role="status" style="margin:0 0 16px;padding:16px 18px;background:var(--green-l);border-color:#BDEFCF"></div>
     <div class="home-hero">
       <section class="promo" aria-label="Dropis">
         <div class="promo-l">
@@ -1226,6 +1227,7 @@
     }
   }
 
+  let posted = null;
   const views = ['home', 'kaip', 'pinigine', 'greitai', 'pasiulymas', 'registracija', 'rezervacijos', 'pardavimas', 'uzsakymai', 'verslas', 'profilis', 'taisykles', 'admin'];
   function route() {
     if (recoveryMode) { showRecovery(); return; }
@@ -1242,6 +1244,8 @@
     if (v === 'admin' && user && !(profile && profile.is_admin)) v = 'home';
     if (v === 'registracija' && user && q !== 'kita') v = profile && profile.role === 'pardavejas' ? 'pardavimas' : 'home';
     views.forEach(x => $('v-' + x).classList.toggle('hidden', x !== v));
+    if (v !== 'home') posted = null;
+    renderPosted();
     renderNav();
     window.scrollTo(0, 0);
     if (v === 'registracija') {
@@ -2719,13 +2723,21 @@
       if (te) say(msg, 'Pasiūlymas paskelbtas, bet automatinio kartojimo įjungti nepavyko: ' + (te.message || ''));
       else say(msg, '✅ Pasiūlymas paskelbtas ir bus kartojamas automatiškai!', true);
     } else say(msg, 'Pasiūlymas paskelbtas!', true);
-    if (newOffer) { toast(`✅ Pasiūlymas paskelbtas${newOffer.city ? ' (' + newOffer.city + ')' : ''}`, 4000); msg.insertAdjacentHTML('beforeend', ` <a href="#pasiulymas?id=${newOffer.id}">Peržiūrėti skelbimą →</a>`); msg.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    const postedNote = repeatDays.length ? msg.textContent : '';
     if (fromDraft) { await db.from('offer_drafts').delete().eq('id', fromDraft); fromDraft = null; }
     $('oRepeat').checked = false; $('oRepeatDays').classList.add('hidden'); setReuse([]);
     $('oTitle').value = ''; $('oDesc').value = ''; $('oPrice').value = ''; $('oValue').value = ''; $('oDiet').value = ''; $('oMin').value = ''; $('oFresh').checked = false; setAlg();
     pending.forEach(p => URL.revokeObjectURL(p.url)); pending = []; renderPending();
-    loadSellerOffers();
+    say(msg, '');
+    // Po paskelbimo – į pagrindinį puslapį su patvirtinimu
+    posted = { id: newOffer.id, title, note: postedNote };
+    location.hash = '#';
   });
+  function renderPosted() {
+    const b = $('postedBox'); b.classList.toggle('hidden', !posted);
+    if (!posted) return;
+    b.innerHTML = `<b style="font-size:19px">✅ Skelbimas paskelbtas!</b><p style="margin:4px 0 12px">„${esc(posted.title)}“ jau matomas pirkėjams.${posted.note ? '<br>' + esc(posted.note) : ''}</p><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><a class="btn" href="#pasiulymas?id=${posted.id}">Peržiūrėti skelbimą</a><a href="#pardavimas" style="font-weight:700">Įkelti dar vieną</a></div>`;
+  }
 
   function ratingTxt(rt) {
     if (!rt || !rt.reviews_count) return '<span class="muted">· naujas pirkėjas</span>';
